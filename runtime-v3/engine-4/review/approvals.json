@@ -1,0 +1,16 @@
+[
+  {
+    "browsePathPrefixes": [
+      "/en/webcomics/",
+      "/en/webcomic/"
+    ],
+    "id": "repo_peppercarrot",
+    "kind": "comic",
+    "license": "CC-BY-4.0 https://www.peppercarrot.com/en/philosophy/index.html",
+    "mediaPathPrefixes": [
+      "/0_sources/",
+      "/cache/"
+    ],
+    "origin": "https://www.peppercarrot.com"
+  }
+]
