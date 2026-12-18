@@ -1,7 +1,7 @@
 {
   "schema": "ciallo-source-repo/v6",
   "minEngine": 6,
-  "revision": 3,
+  "revision": 4,
   "sources": [
     {
       "id": "alicesw",
@@ -19,8 +19,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/alicesw/script.js",
-      "sha256": "17616b47f73c9fa3a98bfc0442e5acf6690c7930eba4308a3618486f3211cf00",
-      "size": 9545
+      "sha256": "2bca2e3df47e4217e1763ca3bcf5e27ad3a8632793f1ba08438099634cab08bd",
+      "size": 9337
     },
     {
       "id": "auto_novel",
@@ -38,8 +38,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/auto_novel/script.js",
-      "sha256": "0f4aa3eec2d479ae95ab6b0216ee3f845588f9bc83984e9eaf053df5f5d7dddf",
-      "size": 3852
+      "sha256": "3b87a716889f436b565384bb97374f3f24d6975cfdc3858dad0b2da784bceaae",
+      "size": 3767
     },
     {
       "id": "biquge_co",
@@ -57,8 +57,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/biquge_co/script.js",
-      "sha256": "f9fbcb08ab180f852e898793ca7018652d4f313a24774f82e050b95a705436d3",
-      "size": 5122
+      "sha256": "62d8f61a5ce10501018365812c83c99788f9ee33358e33a90136aaf37dec6079",
+      "size": 5013
     },
     {
       "id": "copymanga_novel",
@@ -76,8 +76,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/copymanga_novel/script.js",
-      "sha256": "6c2d1f363767d54941ce56241204a49eda31a83b8c0aacaa187363f024e01981",
-      "size": 4555
+      "sha256": "d096b7a66daa34ad63542048bab1f48ed4033157375b4e249ea6d305016ab25b",
+      "size": 4444
     },
     {
       "id": "dingdian888",
@@ -95,8 +95,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/dingdian888/script.js",
-      "sha256": "54427514011b9721e0cacde7772a523a1403593af193186db91887ba8a2ce69a",
-      "size": 5145
+      "sha256": "8e149e37ac7448279b6a73be6631adeae543b03b4ed988ae5c11e8b84f334cad",
+      "size": 5036
     },
     {
       "id": "fanqie",
@@ -114,8 +114,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/fanqie/script.js",
-      "sha256": "54be9f144c439e051ff8990275c2870b6fc6f89336ba6d5f883f854c1ff2af88",
-      "size": 5495
+      "sha256": "2f6287af3c771daf68776eb18811ffbb3ed8fd349c741f1b0f564cca6488df11",
+      "size": 5391
     },
     {
       "id": "ihuaben",
@@ -133,8 +133,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/ihuaben/script.js",
-      "sha256": "58528a6441458e0ce7bb69a24e6a526930a8d6eb2cd9313608085677f459c96c",
-      "size": 4000
+      "sha256": "5d50f67bad97e0bc0ba319373b70aee3ec879ce9b90ecb4b5551a416493e3b74",
+      "size": 3920
     },
     {
       "id": "ixdzs8",
@@ -152,8 +152,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/ixdzs8/script.js",
-      "sha256": "bbc355f12e98f2850dbb13a7ad7329f4a6a752494b3f8d0d15cc80e1249250b1",
-      "size": 5907
+      "sha256": "b85b12cc5c5c3f397f3788d84f7dab7fec300352368ea4c8b5848ca96820fc17",
+      "size": 5794
     },
     {
       "id": "js_aimanhua",
@@ -171,8 +171,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_aimanhua/script.js",
-      "sha256": "71c2715688245c6133f4c1da252c8966ee80b0a20416f64f7bcd349cb2bb885f",
-      "size": 31093
+      "sha256": "8aca1fd83d1e7f2385d7c82fa5fe824675e18d8c787d43022bf4ce3a4901719f",
+      "size": 30599
     },
     {
       "id": "js_bilimanga",
@@ -191,8 +191,8 @@
       "minEngine": 6,
       "note": "原站开启 Cloudflare / 网页验证，需在应用内通过浏览器登录或完成验证后使用。",
       "script": "sources/js_bilimanga/script.js",
-      "sha256": "3af2834adf8d25daec38adcbe5a59b30fbdf4379277e883a36b90ea1fe17e093",
-      "size": 16391
+      "sha256": "279d0c26b2a711cef26c8587e6b8ce5c513fae82805627c30fed3dd06013b3e5",
+      "size": 16108
     },
     {
       "id": "js_comick",
@@ -210,8 +210,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_comick/script.js",
-      "sha256": "8fd454b1dd9455891669ba98de7ae2202339c7d4bca12f07b5e65a473989cc19",
-      "size": 29372
+      "sha256": "043d8b40a68b23014924023ed0380f09658fca33ce0beaf298d03a8ea9129a5a",
+      "size": 28586
     },
     {
       "id": "js_copy_manga",
@@ -229,8 +229,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_copy_manga/script.js",
-      "sha256": "d61a48cbd0a26afe11517f9edcdf96b66538aa67fcf85353364318c5d63b99ed",
-      "size": 41009
+      "sha256": "7fc5b85e3b3f9ccdd6c4b47ad639242c9d7bc7f9bd5e91a4e68f87d9a09bcdb9",
+      "size": 39866
     },
     {
       "id": "js_copy_manga_multi_accounts",
@@ -248,8 +248,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_copy_manga_multi_accounts/script.js",
-      "sha256": "c35dc917d09339e32e00f967ca23bdcca32605d8e69338327da11213bd923282",
-      "size": 54756
+      "sha256": "658b2808edc8389d2932bf4c397e82979204bf2df121f27d289b92d32f912282",
+      "size": 51938
     },
     {
       "id": "js_ehentai",
@@ -268,8 +268,8 @@
       "minEngine": 6,
       "note": "原站对高频或共用出口 IP 存在封禁限制，需更换代理节点或配置登录 Cookie。",
       "script": "sources/js_ehentai/script.js",
-      "sha256": "17b8c0c305e1914644d3da1de975cbed1b11ed0daf0faecc43c6f3965fe7b71c",
-      "size": 63355
+      "sha256": "50340937c32237511caa7cb9b71c985a9bfe7b49a608df3c851d7c8ab4eae6aa",
+      "size": 61787
     },
     {
       "id": "js_goda",
@@ -288,8 +288,8 @@
       "minEngine": 6,
       "note": "已切换至官方同源镜像 baozimh.org 及 api-get-v3.mgsearcher.com 接口",
       "script": "sources/js_goda/script.js",
-      "sha256": "0bba98be6ec76a6035cdc41b2564dc13e6187697169cd3e8dcad5dbe970b5d11",
-      "size": 17140
+      "sha256": "afcac7be45aab9bcbdb20e31d313d5b3e0299d98726c882501cf50ab7631f9f3",
+      "size": 16617
     },
     {
       "id": "js_hcomic",
@@ -307,8 +307,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_hcomic/script.js",
-      "sha256": "174d4ce621ce0abc6e4be637e2cee2d545165e74d5e5714ecf675bb5af858837",
-      "size": 13637
+      "sha256": "d244d6b72e910a740968a074fc14f35d27dc894f1aed426c693cd7e31dd322c8",
+      "size": 13304
     },
     {
       "id": "js_hitomi",
@@ -326,8 +326,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_hitomi/script.js",
-      "sha256": "eca1c6ffb7ccab88756e9816cd3e1d719d8acf24e6e738cb79227a552b682ac1",
-      "size": 45117
+      "sha256": "7b0f1c86a26e1b93f7f9b97da052b4f3513a857c0a8f9b898ff3a911f18280df",
+      "size": 43514
     },
     {
       "id": "js_hot_manga",
@@ -345,8 +345,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_hot_manga/script.js",
-      "sha256": "542ca1108ce6709443296e6d49b301944d5a07c1820f132ea69f19110d04bae6",
-      "size": 29184
+      "sha256": "fd5c69dba44b5fa7e702c07a95b8c2627fef752f19fec37c6a8888445c46a8e9",
+      "size": 28398
     },
     {
       "id": "js_jm",
@@ -364,8 +364,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_jm/script.js",
-      "sha256": "eae509813518f99cf55e428e282917249f1d6c4c1891530fdc40a7a2811a142c",
-      "size": 40759
+      "sha256": "264f8c52f7963cce8365d5558e29506f0ea4993f689b534b5549798a2506e69e",
+      "size": 39639
     },
     {
       "id": "js_manhuaren",
@@ -383,8 +383,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_manhuaren/script.js",
-      "sha256": "3e38d2a3dd056cd868f4dc105534569fb498d7ba4b1459fd964c429a94583f9e",
-      "size": 40491
+      "sha256": "93cc299b8d573b66649b20e4ed97061120a7686007e9f648521595e41e284b5a",
+      "size": 39513
     },
     {
       "id": "js_manwaba",
@@ -402,8 +402,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_manwaba/script.js",
-      "sha256": "99ca4e27f51c7a95367f719d63a29ac3deca740fbbb2fd5f1f98ebb37e3d7c1c",
-      "size": 11763
+      "sha256": "576ae06fc0ca3bc974fffd765e72b1e5717cdd47538996eb0ef477ffc1e09045",
+      "size": 11351
     },
     {
       "id": "js_mxs",
@@ -421,8 +421,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_mxs/script.js",
-      "sha256": "4d5e78dfa6f6a6f7b1b814a1aeb5b984fa1d655e4a00da420f2c3840d4acdbb5",
-      "size": 20175
+      "sha256": "2d247a8bbf3bcb70958a35a3d9089016ffc7c17bec122a09bca8a3c5f6672356",
+      "size": 19654
     },
     {
       "id": "js_mycomic",
@@ -441,8 +441,8 @@
       "minEngine": 6,
       "note": "原站对部分客户端触发 Cloudflare 403 验证，可在源站登录页完成验证后使用。",
       "script": "sources/js_mycomic/script.js",
-      "sha256": "710321045b1327f887ca9c6a5f5c26a85ba5bdb66919570239a2df1c55c5ca92",
-      "size": 25897
+      "sha256": "85432d15a15e71a03192a27e73ee61b09cd68878561c9f5543ecb5dcb2933c67",
+      "size": 25196
     },
     {
       "id": "js_nhentai",
@@ -460,8 +460,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_nhentai/script.js",
-      "sha256": "ed93203c5e9149eee34d0fe150fa4bbe73181783eb2961caf4e1c112527514ae",
-      "size": 60889
+      "sha256": "7320ab27cd2045827cac4798a0d399db49aa8e3ad54eb0079be35658a7dab9af",
+      "size": 59078
     },
     {
       "id": "js_nineteen",
@@ -500,8 +500,8 @@
       "minEngine": 6,
       "note": "搜索、浏览与下载均需先在源管理登录 PicACG 账号。",
       "script": "sources/js_picacg/script.js",
-      "sha256": "759357f758c75c5918e81f808c06de07b80d87c6d57e953e44c36ed7426e021b",
-      "size": 31720
+      "sha256": "0efcf82797b528969ffc7b2efbdae0a84d90219c87d414921833211596cacf7e",
+      "size": 30873
     },
     {
       "id": "js_pufei",
@@ -540,8 +540,8 @@
       "minEngine": 6,
       "note": "搜索与目录可用，在线阅读与下载需先在源管理登录 Vomic 账号。",
       "script": "sources/js_vomic/script.js",
-      "sha256": "81cb335ece7f9840ac6946d1285f393bfb32f055ccc7c4fbb8ccea3d5f99251b",
-      "size": 25348
+      "sha256": "3cc1d94bfa5881db30f2e9aa5532235d07dccedfe05786726f1d419ec540676d",
+      "size": 24869
     },
     {
       "id": "js_wnacg",
@@ -559,8 +559,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_wnacg/script.js",
-      "sha256": "c7cc8f89a74e0a949f13c0a55a220704a2fc618c30a059d22d4a39979b46f954",
-      "size": 34907
+      "sha256": "8c39ec3317fa12e3acb9f4867013c7d28fdc3ff606a80713e024d73fb5dbaa85",
+      "size": 34083
     },
     {
       "id": "js_xipi",
@@ -578,8 +578,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_xipi/script.js",
-      "sha256": "477d6864a8ac900e823e5c7831c7cb6e9a12746da8c7c97312c820e90580996f",
-      "size": 18888
+      "sha256": "c2067da0e8d42e1449139c58f87909d047dc14338fa8ea2a69377c88a9c2b35e",
+      "size": 18576
     },
     {
       "id": "mangadex",
@@ -597,8 +597,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/mangadex/script.js",
-      "sha256": "4a9670ceac547e7a34c0d51ca1e6f9213e740cbfd9c74c6fa3a1e88a0f3ab13a",
-      "size": 4944
+      "sha256": "42b131cbcd30655a69dd24e100c118ebe1d891e3d4e342172d994e44b68e224f",
+      "size": 4836
     },
     {
       "id": "quanben",
@@ -616,8 +616,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/quanben/script.js",
-      "sha256": "ee630ea26a5e322523f7446bbe6e127dcf2628e954fb2e9634c3f5637b28bb04",
-      "size": 6420
+      "sha256": "f802b08281adbaf86557865ecfbfb87e605610e363d8be57cbcc7827d9ba53d7",
+      "size": 6294
     },
     {
       "id": "repo_peppercarrot",
@@ -635,8 +635,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/repo_peppercarrot/script.js",
-      "sha256": "9b114accc94c7e7c71d1e378e10e5d3d4fc76df049d050c133f3730dcd40af30",
-      "size": 3966
+      "sha256": "acaea8c6869dbb277d9c00c0168b89cab0fdbc3eb35318efa681f85bd5fa62ee",
+      "size": 3883
     },
     {
       "id": "sfacg",
@@ -654,8 +654,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/sfacg/script.js",
-      "sha256": "c7111c200228a816a58510d6e4f247b89784afd93f4e494e17ff93d5aac57021",
-      "size": 3952
+      "sha256": "9987cbbe7fae8d757700a3cfda4623449d1d7228012367d6cdc8ed6d919c5baa",
+      "size": 3870
     },
     {
       "id": "sudugu",
@@ -673,8 +673,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/sudugu/script.js",
-      "sha256": "f5f7ee56e23c77204e6dc587bf033926791be0dd7594809721171e2bedae8628",
-      "size": 5172
+      "sha256": "99998160b777c48769b6b95afb6778c0a267ed3edcb69068e3b3dffa1cf78c2f",
+      "size": 5063
     },
     {
       "id": "wenku8_library",
@@ -692,8 +692,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/wenku8_library/script.js",
-      "sha256": "3e18c730bee33fb51c410888812b4701318654d6eccbe3dea8bcd4552fac2305",
-      "size": 3056
+      "sha256": "e52fcff64f19684fc6b1291abab3313bb0837e314acbafc332e9372cce41b132",
+      "size": 2985
     },
     {
       "id": "xbookcn",
@@ -711,8 +711,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/xbookcn/script.js",
-      "sha256": "74bbbd5709e8ff46bbc6810167bf2c4b3be92876577a3b9c1bd0322dff943179",
-      "size": 3822
+      "sha256": "217eeb903d81da43a337f72b8d8d38debced00881bb256b184ca8d328ffac6f1",
+      "size": 3750
     },
     {
       "id": "xyuzhaiwu",

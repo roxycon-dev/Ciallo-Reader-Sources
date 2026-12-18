@@ -21,7 +21,7 @@ SAFE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_]{0,63}$")
 CLASS_RE = re.compile(r"\bclass\s+[A-Za-z_$][\w$]*\s+extends\s+(?:ComicSource|NovelSource)\b")
 
 
-def build_sources_payload() -> list[dict]:
+def build_sources_payload(normalize: bool = True) -> list[dict]:
     if not SOURCES_DIR.is_dir():
         raise SystemExit(f"Missing sources directory: {SOURCES_DIR}")
 
@@ -33,7 +33,11 @@ def build_sources_payload() -> list[dict]:
         meta_file = folder / "meta.json"
         if not meta_file.is_file():
             raise SystemExit(f"Missing meta.json in {folder}")
-        meta = json.loads(meta_file.read_text(encoding="utf-8"))
+        meta_raw = meta_file.read_bytes()
+        meta_lf = meta_raw.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+        if normalize and meta_raw != meta_lf:
+            meta_file.write_bytes(meta_lf)
+        meta = json.loads(meta_lf.decode("utf-8"))
 
         src_id = str(meta.get("id", "")).strip()
         if src_id != folder.name or not SAFE_ID_RE.match(src_id):
@@ -78,6 +82,12 @@ def build_sources_payload() -> list[dict]:
             if not script_file.is_file():
                 raise SystemExit(f"Missing script.js for JS source {src_id}")
             raw = script_file.read_bytes()
+            lf = raw.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+            if normalize and raw != lf:
+                script_file.write_bytes(lf)
+                raw = lf
+            elif not normalize and raw != lf:
+                raise SystemExit(f"{script_file} contains CR line endings; run tools/build_v6.py to normalize to LF")
             if len(raw) == 0 or len(raw) > MAX_SCRIPT_BYTES:
                 raise SystemExit(f"Invalid script size ({len(raw)} bytes) for {src_id}")
             text = raw.decode("utf-8")
@@ -94,8 +104,8 @@ def build_sources_payload() -> list[dict]:
     return entries
 
 
-def build_manifest(bump: bool = False) -> dict:
-    sources = build_sources_payload()
+def build_manifest(bump: bool = False, normalize: bool = True) -> dict:
+    sources = build_sources_payload(normalize=normalize)
     previous = {}
     if MANIFEST_PATH.is_file():
         previous = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
@@ -121,20 +131,22 @@ def main() -> int:
     parser.add_argument("--bump", action="store_true", help="Force increment manifest revision")
     args = parser.parse_args()
 
-    manifest = build_manifest(bump=args.bump)
-    encoded = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
+    manifest = build_manifest(bump=args.bump, normalize=not args.check)
+    encoded_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
     if args.check:
         if not MANIFEST_PATH.is_file():
             raise SystemExit(f"Missing {MANIFEST_PATH}")
-        current = MANIFEST_PATH.read_text(encoding="utf-8")
-        if current != encoded:
+        current_bytes = MANIFEST_PATH.read_bytes()
+        if b"\r" in current_bytes:
+            raise SystemExit("v6/manifest.json contains CR bytes; run tools/build_v6.py")
+        if current_bytes != encoded_bytes:
             raise SystemExit("v6/manifest.json is out of date; run tools/build_v6.py")
         print(f"OK: {MANIFEST_PATH} matches {len(manifest['sources'])} sources (rev {manifest['revision']})")
         return 0
 
     V6_DIR.mkdir(parents=True, exist_ok=True)
-    MANIFEST_PATH.write_text(encoded, encoding="utf-8")
+    MANIFEST_PATH.write_bytes(encoded_bytes)
     print(f"Wrote {MANIFEST_PATH} with {len(manifest['sources'])} sources (rev {manifest['revision']})")
     return 0
 
