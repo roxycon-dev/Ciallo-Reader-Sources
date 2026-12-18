@@ -4,7 +4,7 @@
   "kind": "comic",
   "runtime": "js",
   "status": "active",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "adult": false,
   "loginRequired": false,
   "note": "已切换至官方同源镜像 baozimh.org 及 api-get-v3.mgsearcher.com 接口"

@@ -2,7 +2,7 @@ class MXS extends ComicSource {
     // 漫画源基本信息
     name = "漫小肆";
     key = "mxs";
-    version = "1.0.0";
+    version = "1.0.1";
     minAppVersion = "1.5.0";
     url = "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/mxs.js";
 
@@ -270,20 +270,22 @@ class MXS extends ComicSource {
                 const selectedRank = options[0] || "new";
                 const rankMapping = {
                     "new": "新书榜",
-                    "popular": "人气榜", 
+                    "popular": ["总榜", "人气榜"],
+                    "month": ["月榜", "月排行"],
                     "end": "完结榜",
-                    "recommend": "推荐榜"
+                    "recommend": ["推荐", "推荐榜"]
                 };
 
                 // 查找对应的排行榜列表
-                const rankLists = doc.querySelectorAll(".mh-list.col3.top-cat li");
+                const headings = [].concat(rankMapping[selectedRank] || []);
+                const rankLists = doc.querySelectorAll(".mh-list.col3.top-cat > li");
                 let targetList = null;
 
                 for (let list of rankLists) {
                     const titleElem = list.querySelector(".title");
                     if (titleElem) {
                         const title = titleElem.text.trim();
-                        if (title === rankMapping[selectedRank]) {
+                        if (headings.includes(title)) {
                             targetList = list;
                             break;
                         }
@@ -328,7 +330,8 @@ class MXS extends ComicSource {
                 return [{
                     options: [
                         "new-新书榜",
-                        "popular-人气榜", 
+                        "popular-总榜",
+                        "month-月榜",
                         "end-完结榜",
                         "recommend-推荐榜"
                     ]

@@ -3,7 +3,7 @@
   "name": "Pepper&Carrot",
   "kind": "comic",
   "runtime": "js",
-  "status": "active",
+  "status": "removed",
   "version": "1.0.0",
   "adult": false,
   "loginRequired": false

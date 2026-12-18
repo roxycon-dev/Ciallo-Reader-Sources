@@ -2,7 +2,7 @@
   "id": "mangadex",
   "name": "MangaDex 漫画",
   "kind": "comic",
-  "runtime": "js",
+  "runtime": "native",
   "status": "active",
   "version": "1.0.0",
   "adult": false,

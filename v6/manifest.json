@@ -1,13 +1,13 @@
 {
   "schema": "ciallo-source-repo/v6",
   "minEngine": 6,
-  "revision": 4,
+  "revision": 7,
   "sources": [
     {
       "id": "alicesw",
       "name": "爱丽丝书屋",
       "kind": "novel",
-      "runtime": "js",
+      "runtime": "native",
       "status": "active",
       "version": "2.0.0",
       "adult": true,
@@ -17,16 +17,13 @@
       "supportsInlineArtwork": false,
       "supportsSearch": true,
       "supportsDownload": true,
-      "minEngine": 6,
-      "script": "sources/alicesw/script.js",
-      "sha256": "2bca2e3df47e4217e1763ca3bcf5e27ad3a8632793f1ba08438099634cab08bd",
-      "size": 9337
+      "minEngine": 6
     },
     {
       "id": "auto_novel",
       "name": "Novelia",
       "kind": "novel",
-      "runtime": "js",
+      "runtime": "native",
       "status": "active",
       "version": "2.0.0",
       "adult": false,
@@ -36,16 +33,13 @@
       "supportsInlineArtwork": false,
       "supportsSearch": true,
       "supportsDownload": true,
-      "minEngine": 6,
-      "script": "sources/auto_novel/script.js",
-      "sha256": "3b87a716889f436b565384bb97374f3f24d6975cfdc3858dad0b2da784bceaae",
-      "size": 3767
+      "minEngine": 6
     },
     {
       "id": "biquge_co",
       "name": "笔趣阁",
       "kind": "novel",
-      "runtime": "js",
+      "runtime": "native",
       "status": "active",
       "version": "2.0.0",
       "adult": false,
@@ -55,10 +49,7 @@
       "supportsInlineArtwork": false,
       "supportsSearch": true,
       "supportsDownload": true,
-      "minEngine": 6,
-      "script": "sources/biquge_co/script.js",
-      "sha256": "62d8f61a5ce10501018365812c83c99788f9ee33358e33a90136aaf37dec6079",
-      "size": 5013
+      "minEngine": 6
     },
     {
       "id": "copymanga_novel",
@@ -83,7 +74,7 @@
       "id": "dingdian888",
       "name": "顶点小说",
       "kind": "novel",
-      "runtime": "js",
+      "runtime": "native",
       "status": "active",
       "version": "2.0.0",
       "adult": false,
@@ -93,16 +84,13 @@
       "supportsInlineArtwork": false,
       "supportsSearch": true,
       "supportsDownload": true,
-      "minEngine": 6,
-      "script": "sources/dingdian888/script.js",
-      "sha256": "8e149e37ac7448279b6a73be6631adeae543b03b4ed988ae5c11e8b84f334cad",
-      "size": 5036
+      "minEngine": 6
     },
     {
       "id": "fanqie",
       "name": "番茄小说（公开聚合）",
       "kind": "novel",
-      "runtime": "js",
+      "runtime": "native",
       "status": "active",
       "version": "2.0.0",
       "adult": false,
@@ -112,16 +100,13 @@
       "supportsInlineArtwork": false,
       "supportsSearch": true,
       "supportsDownload": true,
-      "minEngine": 6,
-      "script": "sources/fanqie/script.js",
-      "sha256": "2f6287af3c771daf68776eb18811ffbb3ed8fd349c741f1b0f564cca6488df11",
-      "size": 5391
+      "minEngine": 6
     },
     {
       "id": "ihuaben",
       "name": "话本小说",
       "kind": "novel",
-      "runtime": "js",
+      "runtime": "native",
       "status": "active",
       "version": "2.0.0",
       "adult": false,
@@ -131,16 +116,13 @@
       "supportsInlineArtwork": false,
       "supportsSearch": true,
       "supportsDownload": true,
-      "minEngine": 6,
-      "script": "sources/ihuaben/script.js",
-      "sha256": "5d50f67bad97e0bc0ba319373b70aee3ec879ce9b90ecb4b5551a416493e3b74",
-      "size": 3920
+      "minEngine": 6
     },
     {
       "id": "ixdzs8",
       "name": "爱下电子书",
       "kind": "novel",
-      "runtime": "js",
+      "runtime": "native",
       "status": "active",
       "version": "2.0.0",
       "adult": false,
@@ -150,10 +132,7 @@
       "supportsInlineArtwork": false,
       "supportsSearch": true,
       "supportsDownload": true,
-      "minEngine": 6,
-      "script": "sources/ixdzs8/script.js",
-      "sha256": "b85b12cc5c5c3f397f3788d84f7dab7fec300352368ea4c8b5848ca96820fc17",
-      "size": 5794
+      "minEngine": 6
     },
     {
       "id": "js_aimanhua",
@@ -277,7 +256,7 @@
       "kind": "comic",
       "runtime": "js",
       "status": "active",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "adult": false,
       "loginRequired": false,
       "insecureTls": false,
@@ -288,8 +267,8 @@
       "minEngine": 6,
       "note": "已切换至官方同源镜像 baozimh.org 及 api-get-v3.mgsearcher.com 接口",
       "script": "sources/js_goda/script.js",
-      "sha256": "afcac7be45aab9bcbdb20e31d313d5b3e0299d98726c882501cf50ab7631f9f3",
-      "size": 16617
+      "sha256": "5044c0d1a3f906bf35d2a3f0d477910e7259ad49d23246db8d221c90f9ed14f0",
+      "size": 17191
     },
     {
       "id": "js_hcomic",
@@ -411,7 +390,7 @@
       "kind": "comic",
       "runtime": "js",
       "status": "active",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "adult": false,
       "loginRequired": false,
       "insecureTls": false,
@@ -421,8 +400,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_mxs/script.js",
-      "sha256": "2d247a8bbf3bcb70958a35a3d9089016ffc7c17bec122a09bca8a3c5f6672356",
-      "size": 19654
+      "sha256": "e4eb9068f52761aa9878310f2287c690e5baa7ed2255bf88f4fb856272115703",
+      "size": 19835
     },
     {
       "id": "js_mycomic",
@@ -469,7 +448,7 @@
       "kind": "comic",
       "runtime": "js",
       "status": "active",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "adult": true,
       "loginRequired": false,
       "insecureTls": false,
@@ -480,8 +459,8 @@
       "minEngine": 6,
       "note": "原 sxchex.com 已下线，已切换至 www.19manhua.com",
       "script": "sources/js_nineteen/script.js",
-      "sha256": "ad526f028c20ef870cc6c20fb676d9ba5187f09b919f8d21e953b5e297ec898c",
-      "size": 8298
+      "sha256": "473778536202e64bc2e7a4a93dcfd7fe00a266423bb6153b298e11da53c4d500",
+      "size": 10600
     },
     {
       "id": "js_picacg",
@@ -585,7 +564,7 @@
       "id": "mangadex",
       "name": "MangaDex 漫画",
       "kind": "comic",
-      "runtime": "js",
+      "runtime": "native",
       "status": "active",
       "version": "1.0.0",
       "adult": false,
@@ -595,16 +574,13 @@
       "supportsInlineArtwork": false,
       "supportsSearch": true,
       "supportsDownload": true,
-      "minEngine": 6,
-      "script": "sources/mangadex/script.js",
-      "sha256": "42b131cbcd30655a69dd24e100c118ebe1d891e3d4e342172d994e44b68e224f",
-      "size": 4836
+      "minEngine": 6
     },
     {
       "id": "quanben",
       "name": "全本小说网",
       "kind": "novel",
-      "runtime": "js",
+      "runtime": "native",
       "status": "active",
       "version": "2.0.0",
       "adult": false,
@@ -614,17 +590,14 @@
       "supportsInlineArtwork": false,
       "supportsSearch": true,
       "supportsDownload": true,
-      "minEngine": 6,
-      "script": "sources/quanben/script.js",
-      "sha256": "f802b08281adbaf86557865ecfbfb87e605610e363d8be57cbcc7827d9ba53d7",
-      "size": 6294
+      "minEngine": 6
     },
     {
       "id": "repo_peppercarrot",
       "name": "Pepper&Carrot",
       "kind": "comic",
       "runtime": "js",
-      "status": "active",
+      "status": "removed",
       "version": "1.0.0",
       "adult": false,
       "loginRequired": false,
@@ -633,16 +606,13 @@
       "supportsInlineArtwork": false,
       "supportsSearch": true,
       "supportsDownload": true,
-      "minEngine": 6,
-      "script": "sources/repo_peppercarrot/script.js",
-      "sha256": "acaea8c6869dbb277d9c00c0168b89cab0fdbc3eb35318efa681f85bd5fa62ee",
-      "size": 3883
+      "minEngine": 6
     },
     {
       "id": "sfacg",
       "name": "SF轻小说",
       "kind": "novel",
-      "runtime": "js",
+      "runtime": "native",
       "status": "active",
       "version": "2.0.0",
       "adult": false,
@@ -652,16 +622,13 @@
       "supportsInlineArtwork": false,
       "supportsSearch": true,
       "supportsDownload": true,
-      "minEngine": 6,
-      "script": "sources/sfacg/script.js",
-      "sha256": "9987cbbe7fae8d757700a3cfda4623449d1d7228012367d6cdc8ed6d919c5baa",
-      "size": 3870
+      "minEngine": 6
     },
     {
       "id": "sudugu",
       "name": "速读谷",
       "kind": "novel",
-      "runtime": "js",
+      "runtime": "native",
       "status": "active",
       "version": "2.0.0",
       "adult": false,
@@ -671,16 +638,13 @@
       "supportsInlineArtwork": false,
       "supportsSearch": true,
       "supportsDownload": true,
-      "minEngine": 6,
-      "script": "sources/sudugu/script.js",
-      "sha256": "99998160b777c48769b6b95afb6778c0a267ed3edcb69068e3b3dffa1cf78c2f",
-      "size": 5063
+      "minEngine": 6
     },
     {
       "id": "wenku8_library",
       "name": "Wenku8 Library",
       "kind": "novel",
-      "runtime": "js",
+      "runtime": "native",
       "status": "active",
       "version": "2.0.0",
       "adult": false,
@@ -690,16 +654,13 @@
       "supportsInlineArtwork": true,
       "supportsSearch": true,
       "supportsDownload": true,
-      "minEngine": 6,
-      "script": "sources/wenku8_library/script.js",
-      "sha256": "e52fcff64f19684fc6b1291abab3313bb0837e314acbafc332e9372cce41b132",
-      "size": 2985
+      "minEngine": 6
     },
     {
       "id": "xbookcn",
       "name": "书阁",
       "kind": "novel",
-      "runtime": "js",
+      "runtime": "native",
       "status": "active",
       "version": "2.0.0",
       "adult": true,
@@ -709,10 +670,7 @@
       "supportsInlineArtwork": false,
       "supportsSearch": true,
       "supportsDownload": true,
-      "minEngine": 6,
-      "script": "sources/xbookcn/script.js",
-      "sha256": "217eeb903d81da43a337f72b8d8d38debced00881bb256b184ca8d328ffac6f1",
-      "size": 3750
+      "minEngine": 6
     },
     {
       "id": "xyuzhaiwu",

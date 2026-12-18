@@ -2,7 +2,7 @@
 class Nineteen extends ComicSource {
     name = "19漫画";
     key = "nineteen";
-    version = "1.3.0";
+    version = "1.3.1";
     minAppVersion = "1.6.0";
     url = "https://www.19manhua.com";
     baseUrl = "https://www.19manhua.com";
@@ -82,6 +82,50 @@ class Nineteen extends ComicSource {
             }
         }
     ];
+
+    async browseCatalog(genre, order, page) {
+        if (!/^[\p{L}\p{N}-]{1,20}$/u.test(genre) || !["time", "hits"].includes(order) ||
+            !Number.isSafeInteger(page) || page < 1) throw new Error("19漫画分类参数无效");
+        const path = "/comics-catalog/" + encodeURIComponent(genre) + "/ob/" + order + "/st/all";
+        const res = await Network.get(this.baseUrl + path + (page > 1 ? "/page/" + page : ""), this.headers);
+        if (res.status !== 200) throw new Error("19漫画分类 HTTP " + res.status);
+        return this.parseCards(res.body, page);
+    }
+
+    category = {
+        title: "19漫画分类",
+        parts: [{
+            name: "原站分类",
+            type: "dynamic",
+            loader: async () => {
+                const res = await Network.get(this.baseUrl + "/comics-catalog", this.headers);
+                if (res.status !== 200) throw new Error("19漫画分类目录 HTTP " + res.status);
+                const doc = new HtmlDocument(res.body);
+                try {
+                    const genres = new Map();
+                    for (const link of doc.querySelectorAll(".hl-filter-list a[href]")) {
+                        const match = /^\/comics-catalog\/([^/?#]+)\/ob\/time\/st\/all$/.exec(link.attributes.href || "");
+                        if (!match) continue;
+                        let genre;
+                        try { genre = decodeURIComponent(match[1]); } catch (_) { continue; }
+                        const label = link.text.trim();
+                        if (!/^[\p{L}\p{N}-]{1,20}$/u.test(genre) || (genre === "all" ? label !== "全部" : label !== genre)) continue;
+                        genres.set(genre, {label, target: {page: "category", attributes: {category: label, param: genre}}});
+                    }
+                    if (!genres.size) throw new Error("19漫画未返回分类目录");
+                    return Array.from(genres.values());
+                } finally { doc.dispose(); }
+            }
+        }]
+    };
+
+    categoryComics = {
+        load: async (_category, genre, _options, page) => this.browseCatalog(genre, "time", page),
+        ranking: {
+            options: ["hits-阅读排行"],
+            load: async (order, page) => this.browseCatalog("all", order, page)
+        }
+    };
 
     search = {
         load: async (keyword, options, page = 1) => {

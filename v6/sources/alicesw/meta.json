@@ -2,7 +2,7 @@
   "id": "alicesw",
   "name": "爱丽丝书屋",
   "kind": "novel",
-  "runtime": "js",
+  "runtime": "native",
   "status": "active",
   "version": "2.0.0",
   "adult": true,

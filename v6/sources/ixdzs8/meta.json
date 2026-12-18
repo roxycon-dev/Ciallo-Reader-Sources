@@ -2,7 +2,7 @@
   "id": "ixdzs8",
   "name": "爱下电子书",
   "kind": "novel",
-  "runtime": "js",
+  "runtime": "native",
   "status": "active",
   "version": "2.0.0",
   "adult": false,

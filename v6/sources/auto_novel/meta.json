@@ -2,7 +2,7 @@
   "id": "auto_novel",
   "name": "Novelia",
   "kind": "novel",
-  "runtime": "js",
+  "runtime": "native",
   "status": "active",
   "version": "2.0.0",
   "adult": false,

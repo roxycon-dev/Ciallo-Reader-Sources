@@ -116,7 +116,7 @@ class Goda extends ComicSource {
   // 源唯一标识
   key = "goda"
 
-  version = "1.2.2"
+  version = "1.2.3"
 
   minAppVersion = "1.4.0"
 
@@ -194,31 +194,38 @@ class Goda extends ComicSource {
 
       load: async () => {
         const res = await Network.get(this.baseUrl, this.headers);
+        if (res.status !== 200) throw new Error("GoDa 首页 HTTP " + res.status);
         const document = new HtmlDocument(res.body);
-        const result = [{ title: "近期更新", comics: [], viewMore: null }];
-        for (let item of document.querySelector(".pb-unit-md").querySelectorAll(".slicarda")) {
-          result[0].comics.push(new Comic({
-            id: item.attributes["href"],
-            title: item.querySelector("h3").text,
-            cover: item.querySelector("img").attributes["src"]
-          }))
-        }
-        const cardlists = document.querySelectorAll(".cardlist");
-        const hometitles = document.querySelectorAll(".hometitle");
-        for (let i = 0; i < hometitles.length; i++) {
-          result.push({
-            title: hometitles[i].querySelector("h2").text,
-            comics: this.parseComics(cardlists[i]),
-            viewMore: {
-              page: "category",
-              attributes: {
-                category: hometitles[i].querySelector("h2").text,
-                param: hometitles[i].attributes["href"]
-              },
-            }
-          });
-        }
-        return result;
+        try {
+          const result = [{ title: "近期更新", comics: [], viewMore: null }];
+          for (const item of document.querySelectorAll(".pb-unit-md .slicarda")) {
+            if (!item.querySelector("h3") || !item.querySelector("img")) continue;
+            result[0].comics.push(new Comic({
+              id: item.attributes["href"],
+              title: item.querySelector("h3").text,
+              cover: item.querySelector("img").attributes["src"]
+            }))
+          }
+          const cardlists = document.querySelectorAll(".cardlist");
+          const hometitles = document.querySelectorAll(".hometitle");
+          for (let i = 0; i < Math.min(hometitles.length, cardlists.length); i++) {
+            if (!hometitles[i].querySelector("h2")) continue;
+            result.push({
+              title: hometitles[i].attributes.href === "/dayup" ? "最新更新" : hometitles[i].querySelector("h2").text,
+              comics: this.parseComics(cardlists[i]),
+              viewMore: {
+                page: "category",
+                attributes: {
+                  category: hometitles[i].querySelector("h2").text,
+                  param: hometitles[i].attributes["href"]
+                },
+              }
+            });
+          }
+          const sections = result.filter(section => section.comics.length > 0);
+          if (!sections.length) throw new Error("GoDa 首页未返回原站栏目");
+          return sections;
+        } finally { document.dispose(); }
       }
     }
   ]

@@ -39,7 +39,7 @@ python -B -m unittest discover -s tests
 }
 ```
 
-漫画使用 `kind: comic` 和 `"images":{"rows":"div.pages img"}` 替换 reader。电子书使用 `kind: ebook`，用 `"download":{"link":"a.download[href]","format":"epub"}` 替换 catalog 和 reader。仅支持公开、同站、匿名 GET，不转发登录状态或跟随重定向。漫画整页图集与本地分页见 [Pepper&Carrot](sources/repo_peppercarrot/rule.json)，其授权范围随 scope.json 校验。
+漫画使用 `kind: comic` 和 `"images":{"rows":"div.pages img"}` 替换 reader。电子书使用 `kind: ebook`，用 `"download":{"link":"a.download[href]","format":"epub"}` 替换 catalog 和 reader。仅支持公开、同站、匿名 GET，不转发登录状态或跟随重定向。
 
 ## 发现和 JSON 列表
 
