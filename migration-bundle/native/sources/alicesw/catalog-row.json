@@ -1,0 +1,14 @@
+{
+  "id": "alicesw",
+  "kind": "novel",
+  "title": "爱丽丝书屋",
+  "nativeNovel": {
+    "searchListKey": "items",
+    "searchTitleKey": "title",
+    "searchAuthorKey": "author_name",
+    "discoverCategoryListKey": "data",
+    "discoverTitleKey": "title",
+    "discoverHeatCardClass": "book-feature",
+    "discoverHeatIdKey": "id"
+  }
+}

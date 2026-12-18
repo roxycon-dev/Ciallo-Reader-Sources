@@ -1,0 +1,30 @@
+{
+  "gate": {
+    "activateFromArbitraryRepositoryFile": false,
+    "developmentApprovalOnly": true,
+    "verifiedOriginalLiveAcceptance": false
+  },
+  "hostContract": "owned/abi-index.json",
+  "id": "js_aimanhua",
+  "identity": {
+    "class": "AiManhua",
+    "formal304SourceSha256": "e5159fcd5176b954b78729641775c84897c6690530a6f563c4c1f133f2d4b001",
+    "formal304Version": "1.0.10",
+    "originalAPKAsset": "js_extra/aimanhua.js",
+    "sourceAppCommit": "cd461c49836d7bb517d49a976010fc825383c360",
+    "stableRuntimeKey": "aimanhua"
+  },
+  "kind": "comic",
+  "licence": {
+    "redistributionPolicy": "original comments retained; review third-party and site materials separately",
+    "trackedNotices": [
+      "owned/licenses/Ciallo-MIT.txt"
+    ]
+  },
+  "sha256": "8aca1fd83d1e7f2385d7c82fa5fe824675e18d8c787d43022bf4ce3a4901719f",
+  "size": 30599,
+  "sourceFile": "owned/js_aimanhua/source.js",
+  "strategy": "app-owned-complete-rule-file",
+  "title": "爱漫画",
+  "version": "1.0.10"
+}

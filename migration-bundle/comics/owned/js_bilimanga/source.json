@@ -1,0 +1,30 @@
+{
+  "gate": {
+    "activateFromArbitraryRepositoryFile": false,
+    "developmentApprovalOnly": true,
+    "verifiedOriginalLiveAcceptance": false
+  },
+  "hostContract": "owned/abi-index.json",
+  "id": "js_bilimanga",
+  "identity": {
+    "class": "BiliManga",
+    "formal304SourceSha256": "5b8ce9f94800de924499e6ef2cb4f4e5496c665ae8bf1f5da6879af636582df7",
+    "formal304Version": "1.2.1",
+    "originalAPKAsset": "js_extra/bilimanga.js",
+    "sourceAppCommit": "cd461c49836d7bb517d49a976010fc825383c360",
+    "stableRuntimeKey": "bilimanga"
+  },
+  "kind": "comic",
+  "licence": {
+    "redistributionPolicy": "original comments retained; review third-party and site materials separately",
+    "trackedNotices": [
+      "owned/licenses/Ciallo-MIT.txt"
+    ]
+  },
+  "sha256": "279d0c26b2a711cef26c8587e6b8ce5c513fae82805627c30fed3dd06013b3e5",
+  "size": 16108,
+  "sourceFile": "owned/js_bilimanga/source.js",
+  "strategy": "app-owned-complete-rule-file",
+  "title": "嗶哩漫畫",
+  "version": "1.2.1"
+}

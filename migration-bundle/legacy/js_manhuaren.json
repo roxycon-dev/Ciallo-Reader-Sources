@@ -1,0 +1,64 @@
+{
+  "app": {
+    "appCompatibilityNotes": "keep the existing reviewed APK compatibility path unapplied in the reference; do not load code from this directory",
+    "archivedProviderSections": [
+      "category",
+      "categoryComics",
+      "comic",
+      "explore",
+      "init",
+      "search"
+    ],
+    "bridgePaths": [
+      "app/src/main/java/com/example/source/js/JsSourceEngine.kt",
+      "app/src/main/java/com/example/source/js/JsMessageHandler.kt",
+      "app/src/main/java/com/example/source/js/JsComicSource.kt",
+      "app/src/main/assets/venera/_venera_.js",
+      "app/src/main/assets/venera/source_responses.js",
+      "app/src/main/assets/venera/comic_metadata.js",
+      "app/src/main/assets/venera/discover_bridge.js",
+      "app/src/main/assets/js_safety/acorn.js",
+      "app/src/main/assets/js_safety/instrument.js"
+    ],
+    "candidateAppCommit": "cd461c49836d7bb517d49a976010fc825383c360",
+    "compatibilityEntryPoints": [
+      "JsSourceRepo.patchScript",
+      "JsSourceRepo.patchDiscoverSource"
+    ],
+    "compatibilityPaths": [
+      "app/src/main/java/com/example/source/js/JsSourceRepo.kt",
+      "app/src/main/java/com/example/source/js/LegacyPublicSourceCompatibility.kt",
+      "app/src/main/java/com/example/source/js/ManagedManhuarenCategoryPagination.kt"
+    ],
+    "existingAuthoringMode": "manual-review-only"
+  },
+  "consentAndDistribution": {
+    "automaticArtifactFetch": false,
+    "automaticExecution": false,
+    "containsScriptBytes": false,
+    "directoryExecutable": false,
+    "newInstallOrActivation": false,
+    "requiresExistingAuthorizedManualRoute": true,
+    "runtimeCatalogEligible": false,
+    "scriptRedistributionGrant": "not-established",
+    "sourceContentPermission": "not-established-by-reference"
+  },
+  "format": "ciallo-whole-legacy-source-reference",
+  "id": "js_manhuaren",
+  "kind": "comic",
+  "mode": "upstream-full-file-reference",
+  "preserveExistingProviderAndIds": true,
+  "realOriginAndOfflineDownloadAccepted": false,
+  "schema": 1,
+  "upstream": {
+    "byteLength": 39376,
+    "commit": "a04e05591f7832f7166d6660546613c114d6738a",
+    "declaredVersion": "1.0.0",
+    "filePath": "manhuaren.js",
+    "gitBlobSha1": "e477dbeb1bf9f020d52b82fb22b8c5b13984e713",
+    "indexVersion": "1.0.0",
+    "referenceUrl": "https://github.com/venera-app/venera-configs/blob/a04e05591f7832f7166d6660546613c114d6738a/manhuaren.js",
+    "repository": "venera-app/venera-configs",
+    "sha256": "6ec9b7ca3f843698625fed1291b25708638a506be486f6f113af71dcd71b3bf8"
+  }
+}

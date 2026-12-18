@@ -1,0 +1,30 @@
+{
+  "gate": {
+    "activateFromArbitraryRepositoryFile": false,
+    "developmentApprovalOnly": true,
+    "verifiedOriginalLiveAcceptance": false
+  },
+  "hostContract": "owned/abi-index.json",
+  "id": "js_nineteen",
+  "identity": {
+    "class": "Nineteen",
+    "formal304SourceSha256": "6a553fd7e80a5a05270187d13bbebfbbd09ec25be4bccc2365f54ec64e06e84c",
+    "formal304Version": "1.2.1",
+    "originalAPKAsset": "js_extra/nineteen.js",
+    "sourceAppCommit": "cd461c49836d7bb517d49a976010fc825383c360",
+    "stableRuntimeKey": "nineteen"
+  },
+  "kind": "comic",
+  "licence": {
+    "redistributionPolicy": "original comments retained; review third-party and site materials separately",
+    "trackedNotices": [
+      "owned/licenses/Ciallo-MIT.txt"
+    ]
+  },
+  "sha256": "6f0fd4e119a07af9ee631122de2f3967f6f31e359bd3e74d25a81f460e292517",
+  "size": 19497,
+  "sourceFile": "owned/js_nineteen/source.js",
+  "strategy": "app-owned-complete-rule-file",
+  "title": "19漫画",
+  "version": "1.2.1"
+}

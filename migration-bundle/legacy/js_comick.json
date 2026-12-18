@@ -1,0 +1,65 @@
+{
+  "app": {
+    "appCompatibilityNotes": "existing reader script pass, then existing discovery pass",
+    "archivedProviderSections": [
+      "category",
+      "categoryComics",
+      "comic",
+      "explore",
+      "search",
+      "settings"
+    ],
+    "bridgePaths": [
+      "app/src/main/java/com/example/source/js/JsSourceEngine.kt",
+      "app/src/main/java/com/example/source/js/JsMessageHandler.kt",
+      "app/src/main/java/com/example/source/js/JsComicSource.kt",
+      "app/src/main/assets/venera/_venera_.js",
+      "app/src/main/assets/venera/source_responses.js",
+      "app/src/main/assets/venera/comic_metadata.js",
+      "app/src/main/assets/venera/discover_bridge.js",
+      "app/src/main/assets/js_safety/acorn.js",
+      "app/src/main/assets/js_safety/instrument.js"
+    ],
+    "candidateAppCommit": "cd461c49836d7bb517d49a976010fc825383c360",
+    "compatibilityEntryPoints": [
+      "JsSourceRepo.patchScript",
+      "JsSourceRepo.patchDiscoverSource"
+    ],
+    "compatibilityPaths": [
+      "app/src/main/java/com/example/source/js/JsSourceRepo.kt"
+    ],
+    "effectiveProviderBytes": 33090,
+    "effectiveProviderSha256": "8103ae890b7476f6aaf8bddab165889f048f79c39b2f3d3b3d8e691f1e8b69ca",
+    "effectiveScope": "verified working snapshot before QuickJS instrumentation; not the published APK",
+    "existingAuthoringMode": "manual-explicit-pin"
+  },
+  "consentAndDistribution": {
+    "automaticArtifactFetch": false,
+    "automaticExecution": false,
+    "containsScriptBytes": false,
+    "directoryExecutable": false,
+    "newInstallOrActivation": false,
+    "requiresExistingAuthorizedManualRoute": true,
+    "runtimeCatalogEligible": false,
+    "scriptRedistributionGrant": "not-established",
+    "sourceContentPermission": "not-established-by-reference"
+  },
+  "format": "ciallo-whole-legacy-source-reference",
+  "id": "js_comick",
+  "kind": "comic",
+  "mode": "upstream-full-file-reference",
+  "preserveExistingProviderAndIds": true,
+  "realOriginAndOfflineDownloadAccepted": false,
+  "schema": 1,
+  "upstream": {
+    "byteLength": 27744,
+    "commit": "a04e05591f7832f7166d6660546613c114d6738a",
+    "declaredVersion": "1.2.0",
+    "filePath": "comick.js",
+    "gitBlobSha1": "df3813ae819dc224ed088134e5dfea1226280381",
+    "indexVersion": "1.2.0",
+    "referenceUrl": "https://github.com/venera-app/venera-configs/blob/a04e05591f7832f7166d6660546613c114d6738a/comick.js",
+    "repository": "venera-app/venera-configs",
+    "sha256": "8e775b2381419d6cc8f912abb11158ee8ab5fb216b68441c6ea18e7bab135562"
+  }
+}

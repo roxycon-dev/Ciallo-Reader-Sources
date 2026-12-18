@@ -1,0 +1,65 @@
+{
+  "app": {
+    "appCompatibilityNotes": "keep the existing reviewed APK compatibility path unapplied in the reference; do not load code from this directory",
+    "archivedProviderSections": [
+      "category",
+      "categoryComics",
+      "comic",
+      "explore",
+      "search",
+      "settings"
+    ],
+    "bridgePaths": [
+      "app/src/main/java/com/example/source/js/JsSourceEngine.kt",
+      "app/src/main/java/com/example/source/js/JsMessageHandler.kt",
+      "app/src/main/java/com/example/source/js/JsComicSource.kt",
+      "app/src/main/assets/venera/_venera_.js",
+      "app/src/main/assets/venera/source_responses.js",
+      "app/src/main/assets/venera/comic_metadata.js",
+      "app/src/main/assets/venera/discover_bridge.js",
+      "app/src/main/assets/js_safety/acorn.js",
+      "app/src/main/assets/js_safety/instrument.js"
+    ],
+    "candidateAppCommit": "cd461c49836d7bb517d49a976010fc825383c360",
+    "compatibilityEntryPoints": [
+      "JsSourceRepo.patchScript",
+      "JsSourceRepo.patchDiscoverSource"
+    ],
+    "compatibilityPaths": [
+      "app/src/main/java/com/example/source/js/JsSourceRepo.kt",
+      "app/src/main/java/com/example/source/js/ManagedMxsRankHeading.kt",
+      "app/src/main/java/com/example/source/js/ManagedMxsReaderPreference.kt",
+      "app/src/main/java/com/example/source/js/ManagedMxsChapterLinks.kt"
+    ],
+    "existingAuthoringMode": "manual-review-only"
+  },
+  "consentAndDistribution": {
+    "automaticArtifactFetch": false,
+    "automaticExecution": false,
+    "containsScriptBytes": false,
+    "directoryExecutable": false,
+    "newInstallOrActivation": false,
+    "requiresExistingAuthorizedManualRoute": true,
+    "runtimeCatalogEligible": false,
+    "scriptRedistributionGrant": "not-established",
+    "sourceContentPermission": "not-established-by-reference"
+  },
+  "format": "ciallo-whole-legacy-source-reference",
+  "id": "js_mxs",
+  "kind": "comic",
+  "mode": "upstream-full-file-reference",
+  "preserveExistingProviderAndIds": true,
+  "realOriginAndOfflineDownloadAccepted": false,
+  "schema": 1,
+  "upstream": {
+    "byteLength": 19207,
+    "commit": "a04e05591f7832f7166d6660546613c114d6738a",
+    "declaredVersion": "1.0.0",
+    "filePath": "mxs.js",
+    "gitBlobSha1": "ce81a99079ab54a5eaf6968ba4fa27558a390f37",
+    "indexVersion": "1.0.0",
+    "referenceUrl": "https://github.com/venera-app/venera-configs/blob/a04e05591f7832f7166d6660546613c114d6738a/mxs.js",
+    "repository": "venera-app/venera-configs",
+    "sha256": "da2c222eda825b77eb3b67ac09ec33b70bc2512cd5fc867fbe9b958df55037f8"
+  }
+}

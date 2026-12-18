@@ -1,0 +1,1036 @@
+{
+  "format": "ciallo-native-development-migration-v1",
+  "readUntilVerified": "Do not use this archive as an App sync endpoint",
+  "apkNativeCodeReviewedButNotRemoteExecutable": true,
+  "pushOrRuntimeExecutionPerformed": false,
+  "appBase": "cd461c49836d7bb517d49a976010fc825383c360",
+  "byId": {
+    "alicesw": {
+      "id": "alicesw",
+      "kind": "novel",
+      "catalog": "sources/alicesw/catalog-row.json",
+      "implementation": "sources/alicesw/implementation.json"
+    },
+    "auto_novel": {
+      "id": "auto_novel",
+      "kind": "novel",
+      "catalog": "sources/auto_novel/catalog-row.json",
+      "implementation": "sources/auto_novel/implementation.json"
+    },
+    "biquge_co": {
+      "id": "biquge_co",
+      "kind": "novel",
+      "catalog": "sources/biquge_co/catalog-row.json",
+      "implementation": "sources/biquge_co/implementation.json"
+    },
+    "copymanga_novel": {
+      "id": "copymanga_novel",
+      "kind": "novel",
+      "catalog": "sources/copymanga_novel/catalog-row.json",
+      "implementation": "sources/copymanga_novel/implementation.json"
+    },
+    "dingdian888": {
+      "id": "dingdian888",
+      "kind": "novel",
+      "catalog": "sources/dingdian888/catalog-row.json",
+      "implementation": "sources/dingdian888/implementation.json"
+    },
+    "fanqie": {
+      "id": "fanqie",
+      "kind": "novel",
+      "catalog": "sources/fanqie/catalog-row.json",
+      "implementation": "sources/fanqie/implementation.json"
+    },
+    "ihuaben": {
+      "id": "ihuaben",
+      "kind": "novel",
+      "catalog": "sources/ihuaben/catalog-row.json",
+      "implementation": "sources/ihuaben/implementation.json"
+    },
+    "ixdzs8": {
+      "id": "ixdzs8",
+      "kind": "novel",
+      "catalog": "sources/ixdzs8/catalog-row.json",
+      "implementation": "sources/ixdzs8/implementation.json"
+    },
+    "quanben": {
+      "id": "quanben",
+      "kind": "novel",
+      "catalog": "sources/quanben/catalog-row.json",
+      "implementation": "sources/quanben/implementation.json"
+    },
+    "sfacg": {
+      "id": "sfacg",
+      "kind": "novel",
+      "catalog": "sources/sfacg/catalog-row.json",
+      "implementation": "sources/sfacg/implementation.json"
+    },
+    "sudugu": {
+      "id": "sudugu",
+      "kind": "novel",
+      "catalog": "sources/sudugu/catalog-row.json",
+      "implementation": "sources/sudugu/implementation.json"
+    },
+    "wenku8_library": {
+      "id": "wenku8_library",
+      "kind": "novel",
+      "catalog": "sources/wenku8_library/catalog-row.json",
+      "implementation": "sources/wenku8_library/implementation.json"
+    },
+    "xbookcn": {
+      "id": "xbookcn",
+      "kind": "novel",
+      "catalog": "sources/xbookcn/catalog-row.json",
+      "implementation": "sources/xbookcn/implementation.json"
+    },
+    "xyuzhaiwu": {
+      "id": "xyuzhaiwu",
+      "kind": "novel",
+      "catalog": "sources/xyuzhaiwu/catalog-row.json",
+      "implementation": "sources/xyuzhaiwu/implementation.json"
+    },
+    "zlibrary": {
+      "id": "zlibrary",
+      "kind": "ebook",
+      "catalog": "sources/zlibrary/catalog-row.json",
+      "implementation": "sources/zlibrary/implementation.json"
+    }
+  },
+  "files": [
+    {
+      "path": "source-reference/app/src/main/java/com/example/download/AliceSwEpub.kt",
+      "originalPath": "app/src/main/java/com/example/download/AliceSwEpub.kt",
+      "sha256": "7c6b8747a74630eead2a13a8a29c63b110e10fa9843e98dd52e2e4f932d8a922",
+      "bytes": 1113,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/download/ChapterEpub.kt",
+      "originalPath": "app/src/main/java/com/example/download/ChapterEpub.kt",
+      "sha256": "d8a134d3b64244411b80dac01dde7eeab254b45302bac860ee5b00d5bb0aa9ee",
+      "bytes": 19221,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/download/CopyMangaNovelEpub.kt",
+      "originalPath": "app/src/main/java/com/example/download/CopyMangaNovelEpub.kt",
+      "sha256": "9909b5f694f92a3e1633dfb9b6be28a43ce82dca0413ae80eb069d76f80bce82",
+      "bytes": 1634,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/download/GuestNovelCheckpoint.kt",
+      "originalPath": "app/src/main/java/com/example/download/GuestNovelCheckpoint.kt",
+      "sha256": "2bf36ce373f58de0f3bf1c8a57214ae553b094b2c93723d21c89e3f8255d9c39",
+      "bytes": 5101,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/download/GuestNovelEpub.kt",
+      "originalPath": "app/src/main/java/com/example/download/GuestNovelEpub.kt",
+      "sha256": "3bbf9d2e1ef3504a4d18fd7305f50531ee7a7531d21bdceda22f4d4a85f1f23a",
+      "bytes": 1142,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/download/GuestNovelIllustrationTransport.kt",
+      "originalPath": "app/src/main/java/com/example/download/GuestNovelIllustrationTransport.kt",
+      "sha256": "6c3ad17d6b4d44b7d6c890aea2419e25526688e490b75b0e7813f5684f79232b",
+      "bytes": 2946,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/download/GuestNovelIntegrity.kt",
+      "originalPath": "app/src/main/java/com/example/download/GuestNovelIntegrity.kt",
+      "sha256": "113d23604c53aa63e15ebc93558eca7b0b843363dca670a199f2484de5259aa1",
+      "bytes": 8193,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/download/IxdzsEpub.kt",
+      "originalPath": "app/src/main/java/com/example/download/IxdzsEpub.kt",
+      "sha256": "03c748e88d574cb46a4ba660c5a273fcd3936fc5b2b0b2f32b03f0dff165b7ca",
+      "bytes": 603,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/download/NovelArchive.kt",
+      "originalPath": "app/src/main/java/com/example/download/NovelArchive.kt",
+      "sha256": "f5f8798bb8cc6fad7f2beba95f29699cbd5cc415ac7ab6a534d7ac53daa1a129",
+      "bytes": 3171,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/download/NovelTextArchive.kt",
+      "originalPath": "app/src/main/java/com/example/download/NovelTextArchive.kt",
+      "sha256": "9b4034d99b982c106e0c780b033fd71a536a37739d34f03c6451bc7a3289fbcd",
+      "bytes": 8012,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/download/WebNovelEpub.kt",
+      "originalPath": "app/src/main/java/com/example/download/WebNovelEpub.kt",
+      "sha256": "2a9745df4907e7405e7a36d0f85ac12e8f7768cf9180a6e084a3c52b8e197ce7",
+      "bytes": 751,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/download/XbookcnEpub.kt",
+      "originalPath": "app/src/main/java/com/example/download/XbookcnEpub.kt",
+      "sha256": "68376f66d22515bdf9ffed7b016b22e35856bc2536a7dbfe43775ea3d751f7b5",
+      "bytes": 1015,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/BookSource.kt",
+      "originalPath": "app/src/main/java/com/example/source/BookSource.kt",
+      "sha256": "07c844d96cc867f33dd18a464a511faa55ceb152d218d5706c6b3ee2e637f269",
+      "bytes": 3279,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/ComicSource.kt",
+      "originalPath": "app/src/main/java/com/example/source/ComicSource.kt",
+      "sha256": "ce1e14e016f22b2dbad311c5b9b97275b869666104e36cf4b94fb6fd20aab19f",
+      "bytes": 2306,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/NovelInfo.kt",
+      "originalPath": "app/src/main/java/com/example/source/NovelInfo.kt",
+      "sha256": "d5a765ce20e06c31a8189ae1d7fb8b6ee40236b7236f07fd43b9f68930407919",
+      "bytes": 1437,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/SourceBodyNormalizer.kt",
+      "originalPath": "app/src/main/java/com/example/source/SourceBodyNormalizer.kt",
+      "sha256": "15daebcb92462a96e42423f1d77649de49ff6856b2247f898d76e50ee8c6c93b",
+      "bytes": 3727,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/impl/AliceSwDiscover.kt",
+      "originalPath": "app/src/main/java/com/example/source/impl/AliceSwDiscover.kt",
+      "sha256": "f85342a7a2e55afeab9b506d7e42ef290d0009ae9abde30cb36c8287a9d6cd1b",
+      "bytes": 9285,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/impl/AliceSwDiscovery.kt",
+      "originalPath": "app/src/main/java/com/example/source/impl/AliceSwDiscovery.kt",
+      "sha256": "8e19e35705adfd7be8a8d8d569d3fcd9cc15e8bcf5b247353e39b2458e3cd8fd",
+      "bytes": 2011,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/impl/AliceSwManagedPublicHeat.kt",
+      "originalPath": "app/src/main/java/com/example/source/impl/AliceSwManagedPublicHeat.kt",
+      "sha256": "8e6d16bb4625f95d783b641d009f96cff652235d198752e7c7b2667fa29cc33e",
+      "bytes": 10379,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/impl/AliceSwManagedPublicMetadata.kt",
+      "originalPath": "app/src/main/java/com/example/source/impl/AliceSwManagedPublicMetadata.kt",
+      "sha256": "a3d9f8ff31d0300094398578bb42b428af43fbcab43e8737631b8227c454cb33",
+      "bytes": 8272,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/impl/AliceSwOfficialMetadata.kt",
+      "originalPath": "app/src/main/java/com/example/source/impl/AliceSwOfficialMetadata.kt",
+      "sha256": "1570b059e79a3441faef169e1e51ec2c27395e05a5e4883248d38251fb9a4323",
+      "bytes": 5115,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/impl/AliceSwParser.kt",
+      "originalPath": "app/src/main/java/com/example/source/impl/AliceSwParser.kt",
+      "sha256": "45b1ad85f3013cfa08461f015ae24e25ea865a542c99f05459248d96105d2b57",
+      "bytes": 22411,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/impl/AutoNovelDiscovery.kt",
+      "originalPath": "app/src/main/java/com/example/source/impl/AutoNovelDiscovery.kt",
+      "sha256": "8867f3a870040d8d654fda10f32af567e6c5d1c5bd6f90d66d388a17a3ffc65a",
+      "bytes": 6672,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/impl/AutoNovelSource.kt",
+      "originalPath": "app/src/main/java/com/example/source/impl/AutoNovelSource.kt",
+      "sha256": "873fe329fa85e684efbf87fd4f48db949407e42e1c1f96143441fe4c76bcf5ed",
+      "bytes": 13977,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/impl/CopyMangaNovelSource.kt",
+      "originalPath": "app/src/main/java/com/example/source/impl/CopyMangaNovelSource.kt",
+      "sha256": "5c4b442d8e00c0e279f6a20e93451d224fdaad16ca311eacb9a878008f2d3e77",
+      "bytes": 25842,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/impl/FanqieDiscovery.kt",
+      "originalPath": "app/src/main/java/com/example/source/impl/FanqieDiscovery.kt",
+      "sha256": "c602b65aa376b2ea074c9668514e5e6b5f66cb713528241a8012c64860292d12",
+      "bytes": 10988,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/impl/GuestNovelTransport.kt",
+      "originalPath": "app/src/main/java/com/example/source/impl/GuestNovelTransport.kt",
+      "sha256": "37ac4a653aec2b78c19eb062920d947422395a47b9568c34374cee54f2e1c1bc",
+      "bytes": 869,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/impl/HtmlNovelDiscovery.kt",
+      "originalPath": "app/src/main/java/com/example/source/impl/HtmlNovelDiscovery.kt",
+      "sha256": "17b8675dd1a54830469cf9abaeac766ec8a0f96921381026d0e922cb9fd3293d",
+      "bytes": 17699,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/impl/ManagedNativeNovelTransport.kt",
+      "originalPath": "app/src/main/java/com/example/source/impl/ManagedNativeNovelTransport.kt",
+      "sha256": "aa1b8918fa726e069c82704eaeed3b7c26a46210a2bf4f30074499fcb7764eb9",
+      "bytes": 9405,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/impl/NovelDiscoverySites.kt",
+      "originalPath": "app/src/main/java/com/example/source/impl/NovelDiscoverySites.kt",
+      "sha256": "bac83c5ae5d246ed845888a2b2adcebf9eeef918fd961217a3e980fdde723c09",
+      "bytes": 8250,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/impl/NovelPages.kt",
+      "originalPath": "app/src/main/java/com/example/source/impl/NovelPages.kt",
+      "sha256": "3e8410e5b81842798b308e5821c84acb663f64bb722849d28c7dfa8c4589b35b",
+      "bytes": 4130,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/impl/PublicNovelSource.kt",
+      "originalPath": "app/src/main/java/com/example/source/impl/PublicNovelSource.kt",
+      "sha256": "5046049e8d488157e3819152e30ac26bb21a061f7b08266cfd6d04ae48165db3",
+      "bytes": 40109,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/impl/SfPublicLatestResponse.kt",
+      "originalPath": "app/src/main/java/com/example/source/impl/SfPublicLatestResponse.kt",
+      "sha256": "6188314f0480c22d244114d1ff1849d5934b060af34031e51412a31129b7fc2e",
+      "bytes": 1173,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/impl/WebNovelSource.kt",
+      "originalPath": "app/src/main/java/com/example/source/impl/WebNovelSource.kt",
+      "sha256": "63bddb350f880e47020fc9fa21f6344e7d0f2f92f1253f20de02da23a604fa81",
+      "bytes": 32146,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/impl/Wenku8Discovery.kt",
+      "originalPath": "app/src/main/java/com/example/source/impl/Wenku8Discovery.kt",
+      "sha256": "4504729544a245c64ab809b4a76f234695e36c1d27382091dfe8eb69563caac4",
+      "bytes": 8165,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/impl/Wenku8LibrarySource.kt",
+      "originalPath": "app/src/main/java/com/example/source/impl/Wenku8LibrarySource.kt",
+      "sha256": "970d12927e1388cc5fa6f1b6ad43b3eb885c10e5b49d969f807b9a789c28bc04",
+      "bytes": 9404,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/impl/WenkuManagedEpubLink.kt",
+      "originalPath": "app/src/main/java/com/example/source/impl/WenkuManagedEpubLink.kt",
+      "sha256": "8dcb58cab72a4dcb4b37185a7ec05d303451171b32e179227dafdc5e58a0fb70",
+      "bytes": 1150,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/sync/ManagedNativeNovel.kt",
+      "originalPath": "app/src/main/java/com/example/source/sync/ManagedNativeNovel.kt",
+      "sha256": "d80099f417d96348bd4d40a02bf17d55cbc3d1356e7d772690f02dfb677e70c6",
+      "bytes": 10693,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/sync/ManagedPublicAdapter.kt",
+      "originalPath": "app/src/main/java/com/example/source/sync/ManagedPublicAdapter.kt",
+      "sha256": "7011ade920558767ea093653b209be2a81bb385b39218e1460218f35f3616afd",
+      "bytes": 9601,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/sync/ManagedPublicDiscovery.kt",
+      "originalPath": "app/src/main/java/com/example/source/sync/ManagedPublicDiscovery.kt",
+      "sha256": "13629411ef891cf6076af855ea2dafac9e13df7610b0af6e121f041a5eb90475",
+      "bytes": 8329,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/sync/ManagedPublicTransfer.kt",
+      "originalPath": "app/src/main/java/com/example/source/sync/ManagedPublicTransfer.kt",
+      "sha256": "d5be06b30fa8022279636775874ad055b73c162ac5bdee5c501a5b4aabaabd53",
+      "bytes": 14646,
+      "provenance": "reviewed-app-candidate",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/zlibrary/ZLibraryAccessChecker.kt",
+      "originalPath": "app/src/main/java/com/example/source/zlibrary/ZLibraryAccessChecker.kt",
+      "sha256": "b010008aa91e6095463d19cca1d96e709e5077ba32ab33800cb54ada30dbee7a",
+      "bytes": 1513,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/zlibrary/ZLibraryBookReference.kt",
+      "originalPath": "app/src/main/java/com/example/source/zlibrary/ZLibraryBookReference.kt",
+      "sha256": "2ad08d8ee0d6b3cd25bba983d71a62dd15e4cecb68d82f7bd330ccb634a6dd53",
+      "bytes": 2224,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/zlibrary/ZLibraryParser.kt",
+      "originalPath": "app/src/main/java/com/example/source/zlibrary/ZLibraryParser.kt",
+      "sha256": "8569fbad247225cb43425390042341e7b05cc7290f3b36556c39c78fb7c22ebd",
+      "bytes": 1672,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/zlibrary/parser/BookcardLayoutParser.kt",
+      "originalPath": "app/src/main/java/com/example/source/zlibrary/parser/BookcardLayoutParser.kt",
+      "sha256": "1c669b313467d9f6351815301a668272cf519903da0507657cd2a1b566383501",
+      "bytes": 6660,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/zlibrary/parser/CoverExtractor.kt",
+      "originalPath": "app/src/main/java/com/example/source/zlibrary/parser/CoverExtractor.kt",
+      "sha256": "19d8a7f51e184f1def8386668d1dd6083987caf6dfbd3fef0bc8f40908cb76af",
+      "bytes": 2670,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/zlibrary/parser/DesktopLayoutParser.kt",
+      "originalPath": "app/src/main/java/com/example/source/zlibrary/parser/DesktopLayoutParser.kt",
+      "sha256": "f4b00188218dd9ca2b8edc792f0791acc89bca6a20947fd2103564081d39148c",
+      "bytes": 4695,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/zlibrary/parser/GenericFallbackParser.kt",
+      "originalPath": "app/src/main/java/com/example/source/zlibrary/parser/GenericFallbackParser.kt",
+      "sha256": "26f4d35e5b777eeeddcac082554fe5b3dffe4293fb8d6f615eb37a35e744849d",
+      "bytes": 6799,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/zlibrary/parser/LegacyLayoutParser.kt",
+      "originalPath": "app/src/main/java/com/example/source/zlibrary/parser/LegacyLayoutParser.kt",
+      "sha256": "d651e643b756d242b77ac655e93e40cd80dd9a50d683a5f72135c0b38613616d",
+      "bytes": 3927,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/zlibrary/parser/MobileLayoutParser.kt",
+      "originalPath": "app/src/main/java/com/example/source/zlibrary/parser/MobileLayoutParser.kt",
+      "sha256": "c8d1a2da2d0098c838b36d4b38239961db0ddb934ec3adfa94a701916fcc8cba",
+      "bytes": 4343,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/zlibrary/parser/ZLibraryLayoutParser.kt",
+      "originalPath": "app/src/main/java/com/example/source/zlibrary/parser/ZLibraryLayoutParser.kt",
+      "sha256": "882b368e2d498e524670ebbad799b04f1c679c6098ecdd89548c342cad290f71",
+      "bytes": 936,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "source-reference/app/src/main/java/com/example/source/zlibrary/parser/ZLibraryParserManager.kt",
+      "originalPath": "app/src/main/java/com/example/source/zlibrary/parser/ZLibraryParserManager.kt",
+      "sha256": "53e00fddba68441a2556bb7984193c2c660d706b5811e6b57c1060ff52963763",
+      "bytes": 3158,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360",
+      "apkBuildInputOnly": true
+    },
+    {
+      "path": "LICENSE",
+      "originalPath": "LICENSE",
+      "sha256": "57f066b9c7d06614b46b1c971f2c656c30510cc4f0f98fbd14b1d105e7c30c1d",
+      "bytes": 1068,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360"
+    },
+    {
+      "path": "notices/app/src/main/assets/comic_enhancement/MangaJaNai-Full-NOTICE.txt",
+      "originalPath": "app/src/main/assets/comic_enhancement/MangaJaNai-Full-NOTICE.txt",
+      "sha256": "d98492172bb560ac2ae76ea0ca5b54d1602e277628702c899914d929206a4c51",
+      "bytes": 1395,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360"
+    },
+    {
+      "path": "notices/app/src/main/assets/comic_enhancement/MangaJaNai-NOTICE.txt",
+      "originalPath": "app/src/main/assets/comic_enhancement/MangaJaNai-NOTICE.txt",
+      "sha256": "7acf14c408247204a0735720fa3eee2dd0257316232cde03136cb23fd0ccc837",
+      "bytes": 1204,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360"
+    },
+    {
+      "path": "notices/app/src/main/assets/keyword_dictionary_notice.txt",
+      "originalPath": "app/src/main/assets/keyword_dictionary_notice.txt",
+      "sha256": "fccb9aed617a5de7893f990420d31f5bcfa1b12cad0b88e2355943cae1f16544",
+      "bytes": 950,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360"
+    },
+    {
+      "path": "notices/app/src/main/assets/licenses/keiyoushi-xipi-NOTICE.txt",
+      "originalPath": "app/src/main/assets/licenses/keiyoushi-xipi-NOTICE.txt",
+      "sha256": "670cc6bf02a934f7e9921c3169ed745a58843bbafb359f5c162e065547fc3dac",
+      "bytes": 569,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360"
+    },
+    {
+      "path": "notices/app/src/main/assets/opencc-notice.txt",
+      "originalPath": "app/src/main/assets/opencc-notice.txt",
+      "sha256": "b1f9aa3aae07a3649efb217b686241e5f2b80691816ffee4db3b7bbc90dcdaa5",
+      "bytes": 9792,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360"
+    },
+    {
+      "path": "notices/app/src/main/cpp/vendor/ncnn/LICENSE.txt",
+      "originalPath": "app/src/main/cpp/vendor/ncnn/LICENSE.txt",
+      "sha256": "7c974bac98848df46be1af5bdaa3c3c9c01f6082a90f55caeb7f60c6208aa255",
+      "bytes": 6427,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360"
+    },
+    {
+      "path": "notices/app/src/main/java/fi/harism/curl/LICENSE-APACHE2.txt",
+      "originalPath": "app/src/main/java/fi/harism/curl/LICENSE-APACHE2.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360"
+    },
+    {
+      "path": "notices/app/src/main/java/fi/harism/curl/NOTICE",
+      "originalPath": "app/src/main/java/fi/harism/curl/NOTICE",
+      "sha256": "d77785c4895340e783e15018cea8ce96255ed06c958947dce96e861425904d76",
+      "bytes": 810,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360"
+    },
+    {
+      "path": "notices/app/src/main/java/net/engawapg/lib/zoomable/LICENSE-APACHE2.txt",
+      "originalPath": "app/src/main/java/net/engawapg/lib/zoomable/LICENSE-APACHE2.txt",
+      "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9",
+      "bytes": 10173,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360"
+    },
+    {
+      "path": "notices/docs/vendor-licenses/MangaJaNai/LICENSE.txt",
+      "originalPath": "docs/vendor-licenses/MangaJaNai/LICENSE.txt",
+      "sha256": "41003d4a74749c0220e33dd415042164b5a1093ed401f36277234f772d22d3d0",
+      "bytes": 19347,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360"
+    },
+    {
+      "path": "notices/docs/vendor-licenses/fluidslider/LICENSE",
+      "originalPath": "docs/vendor-licenses/fluidslider/LICENSE",
+      "sha256": "04a2dd74a63784bb2b1d6c09336b2f4e2e9bfad8915dd0012dc241072d89db63",
+      "bytes": 1065,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360"
+    },
+    {
+      "path": "notices/docs/vendor-licenses/keiyoushi/LICENSE",
+      "originalPath": "docs/vendor-licenses/keiyoushi/LICENSE",
+      "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+      "bytes": 11358,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360"
+    },
+    {
+      "path": "notices/docs/vendor-licenses/ncnn/LICENSE.txt",
+      "originalPath": "docs/vendor-licenses/ncnn/LICENSE.txt",
+      "sha256": "7c974bac98848df46be1af5bdaa3c3c9c01f6082a90f55caeb7f60c6208aa255",
+      "bytes": 6427,
+      "provenance": "git-cd461c49836d7bb517d49a976010fc825383c360"
+    },
+    {
+      "path": "sources/alicesw/catalog-row.json",
+      "originalPath": "catalog/v2/sources/alicesw.json",
+      "sha256": "3a859fb26e7734fc57b4d0b791d3817d0a13ddd16c880f089c76f1179a7bd346",
+      "bytes": 355,
+      "provenance": "catalog-working-tree"
+    },
+    {
+      "path": "sources/alicesw/implementation.json",
+      "sha256": "b8680bef6d6c110cbd5a45b0051463439a577a552350e22acb86977b728e6eda",
+      "bytes": 3887,
+      "provenance": "reviewed implementation index"
+    },
+    {
+      "path": "sources/auto_novel/catalog-row.json",
+      "originalPath": "catalog/v2/sources/auto_novel.json",
+      "sha256": "b9a6a62c3b4256bb064eb9c31ab7ebebe3da07b7a4b494e6aaa28b378afc057d",
+      "bytes": 66,
+      "provenance": "catalog-working-tree"
+    },
+    {
+      "path": "sources/auto_novel/implementation.json",
+      "sha256": "bef6cace3b6b70f83f3d7fdba9ecf65832f2c778a1c8a1310caeaf632493e338",
+      "bytes": 3339,
+      "provenance": "reviewed implementation index"
+    },
+    {
+      "path": "sources/biquge_co/catalog-row.json",
+      "originalPath": "catalog/v2/sources/biquge_co.json",
+      "sha256": "90f4b79a85cb9ac1ad92f667afcceb9c4cabc7aca29177fdf690329d7fee5fcf",
+      "bytes": 67,
+      "provenance": "catalog-working-tree"
+    },
+    {
+      "path": "sources/biquge_co/implementation.json",
+      "sha256": "97c8c4d851f241716bea1c3705292117b90e8131e12dd7de5f92caaf576b95fb",
+      "bytes": 2624,
+      "provenance": "reviewed implementation index"
+    },
+    {
+      "path": "sources/copymanga_novel/catalog-row.json",
+      "originalPath": "catalog/v2/sources/copymanga_novel.json",
+      "sha256": "0a6cc71cfcb876d1bca693a08ea334553d1eeaff3d83a777ea042922b7423c81",
+      "bytes": 87,
+      "provenance": "catalog-working-tree"
+    },
+    {
+      "path": "sources/copymanga_novel/implementation.json",
+      "sha256": "597754fb0d93a6c72962e15ec995b24ec6e8c42ab2bd49668b883870ea0e0ffc",
+      "bytes": 2707,
+      "provenance": "reviewed implementation index"
+    },
+    {
+      "path": "sources/dingdian888/catalog-row.json",
+      "originalPath": "catalog/v2/sources/dingdian888.json",
+      "sha256": "07b31f6fd0a7a03ebdf58f74c037ff33430267924e3d30957a67770097f284df",
+      "bytes": 72,
+      "provenance": "catalog-working-tree"
+    },
+    {
+      "path": "sources/dingdian888/implementation.json",
+      "sha256": "9117fe2db60f2074c1d6fc6573ee4ac232771796f24ca276162270434c832d9d",
+      "bytes": 2642,
+      "provenance": "reviewed implementation index"
+    },
+    {
+      "path": "sources/fanqie/catalog-row.json",
+      "originalPath": "catalog/v2/sources/fanqie.json",
+      "sha256": "939a8d0a0eac46d5047131485685e35da4d6acc0b12a6f786a08d978c7025f69",
+      "bytes": 566,
+      "provenance": "catalog-working-tree"
+    },
+    {
+      "path": "sources/fanqie/implementation.json",
+      "sha256": "c5fad8ed846f5a6fb31c533eeb70d455a49a82b4b77c4739aa54bae02d708208",
+      "bytes": 3738,
+      "provenance": "reviewed implementation index"
+    },
+    {
+      "path": "sources/ihuaben/catalog-row.json",
+      "originalPath": "catalog/v2/sources/ihuaben.json",
+      "sha256": "e9161136f79f168f1244e2507c9d43f3526da89ee085bb997cd5f4281fd86180",
+      "bytes": 68,
+      "provenance": "catalog-working-tree"
+    },
+    {
+      "path": "sources/ihuaben/implementation.json",
+      "sha256": "b14b35d731c756e84ecc35370549378a284c2845d878ef6d7a20d7a2b7ec1113",
+      "bytes": 2934,
+      "provenance": "reviewed implementation index"
+    },
+    {
+      "path": "sources/ixdzs8/catalog-row.json",
+      "originalPath": "catalog/v2/sources/ixdzs8.json",
+      "sha256": "0736f1b62d9ba38e0a88f5d59f3fa7edabaa0913e3b73fdaf02a295892fe7d92",
+      "bytes": 70,
+      "provenance": "catalog-working-tree"
+    },
+    {
+      "path": "sources/ixdzs8/implementation.json",
+      "sha256": "24f963798238d1e51518735aba684e1e86ea1f3ca0bf37914aaea649446d7c81",
+      "bytes": 3260,
+      "provenance": "reviewed implementation index"
+    },
+    {
+      "path": "sources/quanben/catalog-row.json",
+      "originalPath": "catalog/v2/sources/quanben.json",
+      "sha256": "c683ae4c67d10d90a49c176f67053d1ac052de15477ac8156c6d57cfa20e0b98",
+      "bytes": 71,
+      "provenance": "catalog-working-tree"
+    },
+    {
+      "path": "sources/quanben/implementation.json",
+      "sha256": "38f22101eed35b4b292892bf258844aeabc6ff94ff27cce41a08f229aeb1046a",
+      "bytes": 2975,
+      "provenance": "reviewed implementation index"
+    },
+    {
+      "path": "sources/sfacg/catalog-row.json",
+      "originalPath": "catalog/v2/sources/sfacg.json",
+      "sha256": "cdb897ce4ab13b7cdaca161d1e9175b22af80dd8219dbc8fcc7d64fb38e7fd2e",
+      "bytes": 65,
+      "provenance": "catalog-working-tree"
+    },
+    {
+      "path": "sources/sfacg/implementation.json",
+      "sha256": "a7da2da5c4fc445c3722c4703355e987cc20a66a4c269739582d63f184cdfbe9",
+      "bytes": 2984,
+      "provenance": "reviewed implementation index"
+    },
+    {
+      "path": "sources/sudugu/catalog-row.json",
+      "originalPath": "catalog/v2/sources/sudugu.json",
+      "sha256": "d97b6d1ec633804d08082f357c753335a60b85eb23352de496c27a08bd098b82",
+      "bytes": 64,
+      "provenance": "catalog-working-tree"
+    },
+    {
+      "path": "sources/sudugu/implementation.json",
+      "sha256": "ad17f5f1cb7297fdbcfc71a830c7f2efe143b104e79c05dca6f9f6e773e24a4d",
+      "bytes": 2694,
+      "provenance": "reviewed implementation index"
+    },
+    {
+      "path": "sources/wenku8_library/catalog-row.json",
+      "originalPath": "catalog/v2/sources/wenku8_library.json",
+      "sha256": "f33a8fa4126cbd94e02a3d8f3d144aa140e6b0039fe48233d7d314f886d13d8f",
+      "bytes": 77,
+      "provenance": "catalog-working-tree"
+    },
+    {
+      "path": "sources/wenku8_library/implementation.json",
+      "sha256": "839b6c17ebe6ab87779ec6c2a269e7fb264894f925a1bc773a53ad9234d560de",
+      "bytes": 3186,
+      "provenance": "reviewed implementation index"
+    },
+    {
+      "path": "sources/xbookcn/catalog-row.json",
+      "originalPath": "catalog/v2/sources/xbookcn.json",
+      "sha256": "763859a0853c76220505d2ba9c4c28c6f1901c0c0c0dc809ad5cef41fa6c9c1c",
+      "bytes": 62,
+      "provenance": "catalog-working-tree"
+    },
+    {
+      "path": "sources/xbookcn/implementation.json",
+      "sha256": "99f08d2161dd9874aeff80c73497b44ab50059245ed317f5fc2b218338e8cc31",
+      "bytes": 3060,
+      "provenance": "reviewed implementation index"
+    },
+    {
+      "path": "sources/xyuzhaiwu/catalog-row.json",
+      "originalPath": "catalog/v2/sources/xyuzhaiwu.json",
+      "sha256": "adc619f5d470f7fa0769f3005a075f242454fb61865122e6fa44ab49f7a40f26",
+      "bytes": 70,
+      "provenance": "catalog-working-tree"
+    },
+    {
+      "path": "sources/xyuzhaiwu/implementation.json",
+      "sha256": "e9cf194792614d3874ecba4ce71becdd88d0d22a3a2f44433cfb54b482e334cd",
+      "bytes": 2627,
+      "provenance": "reviewed implementation index"
+    },
+    {
+      "path": "sources/zlibrary/catalog-row.json",
+      "originalPath": "catalog/v2/sources/zlibrary.json",
+      "sha256": "5a24802b3af9daeb49999908ce7b3732931cb27ec3cea80d2f06702e6a4a88cd",
+      "bytes": 66,
+      "provenance": "catalog-git-head"
+    },
+    {
+      "path": "sources/zlibrary/implementation.json",
+      "sha256": "389a9b22bc258717a86d01609374d42c5de5e76eeafa3df45b5d308efaf3cd9e",
+      "bytes": 10396,
+      "provenance": "reviewed implementation index"
+    },
+    {
+      "path": "app-module-dependencies.json",
+      "sha256": "71bafd3d1c18dda9411a4526a89d7ae33957b9d7ab4039c02ba3a060289d2099",
+      "bytes": 34789,
+      "provenance": "literal App module imports; see implementation groups for same-package dependencies"
+    }
+  ],
+  "review": {
+    "flaggedKeptOnHost": [
+      {
+        "path": "app/src/main/java/com/example/download/AliceSwEpub.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/download/ChapterEpub.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/download/CopyMangaNovelEpub.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/download/GuestNovelCheckpoint.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/download/GuestNovelEpub.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/download/GuestNovelIllustrationTransport.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/download/GuestNovelIntegrity.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/download/IxdzsEpub.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/download/NovelArchive.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/download/NovelTextArchive.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/download/WebNovelEpub.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/download/XbookcnEpub.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/BookSource.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/ComicSource.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/NovelInfo.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/SourceBodyNormalizer.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/AliceSwDiscover.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/AliceSwDiscovery.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/AliceSwManagedPublicHeat.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/AliceSwManagedPublicMetadata.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/AliceSwOfficialMetadata.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/AliceSwParser.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/AutoNovelDiscovery.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/AutoNovelSource.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/CopyMangaNovelSource.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/FanqieDiscovery.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/GuestNovelTransport.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/HtmlNovelDiscovery.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/IxdzsSource.kt",
+        "status": "withheld",
+        "class": "hostOwnedTransport"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/ManagedNativeNovelTransport.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/NovelDiscoverySites.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/NovelPages.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/PublicNovelSource.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/SfPublicLatestResponse.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/WebNovelSource.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/Wenku8Discovery.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/Wenku8LibrarySource.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/impl/WenkuManagedEpubLink.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/sync/ManagedNativeNovel.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/sync/ManagedPublicAdapter.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/sync/ManagedPublicDiscovery.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/sync/ManagedPublicTransfer.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/zlibrary/ZLibraryAccessChecker.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/zlibrary/ZLibraryBookReference.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/zlibrary/ZLibraryParser.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/zlibrary/parser/BookcardLayoutParser.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/zlibrary/parser/CoverExtractor.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/zlibrary/parser/DesktopLayoutParser.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/zlibrary/parser/GenericFallbackParser.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/zlibrary/parser/LegacyLayoutParser.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/zlibrary/parser/MobileLayoutParser.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/zlibrary/parser/ZLibraryLayoutParser.kt",
+        "status": "included"
+      },
+      {
+        "path": "app/src/main/java/com/example/source/zlibrary/parser/ZLibraryParserManager.kt",
+        "status": "included"
+      }
+    ],
+    "noCredentialOrRuntimeState": true,
+    "sourceCodeLicense": "MIT with retained original licence and notices; site content is not licensed by this notice.",
+    "zlibrary": "Only normal tracked pure parsing/identity reference and original tracked catalog row; no config, downloads, test or execution."
+  }
+}

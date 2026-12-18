@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "kind": "native-development-reference-index",
+  "pathBase": "native/",
+  "runtimeInstallable": false,
+  "manifest": "native-manifest.json",
+  "sources": [
+    {
+      "id": "alicesw",
+      "kind": "novel",
+      "entry": "sources/alicesw/implementation.json",
+      "catalog": "sources/alicesw/catalog-row.json",
+      "status": "public-metadata-parser-and-host-source-port",
+      "referenceFileCount": 7,
+      "hostPortCount": 2,
+      "fullRuntimeMigration": false
+    },
+    {
+      "id": "auto_novel",
+      "kind": "novel",
+      "entry": "sources/auto_novel/implementation.json",
+      "catalog": "sources/auto_novel/catalog-row.json",
+      "status": "source-reference-with-installed-host-dependencies",
+      "referenceFileCount": 5,
+      "hostPortCount": 1,
+      "fullRuntimeMigration": false
+    },
+    {
+      "id": "biquge_co",
+      "kind": "novel",
+      "entry": "sources/biquge_co/implementation.json",
+      "catalog": "sources/biquge_co/catalog-row.json",
+      "status": "source-reference-with-installed-host-dependencies",
+      "referenceFileCount": 2,
+      "hostPortCount": 0,
+      "fullRuntimeMigration": false
+    },
+    {
+      "id": "copymanga_novel",
+      "kind": "novel",
+      "entry": "sources/copymanga_novel/implementation.json",
+      "catalog": "sources/copymanga_novel/catalog-row.json",
+      "status": "source-reference-with-installed-host-dependencies",
+      "referenceFileCount": 2,
+      "hostPortCount": 0,
+      "fullRuntimeMigration": false
+    },
+    {
+      "id": "dingdian888",
+      "kind": "novel",
+      "entry": "sources/dingdian888/implementation.json",
+      "catalog": "sources/dingdian888/catalog-row.json",
+      "status": "source-reference-with-installed-host-dependencies",
+      "referenceFileCount": 2,
+      "hostPortCount": 0,
+      "fullRuntimeMigration": false
+    },
+    {
+      "id": "fanqie",
+      "kind": "novel",
+      "entry": "sources/fanqie/implementation.json",
+      "catalog": "sources/fanqie/catalog-row.json",
+      "status": "public-implementation-reference-and-host-gateway-port",
+      "referenceFileCount": 2,
+      "hostPortCount": 3,
+      "fullRuntimeMigration": false
+    },
+    {
+      "id": "ihuaben",
+      "kind": "novel",
+      "entry": "sources/ihuaben/implementation.json",
+      "catalog": "sources/ihuaben/catalog-row.json",
+      "status": "source-reference-with-installed-host-dependencies",
+      "referenceFileCount": 5,
+      "hostPortCount": 0,
+      "fullRuntimeMigration": false
+    },
+    {
+      "id": "ixdzs8",
+      "kind": "novel",
+      "entry": "sources/ixdzs8/implementation.json",
+      "catalog": "sources/ixdzs8/catalog-row.json",
+      "status": "public-helpers-and-host-source-port",
+      "referenceFileCount": 5,
+      "hostPortCount": 1,
+      "fullRuntimeMigration": false
+    },
+    {
+      "id": "quanben",
+      "kind": "novel",
+      "entry": "sources/quanben/implementation.json",
+      "catalog": "sources/quanben/catalog-row.json",
+      "status": "source-reference-with-installed-host-dependencies",
+      "referenceFileCount": 5,
+      "hostPortCount": 0,
+      "fullRuntimeMigration": false
+    },
+    {
+      "id": "sfacg",
+      "kind": "novel",
+      "entry": "sources/sfacg/implementation.json",
+      "catalog": "sources/sfacg/catalog-row.json",
+      "status": "source-reference-with-installed-host-dependencies",
+      "referenceFileCount": 6,
+      "hostPortCount": 0,
+      "fullRuntimeMigration": false
+    },
+    {
+      "id": "sudugu",
+      "kind": "novel",
+      "entry": "sources/sudugu/implementation.json",
+      "catalog": "sources/sudugu/catalog-row.json",
+      "status": "source-reference-with-installed-host-dependencies",
+      "referenceFileCount": 2,
+      "hostPortCount": 0,
+      "fullRuntimeMigration": false
+    },
+    {
+      "id": "wenku8_library",
+      "kind": "novel",
+      "entry": "sources/wenku8_library/implementation.json",
+      "catalog": "sources/wenku8_library/catalog-row.json",
+      "status": "source-reference-with-installed-host-dependencies",
+      "referenceFileCount": 4,
+      "hostPortCount": 1,
+      "fullRuntimeMigration": false
+    },
+    {
+      "id": "xbookcn",
+      "kind": "novel",
+      "entry": "sources/xbookcn/implementation.json",
+      "catalog": "sources/xbookcn/catalog-row.json",
+      "status": "public-helpers-and-host-source-port",
+      "referenceFileCount": 3,
+      "hostPortCount": 1,
+      "fullRuntimeMigration": false
+    },
+    {
+      "id": "xyuzhaiwu",
+      "kind": "novel",
+      "entry": "sources/xyuzhaiwu/implementation.json",
+      "catalog": "sources/xyuzhaiwu/catalog-row.json",
+      "status": "source-reference-with-installed-host-dependencies",
+      "referenceFileCount": 2,
+      "hostPortCount": 0,
+      "fullRuntimeMigration": false
+    },
+    {
+      "id": "zlibrary",
+      "kind": "ebook",
+      "entry": "sources/zlibrary/implementation.json",
+      "catalog": "sources/zlibrary/catalog-row.json",
+      "status": "pure-parser-reference-and-unchanged-host-binding",
+      "referenceFileCount": 11,
+      "hostPortCount": 18,
+      "fullRuntimeMigration": false
+    }
+  ],
+  "manifestSha256": "930faa91fad3530619aae3cec29cb966738218307ad1032a1c54532f8b9ea8e7"
+}

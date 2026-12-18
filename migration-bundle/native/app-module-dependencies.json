@@ -1,0 +1,1008 @@
+{
+  "source-reference/app/src/main/java/com/example/download/AliceSwEpub.kt": {
+    "com.example.source.impl.AliceSwParser": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/impl/AliceSwParser.kt"
+      ],
+      "ownership": "archive"
+    },
+    "com.example.source.impl.AliceSwSource": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/impl/AliceSwSource.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.impl.NovelPart": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/download/ChapterEpub.kt": {
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.ComicChapter": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/ComicChapter.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.ComicSource": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/ComicSource.kt"
+      ],
+      "ownership": "archive"
+    },
+    "com.example.source.DownloadChapterOrder": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/DownloadChapterOrder.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SearchBook": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SearchBook.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SourceResult": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SourceResult.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.impl.NovelPart": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/download/CopyMangaNovelEpub.kt": {
+    "com.example.source.impl.CopyMangaNovelSource": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/impl/CopyMangaNovelSource.kt"
+      ],
+      "ownership": "archive"
+    },
+    "com.example.source.impl.NovelPart": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/download/GuestNovelCheckpoint.kt": {
+    "com.example.source.ComicChapter": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/ComicChapter.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.impl.NovelPart": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.impl.validateParts": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/download/GuestNovelEpub.kt": {
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.impl.PublicNovelSource": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/impl/PublicNovelSource.kt"
+      ],
+      "ownership": "archive"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/download/GuestNovelIllustrationTransport.kt": {
+    "com.example.data.readImportBytes": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SourceException": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SourceException.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.executeCancellable": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.sync.ManagedPublicTransfer": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/sync/ManagedPublicTransfer.kt"
+      ],
+      "ownership": "archive"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/download/GuestNovelIntegrity.kt": {
+    "com.example.data.EpubParser": {
+      "originalPaths": [
+        "app/src/main/java/com/example/data/EpubParser.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.data.readImportBytes": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/download/IxdzsEpub.kt": {
+    "com.example.source.impl.IxdzsSource": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/impl/IxdzsSource.kt"
+      ],
+      "ownership": "installedHostOnly"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/download/NovelArchive.kt": {
+    "com.example.data.readImportBytes": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.impl.NovelPart": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/download/NovelTextArchive.kt": {
+    "com.example.data.ArchiveBudget": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/download/WebNovelEpub.kt": {
+    "com.example.source.impl.WebNovelSource": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/impl/WebNovelSource.kt"
+      ],
+      "ownership": "archive"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/download/XbookcnEpub.kt": {
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.impl.NovelPart": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.impl.XbookcnSource": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/impl/XbookcnSource.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/BookSource.kt": {
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/ComicSource.kt": {
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/NovelInfo.kt": {},
+  "source-reference/app/src/main/java/com/example/source/SourceBodyNormalizer.kt": {},
+  "source-reference/app/src/main/java/com/example/source/impl/AliceSwDiscover.kt": {
+    "com.example.discover.DiscoverCatalog": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.discover.DiscoverDimension": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.discover.DiscoverEntry": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.discover.DiscoverFeed": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.discover.DiscoverNativeCategory": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.discover.DiscoverPage": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.discover.DiscoverQuery": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SearchBook": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SearchBook.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.sync.ManagedNativeNovel": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/sync/ManagedNativeNovel.kt"
+      ],
+      "ownership": "archive"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/impl/AliceSwDiscovery.kt": {},
+  "source-reference/app/src/main/java/com/example/source/impl/AliceSwManagedPublicHeat.kt": {
+    "com.example.discover.DiscoverEntry": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.discover.DiscoverPage": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.discover.DiscoverQuery": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SearchBook": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SearchBook.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.sync.ManagedNativeNovel": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/sync/ManagedNativeNovel.kt"
+      ],
+      "ownership": "archive"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/impl/AliceSwManagedPublicMetadata.kt": {
+    "com.example.discover.DiscoverCatalog": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.discover.DiscoverDimension": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.discover.DiscoverEntry": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.discover.DiscoverFeed": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.discover.DiscoverNativeCategory": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.discover.DiscoverPage": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.discover.DiscoverQuery": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SearchBook": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SearchBook.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.sync.ManagedNativeNovel": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/sync/ManagedNativeNovel.kt"
+      ],
+      "ownership": "archive"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/impl/AliceSwOfficialMetadata.kt": {
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SourceException": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SourceException.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SourceWebsiteAction": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/impl/AliceSwParser.kt": {
+    "com.example.source.ComicChapter": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/ComicChapter.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.NovelInfo": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/NovelInfo.kt"
+      ],
+      "ownership": "archive"
+    },
+    "com.example.source.SearchBook": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SearchBook.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SourceException": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SourceException.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.sync.ManagedNativeNovel": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/sync/ManagedNativeNovel.kt"
+      ],
+      "ownership": "archive"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/impl/AutoNovelDiscovery.kt": {
+    "com.example.discover.*": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SearchBook": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SearchBook.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.sync.ManagedNativeNovel": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/sync/ManagedNativeNovel.kt"
+      ],
+      "ownership": "archive"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/impl/AutoNovelSource.kt": {
+    "com.example.data.readImportBytes": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.*": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.js.JsSourceProxy": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/js/JsSourceProxy.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.sync.ManagedNativeNovel": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/sync/ManagedNativeNovel.kt"
+      ],
+      "ownership": "archive"
+    },
+    "com.example.source.sync.ManagedSourceCatalogRegistry": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/impl/CopyMangaNovelSource.kt": {
+    "com.example.data.readImportBytes": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.AuthenticationState": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/AuthenticationState.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.ComicChapter": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/ComicChapter.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.ComicSource": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/ComicSource.kt"
+      ],
+      "ownership": "archive"
+    },
+    "com.example.source.DownloadInfo": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/DownloadInfo.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.LoginCredential": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/LoginCredential.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.NovelChapterBlock": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.NovelChapterContent": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.NovelInfo": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/NovelInfo.kt"
+      ],
+      "ownership": "archive"
+    },
+    "com.example.source.SearchBook": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SearchBook.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SourceCapabilities": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SourceCapabilities.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SourceException": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SourceException.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SourceResponse": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SourceResponse.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SourceResult": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SourceResult.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.UpdatableNovelSource": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.executeCancellable": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.sync.ManagedNativeNovel": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/sync/ManagedNativeNovel.kt"
+      ],
+      "ownership": "archive"
+    },
+    "com.example.source.sync.ManagedSourceCatalogRegistry": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/impl/FanqieDiscovery.kt": {
+    "com.example.discover.*": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.*": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.sync.ManagedNativeNovel": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/sync/ManagedNativeNovel.kt"
+      ],
+      "ownership": "archive"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/impl/GuestNovelTransport.kt": {},
+  "source-reference/app/src/main/java/com/example/source/impl/HtmlNovelDiscovery.kt": {
+    "com.example.discover.*": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.*": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.sync.ManagedNativeNovel": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/sync/ManagedNativeNovel.kt"
+      ],
+      "ownership": "archive"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/impl/ManagedNativeNovelTransport.kt": {
+    "com.example.source.SourceException": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SourceException.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SourceNetworkPolicy": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SourceResponse": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SourceResponse.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.executeCancellable": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.readNovelHtml": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.readSourceText": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.sync.ManagedNativeNovel": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/sync/ManagedNativeNovel.kt"
+      ],
+      "ownership": "archive"
+    },
+    "com.example.source.sync.ManagedPublicTransfer": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/sync/ManagedPublicTransfer.kt"
+      ],
+      "ownership": "archive"
+    },
+    "com.example.source.sync.decodeUtf8": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.sync.readCatalogBounded": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/impl/NovelDiscoverySites.kt": {
+    "com.example.discover.*": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/impl/NovelPages.kt": {},
+  "source-reference/app/src/main/java/com/example/source/impl/PublicNovelSource.kt": {
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.*": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.js.JsSourceProxy": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/js/JsSourceProxy.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.sync.ManagedNativeNovel": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/sync/ManagedNativeNovel.kt"
+      ],
+      "ownership": "archive"
+    },
+    "com.example.source.sync.ManagedPublicTransfer": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/sync/ManagedPublicTransfer.kt"
+      ],
+      "ownership": "archive"
+    },
+    "com.example.source.sync.ManagedSourceCatalogRegistry": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/impl/SfPublicLatestResponse.kt": {
+    "com.example.source.sync.requireStrictSourceObjectArray": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/impl/WebNovelSource.kt": {
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.ComicChapter": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/ComicChapter.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.ComicSource": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/ComicSource.kt"
+      ],
+      "ownership": "archive"
+    },
+    "com.example.source.DownloadInfo": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/DownloadInfo.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.NovelInfo": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/NovelInfo.kt"
+      ],
+      "ownership": "archive"
+    },
+    "com.example.source.SearchBook": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SearchBook.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SourceCapabilities": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SourceCapabilities.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.UpdatableNovelSource": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.hasMissingNovelContent": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.sync.ManagedNativeNovel": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/sync/ManagedNativeNovel.kt"
+      ],
+      "ownership": "archive"
+    },
+    "com.example.source.sync.ManagedPublicHtml": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.sync.ManagedPublicPageGuard": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/sync/ManagedPublicPageGuard.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.sync.ManagedSourceCatalogDecoder": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.sync.ManagedSourceCatalogRegistry": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/impl/Wenku8Discovery.kt": {
+    "com.example.discover.*": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SearchBook": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SearchBook.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.sync.ManagedNativeNovel": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/sync/ManagedNativeNovel.kt"
+      ],
+      "ownership": "archive"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/impl/Wenku8LibrarySource.kt": {
+    "com.example.data.readImportBytes": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.*": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.js.JsSourceProxy": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/js/JsSourceProxy.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.sync.ManagedNativeNovel": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/sync/ManagedNativeNovel.kt"
+      ],
+      "ownership": "archive"
+    },
+    "com.example.source.sync.ManagedPublicTransfer": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/sync/ManagedPublicTransfer.kt"
+      ],
+      "ownership": "archive"
+    },
+    "com.example.source.sync.ManagedSourceCatalogRegistry": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/impl/WenkuManagedEpubLink.kt": {},
+  "source-reference/app/src/main/java/com/example/source/sync/ManagedNativeNovel.kt": {},
+  "source-reference/app/src/main/java/com/example/source/sync/ManagedPublicAdapter.kt": {
+    "com.example.source.BookSource": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/BookSource.kt"
+      ],
+      "ownership": "archive"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/sync/ManagedPublicDiscovery.kt": {
+    "com.example.discover.DiscoverCatalog": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.discover.DiscoverDimension": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.discover.DiscoverFeed": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.discover.DiscoverNativeCategory": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.discover.DiscoverQuery": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/sync/ManagedPublicTransfer.kt": {
+    "com.example.source.SourceException": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SourceException.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.executeCancellable": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/zlibrary/ZLibraryAccessChecker.kt": {
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SourceException": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SourceException.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/zlibrary/ZLibraryBookReference.kt": {
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/zlibrary/ZLibraryParser.kt": {
+    "com.example.source.SearchBook": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SearchBook.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.zlibrary.parser.ZLibraryParserManager": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/zlibrary/parser/ZLibraryParserManager.kt"
+      ],
+      "ownership": "archive"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/zlibrary/parser/BookcardLayoutParser.kt": {
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SearchBook": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SearchBook.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.zlibrary.ParsedBookDetail": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/zlibrary/parser/CoverExtractor.kt": {},
+  "source-reference/app/src/main/java/com/example/source/zlibrary/parser/DesktopLayoutParser.kt": {
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SearchBook": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SearchBook.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SourceException": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SourceException.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.zlibrary.ParsedBookDetail": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.zlibrary.guessFileFormatFromUrl": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/zlibrary/parser/GenericFallbackParser.kt": {
+    "com.example.source.SearchBook": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SearchBook.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.zlibrary.ParsedBookDetail": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/zlibrary/parser/LegacyLayoutParser.kt": {
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SearchBook": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SearchBook.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SourceException": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SourceException.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.zlibrary.ParsedBookDetail": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.zlibrary.guessFileFormatFromUrl": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/zlibrary/parser/MobileLayoutParser.kt": {
+    "com.example.i18n.tr": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SearchBook": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SearchBook.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SourceException": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SourceException.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.zlibrary.ParsedBookDetail": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.zlibrary.guessFileFormatFromUrl": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/zlibrary/parser/ZLibraryLayoutParser.kt": {
+    "com.example.source.SearchBook": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SearchBook.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.zlibrary.ParsedBookDetail": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    }
+  },
+  "source-reference/app/src/main/java/com/example/source/zlibrary/parser/ZLibraryParserManager.kt": {
+    "com.example.source.SearchBook": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SearchBook.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.SourceException": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/SourceException.kt"
+      ],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.zlibrary.ParsedBookDetail": {
+      "originalPaths": [],
+      "ownership": "installedHostOrSamePackageUtility"
+    },
+    "com.example.source.zlibrary.ZLibraryAccessChecker": {
+      "originalPaths": [
+        "app/src/main/java/com/example/source/zlibrary/ZLibraryAccessChecker.kt"
+      ],
+      "ownership": "archive"
+    }
+  }
+}

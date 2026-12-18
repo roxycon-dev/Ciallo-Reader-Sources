@@ -1,0 +1,128 @@
+{
+  "automaticArtifactFetch": false,
+  "automaticExecution": false,
+  "contentsAreMetadataOnly": true,
+  "directoryExecutable": false,
+  "entries": [
+    {
+      "bytes": 2538,
+      "id": "js_comick",
+      "kind": "comic",
+      "path": "legacy/js_comick.json",
+      "sha256": "557dfc37d8a0bbeeb94c8631d947898a350e8e75ca1fb60ecf3e499648b51981"
+    },
+    {
+      "bytes": 2495,
+      "id": "js_copy_manga",
+      "kind": "comic",
+      "path": "legacy/js_copy_manga.json",
+      "sha256": "32800f865d73e0e3f341d7ebeb27b71d6234d58295064a947cb69c220a09d4c2"
+    },
+    {
+      "bytes": 2461,
+      "id": "js_copy_manga_multi_accounts",
+      "kind": "comic",
+      "path": "legacy/js_copy_manga_multi_accounts.json",
+      "sha256": "3526cc39c66b59fcb55fd15443f103d19dd4b13ec69b1c0e9a2951bec3a4c6be"
+    },
+    {
+      "bytes": 2485,
+      "id": "js_ehentai",
+      "kind": "comic",
+      "path": "legacy/js_ehentai.json",
+      "sha256": "daf1de3f8a8c489a2faed5eda46569810b9c559dbe0eac6a2efce82b4a6e0157"
+    },
+    {
+      "bytes": 2541,
+      "id": "js_goda",
+      "kind": "comic",
+      "path": "legacy/js_goda.json",
+      "sha256": "2e706b59a7523a045b4e7588e9917d7bd49587b72dbe0a701c29307e7fbf8f79"
+    },
+    {
+      "bytes": 2415,
+      "id": "js_hcomic",
+      "kind": "comic",
+      "path": "legacy/js_hcomic.json",
+      "sha256": "003634815c1c2f21bcdc303d3086fbdd1f70fcdcacfbf09aaa0d35715b55a891"
+    },
+    {
+      "bytes": 2415,
+      "id": "js_hitomi",
+      "kind": "comic",
+      "path": "legacy/js_hitomi.json",
+      "sha256": "e0caaaac8cbce4518cbe54b8cea7be8be232b035c5ce5a4a0650de72d7833c00"
+    },
+    {
+      "bytes": 2688,
+      "id": "js_hot_manga",
+      "kind": "comic",
+      "path": "legacy/js_hot_manga.json",
+      "sha256": "2350b519cbd446489b32431e516745c85b292fa086668b3ba9ffc80da3f89e86"
+    },
+    {
+      "bytes": 2412,
+      "id": "js_jm",
+      "kind": "comic",
+      "path": "legacy/js_jm.json",
+      "sha256": "d7a532dd30eb97d8d0bbf3acec570091ae78c20fc66d89537bd8f0fd1ac581d0"
+    },
+    {
+      "bytes": 2529,
+      "id": "js_manhuaren",
+      "kind": "comic",
+      "path": "legacy/js_manhuaren.json",
+      "sha256": "70c5c9a9b89d5259e429e42a88187b35b0f6734ab66807a7f052fa7ba2c2d20d"
+    },
+    {
+      "bytes": 2425,
+      "id": "js_manwaba",
+      "kind": "comic",
+      "path": "legacy/js_manwaba.json",
+      "sha256": "45a2f978e91b3928107a90297a41ee120f6d9941b4cfaf40481fbf2289ab8c17"
+    },
+    {
+      "bytes": 2572,
+      "id": "js_mxs",
+      "kind": "comic",
+      "path": "legacy/js_mxs.json",
+      "sha256": "b2a735087e5a1046abeca3403aa6d07a1f4bb6770627430e69886e4bdaeb69f3"
+    },
+    {
+      "bytes": 2442,
+      "id": "js_mycomic",
+      "kind": "comic",
+      "path": "legacy/js_mycomic.json",
+      "sha256": "be095b86eb8778a0b8bf32371eb9470917b447023d8b1f01de0cb1cd46fc3e55"
+    },
+    {
+      "bytes": 2413,
+      "id": "js_nhentai",
+      "kind": "comic",
+      "path": "legacy/js_nhentai.json",
+      "sha256": "6a6b247e999e6bd1c7e8d73ee0caeb7c5b3f97400a8f51a1e28bbf3bde6736d7"
+    },
+    {
+      "bytes": 2483,
+      "id": "js_picacg",
+      "kind": "comic",
+      "path": "legacy/js_picacg.json",
+      "sha256": "d5bd8615d27f038871a04c69e02049b57d204e9370d24af6a2a4c53b66b5150a"
+    },
+    {
+      "bytes": 2421,
+      "id": "js_wnacg",
+      "kind": "comic",
+      "path": "legacy/js_wnacg.json",
+      "sha256": "1a2e2d20cb8be4727996c9f12f68e1ebde89c4fad2b08dce67113557a0f3519f"
+    }
+  ],
+  "entryCount": 16,
+  "format": "ciallo-whole-legacy-source-reference-index",
+  "group": "legacy",
+  "productionActivation": false,
+  "realOriginAcceptanceClaim": false,
+  "schema": 1,
+  "sourceCodeRedistributed": false,
+  "sourceOfReferenceDataSha256": "4b3351d621e046b227871079bc88837047f02496021ff97271901a150b948f42"
+}

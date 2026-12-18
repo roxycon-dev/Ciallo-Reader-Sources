@@ -1,0 +1,31 @@
+{
+  "gate": {
+    "activateFromArbitraryRepositoryFile": false,
+    "developmentApprovalOnly": true,
+    "verifiedOriginalLiveAcceptance": false
+  },
+  "hostContract": "owned/abi-index.json",
+  "id": "js_xipi",
+  "identity": {
+    "class": "Xipi",
+    "formal304SourceSha256": "0beaa7ffae9abb10ec205d62278df70668854bc2cd95d77bac751ddcdb60cc9c",
+    "formal304Version": "1.1.1",
+    "originalAPKAsset": "js_extra/xipi.js",
+    "sourceAppCommit": "cd461c49836d7bb517d49a976010fc825383c360",
+    "stableRuntimeKey": "xipi"
+  },
+  "kind": "comic",
+  "licence": {
+    "declared": "Apache-2.0, keep original file header and notices",
+    "trackedNotices": [
+      "owned/licenses/Keiyoushi-Xipi-Apache-2.0-LICENSE.txt",
+      "owned/licenses/Keiyoushi-Xipi-NOTICE.txt"
+    ]
+  },
+  "sha256": "c2067da0e8d42e1449139c58f87909d047dc14338fa8ea2a69377c88a9c2b35e",
+  "size": 18576,
+  "sourceFile": "owned/js_xipi/source.js",
+  "strategy": "app-owned-complete-rule-file",
+  "title": "嬉皮漫画",
+  "version": "1.1.1"
+}

@@ -1,0 +1,69 @@
+{
+  "id": "fanqie",
+  "kind": "novel",
+  "catalog": "sources/fanqie/catalog-row.json",
+  "identity": "18–20 digit book/chapter IDs; only the canonical official detail/reader route",
+  "features": "public search/detail/catalogue/discovery configuration; permitted reading via constrained official website; native download disabled",
+  "permissionPolicy": "No device tickets, font/obfuscation recovery, native body or offline download claims; keep paid/unknown mapping and original order.",
+  "includedReferenceFiles": [
+    "source-reference/app/src/main/java/com/example/source/impl/FanqieDiscovery.kt",
+    "source-reference/app/src/main/java/com/example/source/impl/PublicNovelSource.kt"
+  ],
+  "hostPorts": [
+    {
+      "originalModule": "app/src/main/java/com/example/download/DownloadManager.kt",
+      "name": "installedAndroidRuntimePort",
+      "reason": "Android orchestration, compatibility, permissions or transactional local persistence stays installed.",
+      "configurationValue": null,
+      "resolution": "by installed host only"
+    },
+    {
+      "originalModule": "app/src/main/java/com/example/download/DownloadWorker.kt",
+      "name": "installedAndroidRuntimePort",
+      "reason": "Android orchestration, compatibility, permissions or transactional local persistence stays installed.",
+      "configurationValue": null,
+      "resolution": "by installed host only"
+    },
+    {
+      "originalModule": "app/src/main/java/com/example/source/impl/FanqieGateway.kt",
+      "name": "existingApprovedPublicMetadataAdapter",
+      "reason": "Legacy external service behavior is not carried into the public bundle.",
+      "configurationValue": null,
+      "resolution": "by installed host only"
+    }
+  ],
+  "sharedGroups": {
+    "identityAndCatalog": [
+      "app/src/main/java/com/example/library/LibraryViewModel.kt",
+      "app/src/main/java/com/example/source/ComicSource.kt",
+      "app/src/main/java/com/example/source/NovelInfo.kt",
+      "app/src/main/java/com/example/source/sync/ManagedSourceCatalog.kt",
+      "app/src/main/java/com/example/source/sync/ManagedNativeNovel.kt",
+      "app/src/main/java/com/example/source/sync/SourceCatalogRuntime.kt",
+      "app/src/main/java/com/example/source/sync/SourceCatalogStore.kt",
+      "app/src/main/java/com/example/source/sync/SourceCatalogVerifier.kt"
+    ],
+    "parserAndTransport": [
+      "app/src/main/java/com/example/source/impl/GuestNovelTransport.kt",
+      "app/src/main/java/com/example/source/impl/ManagedNativeNovelTransport.kt",
+      "app/src/main/java/com/example/source/impl/NovelPages.kt",
+      "app/src/main/java/com/example/source/impl/HtmlNovelDiscovery.kt",
+      "app/src/main/java/com/example/source/impl/NovelDiscoverySites.kt",
+      "app/src/main/java/com/example/source/SourceBodyNormalizer.kt"
+    ],
+    "offlineArchiveAndReader": [
+      "app/src/main/java/com/example/download/DownloadManager.kt",
+      "app/src/main/java/com/example/download/DownloadWorker.kt",
+      "app/src/main/java/com/example/download/DownloadFileValidator.kt",
+      "app/src/main/java/com/example/download/NovelDownloadStore.kt",
+      "app/src/main/java/com/example/download/GuestNovelIntegrity.kt",
+      "app/src/main/java/com/example/download/ChapterEpub.kt",
+      "app/src/main/java/com/example/download/GuestNovelCheckpoint.kt",
+      "app/src/main/java/com/example/download/GuestNovelIllustrationTransport.kt",
+      "app/src/main/java/com/example/download/NovelArchive.kt",
+      "app/src/main/java/com/example/download/NovelTextArchive.kt"
+    ]
+  },
+  "currentRuntimeSupportsArchivedKotlinLoad": false,
+  "scope": "development-branch source reference only; read only validated allowed JSON. Never load these Kotlin files at runtime."
+}

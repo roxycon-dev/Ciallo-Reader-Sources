@@ -1,0 +1,50 @@
+{
+  "id": "ihuaben",
+  "kind": "novel",
+  "catalog": "sources/ihuaben/catalog-row.json",
+  "identity": "Numeric book key and registered chapter URI, not a title guess",
+  "features": "search -> detail -> JSON catalogue -> public HTML chapter/illustrations -> ChapterEpub; listed discovery/category feeds",
+  "permissionPolicy": "Site login/premium chapters stay inaccessible; normal errors do not fall back to proxy content.",
+  "includedReferenceFiles": [
+    "source-reference/app/src/main/java/com/example/download/GuestNovelEpub.kt",
+    "source-reference/app/src/main/java/com/example/download/GuestNovelIllustrationTransport.kt",
+    "source-reference/app/src/main/java/com/example/source/impl/HtmlNovelDiscovery.kt",
+    "source-reference/app/src/main/java/com/example/source/impl/NovelDiscoverySites.kt",
+    "source-reference/app/src/main/java/com/example/source/impl/PublicNovelSource.kt"
+  ],
+  "hostPorts": [],
+  "sharedGroups": {
+    "identityAndCatalog": [
+      "app/src/main/java/com/example/library/LibraryViewModel.kt",
+      "app/src/main/java/com/example/source/ComicSource.kt",
+      "app/src/main/java/com/example/source/NovelInfo.kt",
+      "app/src/main/java/com/example/source/sync/ManagedSourceCatalog.kt",
+      "app/src/main/java/com/example/source/sync/ManagedNativeNovel.kt",
+      "app/src/main/java/com/example/source/sync/SourceCatalogRuntime.kt",
+      "app/src/main/java/com/example/source/sync/SourceCatalogStore.kt",
+      "app/src/main/java/com/example/source/sync/SourceCatalogVerifier.kt"
+    ],
+    "parserAndTransport": [
+      "app/src/main/java/com/example/source/impl/GuestNovelTransport.kt",
+      "app/src/main/java/com/example/source/impl/ManagedNativeNovelTransport.kt",
+      "app/src/main/java/com/example/source/impl/NovelPages.kt",
+      "app/src/main/java/com/example/source/impl/HtmlNovelDiscovery.kt",
+      "app/src/main/java/com/example/source/impl/NovelDiscoverySites.kt",
+      "app/src/main/java/com/example/source/SourceBodyNormalizer.kt"
+    ],
+    "offlineArchiveAndReader": [
+      "app/src/main/java/com/example/download/DownloadManager.kt",
+      "app/src/main/java/com/example/download/DownloadWorker.kt",
+      "app/src/main/java/com/example/download/DownloadFileValidator.kt",
+      "app/src/main/java/com/example/download/NovelDownloadStore.kt",
+      "app/src/main/java/com/example/download/GuestNovelIntegrity.kt",
+      "app/src/main/java/com/example/download/ChapterEpub.kt",
+      "app/src/main/java/com/example/download/GuestNovelCheckpoint.kt",
+      "app/src/main/java/com/example/download/GuestNovelIllustrationTransport.kt",
+      "app/src/main/java/com/example/download/NovelArchive.kt",
+      "app/src/main/java/com/example/download/NovelTextArchive.kt"
+    ]
+  },
+  "currentRuntimeSupportsArchivedKotlinLoad": false,
+  "scope": "development-branch source reference only; read only validated allowed JSON. Never load these Kotlin files at runtime."
+}

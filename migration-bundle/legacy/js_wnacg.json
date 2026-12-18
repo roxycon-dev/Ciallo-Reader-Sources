@@ -1,0 +1,66 @@
+{
+  "app": {
+    "appCompatibilityNotes": "keep the existing reviewed APK compatibility path unapplied in the reference; do not load code from this directory",
+    "archivedProviderSections": [
+      "account",
+      "category",
+      "categoryComics",
+      "comic",
+      "explore",
+      "favorites",
+      "init",
+      "search",
+      "settings",
+      "translation"
+    ],
+    "bridgePaths": [
+      "app/src/main/java/com/example/source/js/JsSourceEngine.kt",
+      "app/src/main/java/com/example/source/js/JsMessageHandler.kt",
+      "app/src/main/java/com/example/source/js/JsComicSource.kt",
+      "app/src/main/assets/venera/_venera_.js",
+      "app/src/main/assets/venera/source_responses.js",
+      "app/src/main/assets/venera/comic_metadata.js",
+      "app/src/main/assets/venera/discover_bridge.js",
+      "app/src/main/assets/js_safety/acorn.js",
+      "app/src/main/assets/js_safety/instrument.js"
+    ],
+    "candidateAppCommit": "cd461c49836d7bb517d49a976010fc825383c360",
+    "compatibilityEntryPoints": [
+      "JsSourceRepo.patchScript",
+      "JsSourceRepo.patchDiscoverSource"
+    ],
+    "compatibilityPaths": [
+      "app/src/main/java/com/example/source/js/JsSourceRepo.kt"
+    ],
+    "existingAuthoringMode": "manual-review-only"
+  },
+  "consentAndDistribution": {
+    "automaticArtifactFetch": false,
+    "automaticExecution": false,
+    "containsScriptBytes": false,
+    "directoryExecutable": false,
+    "newInstallOrActivation": false,
+    "requiresExistingAuthorizedManualRoute": true,
+    "runtimeCatalogEligible": false,
+    "scriptRedistributionGrant": "not-established",
+    "sourceContentPermission": "not-established-by-reference"
+  },
+  "format": "ciallo-whole-legacy-source-reference",
+  "id": "js_wnacg",
+  "kind": "comic",
+  "mode": "upstream-full-file-reference",
+  "preserveExistingProviderAndIds": true,
+  "realOriginAndOfflineDownloadAccepted": false,
+  "schema": 1,
+  "upstream": {
+    "byteLength": 32774,
+    "commit": "a04e05591f7832f7166d6660546613c114d6738a",
+    "declaredVersion": "1.0.6",
+    "filePath": "wnacg.js",
+    "gitBlobSha1": "914186a960f5de72c4a0c8b5e721982d73098c38",
+    "indexVersion": "1.0.6",
+    "referenceUrl": "https://github.com/venera-app/venera-configs/blob/a04e05591f7832f7166d6660546613c114d6738a/wnacg.js",
+    "repository": "venera-app/venera-configs",
+    "sha256": "545a6d818d012c1e5799d6aaf7ecd09798969acb840166ee7c56de6d02201df0"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "app": {
+    "appCompatibilityNotes": "keep the existing reviewed APK compatibility path unapplied in the reference; do not load code from this directory",
+    "archivedProviderSections": [
+      "account",
+      "category",
+      "categoryComics",
+      "comic",
+      "explore",
+      "favorites",
+      "init",
+      "search",
+      "settings"
+    ],
+    "bridgePaths": [
+      "app/src/main/java/com/example/source/js/JsSourceEngine.kt",
+      "app/src/main/java/com/example/source/js/JsMessageHandler.kt",
+      "app/src/main/java/com/example/source/js/JsComicSource.kt",
+      "app/src/main/assets/venera/_venera_.js",
+      "app/src/main/assets/venera/source_responses.js",
+      "app/src/main/assets/venera/comic_metadata.js",
+      "app/src/main/assets/venera/discover_bridge.js",
+      "app/src/main/assets/js_safety/acorn.js",
+      "app/src/main/assets/js_safety/instrument.js"
+    ],
+    "candidateAppCommit": "cd461c49836d7bb517d49a976010fc825383c360",
+    "compatibilityEntryPoints": [
+      "JsSourceRepo.patchScript",
+      "JsSourceRepo.patchDiscoverSource"
+    ],
+    "compatibilityPaths": [
+      "app/src/main/java/com/example/source/js/JsSourceRepo.kt"
+    ],
+    "existingAuthoringMode": "manual-explicit-pin"
+  },
+  "consentAndDistribution": {
+    "automaticArtifactFetch": false,
+    "automaticExecution": false,
+    "containsScriptBytes": false,
+    "directoryExecutable": false,
+    "newInstallOrActivation": false,
+    "requiresExistingAuthorizedManualRoute": true,
+    "runtimeCatalogEligible": false,
+    "scriptRedistributionGrant": "not-established",
+    "sourceContentPermission": "not-established-by-reference"
+  },
+  "format": "ciallo-whole-legacy-source-reference",
+  "id": "js_copy_manga_multi_accounts",
+  "kind": "comic",
+  "mode": "upstream-full-file-reference",
+  "preserveExistingProviderAndIds": true,
+  "realOriginAndOfflineDownloadAccepted": false,
+  "schema": 1,
+  "upstream": {
+    "byteLength": 51907,
+    "commit": "a04e05591f7832f7166d6660546613c114d6738a",
+    "declaredVersion": "1.4.1",
+    "filePath": "copy_manga_multi_accounts.js",
+    "gitBlobSha1": "70cd9352994cda4ec10f995887d3342d1fb1bfaa",
+    "indexVersion": "1.4.1",
+    "referenceUrl": "https://github.com/venera-app/venera-configs/blob/a04e05591f7832f7166d6660546613c114d6738a/copy_manga_multi_accounts.js",
+    "repository": "venera-app/venera-configs",
+    "sha256": "1d8d8f855fed67ab34b6b349001731795abeae8c41ef008a2557fc8aadaf4859"
+  }
+}

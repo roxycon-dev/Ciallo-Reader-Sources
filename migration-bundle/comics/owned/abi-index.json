@@ -1,0 +1,153 @@
+{
+  "copiedNotices": [
+    {
+      "repoPath": "owned/licenses/Ciallo-MIT.txt",
+      "sha256": "57f066b9c7d06614b46b1c971f2c656c30510cc4f0f98fbd14b1d105e7c30c1d",
+      "size": 1068,
+      "sourceAppPath": "LICENSE"
+    },
+    {
+      "repoPath": "owned/licenses/Keiyoushi-Xipi-Apache-2.0-LICENSE.txt",
+      "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1",
+      "size": 11357,
+      "sourceAppPath": "app/src/main/assets/licenses/keiyoushi-xipi-LICENSE.txt"
+    },
+    {
+      "repoPath": "owned/licenses/Keiyoushi-Xipi-NOTICE.txt",
+      "sha256": "670cc6bf02a934f7e9921c3169ed745a58843bbafb359f5c162e065547fc3dac",
+      "size": 569,
+      "sourceAppPath": "app/src/main/assets/licenses/keiyoushi-xipi-NOTICE.txt"
+    },
+    {
+      "repoPath": "owned/licenses/Venera-runtime-NOTICE.txt",
+      "sha256": "65cbc52899c37c4214ad5017029642d2a81b50fedb10e407ddde8c0136be3b0d",
+      "size": 375,
+      "sourceAppPath": "app/src/main/assets/venera/README.txt"
+    },
+    {
+      "repoPath": "owned/licenses/Acorn-LICENSE.txt",
+      "sha256": "76a876cf886ff9be2a8b5e2e86514fed06223c8c9f0c1e9ee9606e93841e00b7",
+      "size": 1099,
+      "sourceAppPath": "app/src/main/assets/js_safety/ACORN_LICENSE.txt"
+    }
+  ],
+  "expectedAppRuntimeAssets": [
+    {
+      "frozenGitSha256": "55ca436f4ba70fa39877a474fd53d5ac9e20a60aae6fdd56814415bb501a2a71",
+      "integrationMode": "existing-app-venera-library",
+      "licenceNotice": "owned/licenses/Venera-runtime-NOTICE.txt",
+      "sourceAppPath": "app/src/main/assets/venera/_venera_.js",
+      "workingFileState": "same canonical line endings",
+      "workingSha256": "55ca436f4ba70fa39877a474fd53d5ac9e20a60aae6fdd56814415bb501a2a71"
+    },
+    {
+      "frozenGitSha256": "fc3ed7b81e58464715d0291402892f22c3d86ea75302645a330390f85d8015c9",
+      "integrationMode": "existing-app-static-inspection-and-instrumentation",
+      "licenceNotice": "owned/licenses/Acorn-LICENSE.txt",
+      "sourceAppPath": "app/src/main/assets/js_safety/acorn.js",
+      "workingFileState": "same canonical line endings",
+      "workingSha256": "fc3ed7b81e58464715d0291402892f22c3d86ea75302645a330390f85d8015c9"
+    }
+  ],
+  "expectedCompiledHostCode": [
+    {
+      "frozenGitSha256": "b131f6bc61f190874c1b12eac2adbdeb654740a97e087f81c62fa67b9e178d68",
+      "integrationMode": "fixed-app-source-key-and-construction",
+      "sourceAppPath": "app/src/main/java/com/example/source/js/JsSourceRepo.kt",
+      "workingFileState": "working bytes differ from the verified complete-asset candidate; do not conflate",
+      "workingSha256": "4c4421639172245a77486754652eb9a1f6b573376e722f5af1b1a234c75c0362"
+    },
+    {
+      "frozenGitSha256": "3173e83850c8ce221ef2e0da1fe6aa3763a119c0ff36d1e1a0519a4fd513bdc2",
+      "integrationMode": "search-discovery-detail-reader-and-media-integration",
+      "sourceAppPath": "app/src/main/java/com/example/source/js/JsComicSource.kt",
+      "workingFileState": "working bytes differ from the verified complete-asset candidate; do not conflate",
+      "workingSha256": "91f78fad9949257c3c94641c4c6725076c7b9808e587cf752245456c4d6b2920"
+    },
+    {
+      "frozenGitSha256": "a3480f6425e64429fc1455f4301384e8780583dcf142c48a33e98caba81841b8",
+      "integrationMode": "existing-quickjs-resource-limits-and-bridge-contract",
+      "sourceAppPath": "app/src/main/java/com/example/source/js/JsSourceEngine.kt",
+      "workingFileState": "working bytes differ from the verified complete-asset candidate; do not conflate",
+      "workingSha256": "f08fe2123de26cffe5e62cf318d0923fbe3979d932a6bbb0f87fd6b9d24f4e0a"
+    },
+    {
+      "frozenGitSha256": "f94e4e3beb6ff9b738cddf4ea2c4802a6118235bbef4516201d818c6eaebacc9",
+      "integrationMode": "existing-network-cookie-and-storage-boundary",
+      "sourceAppPath": "app/src/main/java/com/example/source/js/JsMessageHandler.kt",
+      "workingFileState": "working bytes differ from the verified complete-asset candidate; do not conflate",
+      "workingSha256": "5b1d1fd0ee30473ffe9c53cfcd69d05c06892cdb88aff959cff6facb82d06bfe"
+    },
+    {
+      "frozenGitSha256": "ffadb4eba00680c374740a6c0d08d1fe7e4e4e57aa38abf7084ba6ced1432cba",
+      "integrationMode": "existing-inert-static-inspection-only",
+      "sourceAppPath": "app/src/main/java/com/example/source/js/ImportedComicSources.kt",
+      "workingFileState": "same canonical line endings",
+      "workingSha256": "ca84e99d5356425db4f02421a76ef017c81e03b8e828b49acf36f1d911b9e90e"
+    },
+    {
+      "frozenGitSha256": "297dcac36f1d4fbbeb0e38bea8fc9f8d7aecd94c0404d9760887bef0f27738a8",
+      "integrationMode": "normal source owner registration",
+      "sourceAppPath": "app/src/main/java/com/example/library/LibraryViewModel.kt",
+      "workingFileState": "working bytes differ from the verified complete-asset candidate; do not conflate",
+      "workingSha256": "288c7a87a70d9cd7770680fb923cde5fd17b0411d4393015bb3b3d760acc9919"
+    },
+    {
+      "frozenGitSha256": "5c5274dd58d3ec510416226523771208e20713451338c651d3ba798a674fe78f",
+      "integrationMode": "cold isolated reload uses same owner keys",
+      "sourceAppPath": "app/src/main/java/com/example/library/ComicDownloadManager.kt",
+      "workingFileState": "same canonical line endings",
+      "workingSha256": "28e360e2844df66ed4a6cf0def2b27cbefd3e017d50119d7ad9ec30bb67f5969"
+    },
+    {
+      "frozenGitSha256": "166d6653b78441658f80078872304151a26db1e829988eea913baef4f95809a7",
+      "integrationMode": "standard App download policy and scheduling",
+      "sourceAppPath": "app/src/main/java/com/example/library/ComicDownloadWorker.kt",
+      "workingFileState": "working bytes differ from the verified complete-asset candidate; do not conflate",
+      "workingSha256": "0c1498911b50f5a87b41f0fe4b85f49d3343ea46cf0bf57fac469066b30426a2"
+    },
+    {
+      "frozenGitSha256": "1bd12aad63cc39f37bd019f9104bc78ea49d6f6a4defcedeeeb4321778c8e5c2",
+      "integrationMode": "media retrieval and local offline representation",
+      "sourceAppPath": "app/src/main/java/com/example/library/ComicLocalImporter.kt",
+      "workingFileState": "working bytes differ from the verified complete-asset candidate; do not conflate",
+      "workingSha256": "d057e44601ffc65e54c29c7bd47583412933cc31daf35083e2d5b540c842ad95"
+    }
+  ],
+  "explicitlyUnchanged": [
+    "limits and JS sandbox",
+    "HTTPS and source OIDC/verification",
+    "account and Cookie scope",
+    "per-source network routing and privileges",
+    "download/reader JavaScript call contract",
+    "stable adapter ownership"
+  ],
+  "hostCommit": "cd461c49836d7bb517d49a976010fc825383c360",
+  "purpose": "data for the next application integration, not executable discovery or a runtime trust claim",
+  "reviewedBuildAssets": [
+    {
+      "repoPath": "owned/abi/source_responses.js",
+      "sha256": "7a7edf289cdd51ae6c4108b8a5adf72016374a4a921a098c03fa4086aa3010d5",
+      "size": 6800,
+      "sourceAppPath": "app/src/main/assets/venera/source_responses.js"
+    },
+    {
+      "repoPath": "owned/abi/comic_metadata.js",
+      "sha256": "ed6d8d710f6b6409343bcae3bf8fa728db4542521377a83b876febe113fe97f4",
+      "size": 766,
+      "sourceAppPath": "app/src/main/assets/venera/comic_metadata.js"
+    },
+    {
+      "repoPath": "owned/abi/discover_bridge.js",
+      "sha256": "4d0eb79029d3e67aa04c93920dcaf2ff6b66a278eaef3237981392a0a937d25f",
+      "size": 32918,
+      "sourceAppPath": "app/src/main/assets/venera/discover_bridge.js"
+    },
+    {
+      "repoPath": "owned/abi/instrument.js",
+      "sha256": "5ae1435734bd6ce09ca7b5607e0055cb2e33598a9cea898494d1a3ccb3214a52",
+      "size": 5369,
+      "sourceAppPath": "app/src/main/assets/js_safety/instrument.js"
+    }
+  ]
+}

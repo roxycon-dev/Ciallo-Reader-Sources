@@ -1,0 +1,30 @@
+{
+  "gate": {
+    "activateFromArbitraryRepositoryFile": false,
+    "developmentApprovalOnly": true,
+    "verifiedOriginalLiveAcceptance": false
+  },
+  "hostContract": "owned/abi-index.json",
+  "id": "js_vomic",
+  "identity": {
+    "class": "VomicSource",
+    "formal304SourceSha256": "4e55616b08fee9c3ab3aef3964b280ef27438dca1cbf70ffc43956da6503476b",
+    "formal304Version": "1.0.2",
+    "originalAPKAsset": "js_extra/vomic.js",
+    "sourceAppCommit": "cd461c49836d7bb517d49a976010fc825383c360",
+    "stableRuntimeKey": "vomic"
+  },
+  "kind": "comic",
+  "licence": {
+    "redistributionPolicy": "original comments retained; review third-party and site materials separately",
+    "trackedNotices": [
+      "owned/licenses/Ciallo-MIT.txt"
+    ]
+  },
+  "sha256": "3cc1d94bfa5881db30f2e9aa5532235d07dccedfe05786726f1d419ec540676d",
+  "size": 24869,
+  "sourceFile": "owned/js_vomic/source.js",
+  "strategy": "app-owned-complete-rule-file",
+  "title": "vomic漫画",
+  "version": "1.0.2"
+}

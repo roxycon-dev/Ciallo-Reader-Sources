@@ -1,0 +1,30 @@
+{
+  "gate": {
+    "activateFromArbitraryRepositoryFile": false,
+    "developmentApprovalOnly": true,
+    "verifiedOriginalLiveAcceptance": false
+  },
+  "hostContract": "owned/abi-index.json",
+  "id": "js_pufei",
+  "identity": {
+    "class": "Pufei",
+    "formal304SourceSha256": "9ad1690c81aed6f96a69fa1c9d9169cf9b847df9671f267689777bb484b9d3a5",
+    "formal304Version": "1.0.7",
+    "originalAPKAsset": "js_extra/pufei.js",
+    "sourceAppCommit": "cd461c49836d7bb517d49a976010fc825383c360",
+    "stableRuntimeKey": "pufei"
+  },
+  "kind": "comic",
+  "licence": {
+    "redistributionPolicy": "original comments retained; review third-party and site materials separately",
+    "trackedNotices": [
+      "owned/licenses/Ciallo-MIT.txt"
+    ]
+  },
+  "sha256": "6d2c48ec827e77fddb8158d26efeddb0f2bfd83877c6a27f8416c23735a56438",
+  "size": 39458,
+  "sourceFile": "owned/js_pufei/source.js",
+  "strategy": "app-owned-complete-rule-file",
+  "title": "扑飞漫画",
+  "version": "1.0.7"
+}

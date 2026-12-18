@@ -1,0 +1,57 @@
+{
+  "compatibility": [
+    "Kotlin coroutine host",
+    "OkHttp + existing DNS/TLS",
+    "Jsoup",
+    "Android context and i18n",
+    "native source/discovery model",
+    "official browser confirmation without copying user session"
+  ],
+  "files": [
+    {
+      "repoPath": "native/mangadex/MangaDexSource.kt",
+      "sha256": "87475e12f07a8caa6962ca3dfbc5983f6707d24379f0eddebbb043a5284bc974",
+      "size": 58515,
+      "sourceAppPath": "app/src/main/java/com/example/source/impl/MangaDexSource.kt"
+    },
+    {
+      "repoPath": "native/mangadex/ManagedMangaDexRoutes.kt",
+      "sha256": "78b60bb31882847a67d6a7519b48bea5bbc752bcc31c00f0c7cfa9fe66ee22c7",
+      "size": 2928,
+      "sourceAppPath": "app/src/main/java/com/example/source/impl/ManagedMangaDexRoutes.kt"
+    },
+    {
+      "repoPath": "native/mangadex/MangaDexOfficialRecovery.kt",
+      "sha256": "f9e365e9127de3ca602cb3d74373ba3d299c97f0cde2d070e2ec1e11e24f755e",
+      "size": 1940,
+      "sourceAppPath": "app/src/main/java/com/example/source/impl/MangaDexOfficialRecovery.kt"
+    }
+  ],
+  "fixedHostDependencyPaths": [
+    "app/src/main/java/com/example/source/sync/ManagedNativeComic.kt",
+    "app/src/main/java/com/example/source/sync/ManagedSourceCatalog.kt",
+    "app/src/main/java/com/example/library/LibraryViewModel.kt",
+    "app/src/main/java/com/example/library/ComicDownloadManager.kt",
+    "app/src/main/java/com/example/library/ComicDownloadWorker.kt",
+    "app/src/main/java/com/example/library/ComicLocalImporter.kt"
+  ],
+  "id": "mangadex",
+  "kind": "comic",
+  "licensedUnder": "owned/licenses/Ciallo-MIT.txt",
+  "noRuntimeCodeExecution": true,
+  "originalAppCommit": "cd461c49836d7bb517d49a976010fc825383c360",
+  "preserveIds": {
+    "book": [
+      "mdapi:",
+      "historical mirror key"
+    ],
+    "chapter": [
+      "mdapich:",
+      "historical mirror key"
+    ],
+    "source": "mangadex"
+  },
+  "strategy": "native-compile-time-complete-files",
+  "title": "MangaDex",
+  "verifiedOriginalLiveAcceptance": false
+}

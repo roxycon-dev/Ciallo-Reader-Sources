@@ -1,0 +1,26 @@
+package com.example.download
+
+import com.example.i18n.tr
+import com.example.source.impl.NovelPart
+import com.example.source.impl.XbookcnSource
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import java.io.File
+
+internal object XbookcnEpub {
+    suspend fun write(
+        source: XbookcnSource,
+        downloadUrl: String,
+        target: File,
+        pending: NovelDownloadStore.Pending? = null,
+        progress: suspend (Int, Int) -> Unit,
+    ) {
+        val url = downloadUrl.toHttpUrl()
+        require(url.fragment == XbookcnSource.EPUB_MARKER) { tr("书阁下载标识无效") }
+        val id = url.pathSegments.getOrNull(1) ?: error("书阁下载地址无效")
+        XbookcnSource.requireBookId(id)
+        ChapterEpub.write(source, id, downloadUrl, target, pending, progress, fetch = { chapter ->
+            source.getChapterText(chapter).downloadValue().split("\n\n")
+                .map(String::trim).filter(String::isNotEmpty).map { NovelPart.Text(it) }
+        })
+    }
+}

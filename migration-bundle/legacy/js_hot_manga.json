@@ -1,0 +1,69 @@
+{
+  "app": {
+    "appCompatibilityNotes": "HotMangaPublicCompatibility plus unchanged discovery and chapter host",
+    "archivedProviderSections": [
+      "account",
+      "category",
+      "categoryComics",
+      "comic",
+      "explore",
+      "favorites",
+      "init",
+      "search",
+      "settings"
+    ],
+    "bridgePaths": [
+      "app/src/main/java/com/example/source/js/JsSourceEngine.kt",
+      "app/src/main/java/com/example/source/js/JsMessageHandler.kt",
+      "app/src/main/java/com/example/source/js/JsComicSource.kt",
+      "app/src/main/assets/venera/_venera_.js",
+      "app/src/main/assets/venera/source_responses.js",
+      "app/src/main/assets/venera/comic_metadata.js",
+      "app/src/main/assets/venera/discover_bridge.js",
+      "app/src/main/assets/js_safety/acorn.js",
+      "app/src/main/assets/js_safety/instrument.js"
+    ],
+    "candidateAppCommit": "cd461c49836d7bb517d49a976010fc825383c360",
+    "compatibilityEntryPoints": [
+      "JsSourceRepo.patchScript",
+      "JsSourceRepo.patchDiscoverSource"
+    ],
+    "compatibilityPaths": [
+      "app/src/main/java/com/example/source/js/JsSourceRepo.kt",
+      "app/src/main/java/com/example/source/js/HotMangaPublicCompatibility.kt"
+    ],
+    "effectiveProviderBytes": 28581,
+    "effectiveProviderSha256": "4f11b4e418304bcf22c5106b3a3a82438e1f3d3e55c85f119c2cfbb24a6371fe",
+    "effectiveScope": "verified working snapshot before QuickJS instrumentation; not the published APK",
+    "existingAuthoringMode": "manual-review-only"
+  },
+  "consentAndDistribution": {
+    "automaticArtifactFetch": false,
+    "automaticExecution": false,
+    "containsScriptBytes": false,
+    "directoryExecutable": false,
+    "newInstallOrActivation": false,
+    "requiresExistingAuthorizedManualRoute": true,
+    "runtimeCatalogEligible": false,
+    "scriptRedistributionGrant": "not-established",
+    "sourceContentPermission": "not-established-by-reference"
+  },
+  "format": "ciallo-whole-legacy-source-reference",
+  "id": "js_hot_manga",
+  "kind": "comic",
+  "mode": "upstream-full-file-reference",
+  "preserveExistingProviderAndIds": true,
+  "realOriginAndOfflineDownloadAccepted": false,
+  "schema": 1,
+  "upstream": {
+    "byteLength": 28205,
+    "commit": "a04e05591f7832f7166d6660546613c114d6738a",
+    "declaredVersion": "1.0.0",
+    "filePath": "hot_manga.js",
+    "gitBlobSha1": "35b7028ddc69d99d9269f980f1fdde8d73b0e2d4",
+    "indexVersion": "1.0.0",
+    "referenceUrl": "https://github.com/venera-app/venera-configs/blob/a04e05591f7832f7166d6660546613c114d6738a/hot_manga.js",
+    "repository": "venera-app/venera-configs",
+    "sha256": "d5f440d1a2e5d41e53189eb8d3e7ba19864c43b1d6592e20eb65ef326a410fd4"
+  }
+}

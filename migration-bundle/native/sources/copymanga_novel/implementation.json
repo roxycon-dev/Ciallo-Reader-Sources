@@ -1,0 +1,47 @@
+{
+  "id": "copymanga_novel",
+  "kind": "novel",
+  "catalog": "sources/copymanga_novel/catalog-row.json",
+  "identity": "Native work/volume key and chapter plan; separate from js_copy_manga comic IDs",
+  "features": "public search -> details -> volume directory -> text/illustrations -> original EPUB packaging",
+  "permissionPolicy": "Preserve legitimate illustrated-only volumes and existing denial policy; do not move decoding/permission decisions to remote data.",
+  "includedReferenceFiles": [
+    "source-reference/app/src/main/java/com/example/download/CopyMangaNovelEpub.kt",
+    "source-reference/app/src/main/java/com/example/source/impl/CopyMangaNovelSource.kt"
+  ],
+  "hostPorts": [],
+  "sharedGroups": {
+    "identityAndCatalog": [
+      "app/src/main/java/com/example/library/LibraryViewModel.kt",
+      "app/src/main/java/com/example/source/ComicSource.kt",
+      "app/src/main/java/com/example/source/NovelInfo.kt",
+      "app/src/main/java/com/example/source/sync/ManagedSourceCatalog.kt",
+      "app/src/main/java/com/example/source/sync/ManagedNativeNovel.kt",
+      "app/src/main/java/com/example/source/sync/SourceCatalogRuntime.kt",
+      "app/src/main/java/com/example/source/sync/SourceCatalogStore.kt",
+      "app/src/main/java/com/example/source/sync/SourceCatalogVerifier.kt"
+    ],
+    "parserAndTransport": [
+      "app/src/main/java/com/example/source/impl/GuestNovelTransport.kt",
+      "app/src/main/java/com/example/source/impl/ManagedNativeNovelTransport.kt",
+      "app/src/main/java/com/example/source/impl/NovelPages.kt",
+      "app/src/main/java/com/example/source/impl/HtmlNovelDiscovery.kt",
+      "app/src/main/java/com/example/source/impl/NovelDiscoverySites.kt",
+      "app/src/main/java/com/example/source/SourceBodyNormalizer.kt"
+    ],
+    "offlineArchiveAndReader": [
+      "app/src/main/java/com/example/download/DownloadManager.kt",
+      "app/src/main/java/com/example/download/DownloadWorker.kt",
+      "app/src/main/java/com/example/download/DownloadFileValidator.kt",
+      "app/src/main/java/com/example/download/NovelDownloadStore.kt",
+      "app/src/main/java/com/example/download/GuestNovelIntegrity.kt",
+      "app/src/main/java/com/example/download/ChapterEpub.kt",
+      "app/src/main/java/com/example/download/GuestNovelCheckpoint.kt",
+      "app/src/main/java/com/example/download/GuestNovelIllustrationTransport.kt",
+      "app/src/main/java/com/example/download/NovelArchive.kt",
+      "app/src/main/java/com/example/download/NovelTextArchive.kt"
+    ]
+  },
+  "currentRuntimeSupportsArchivedKotlinLoad": false,
+  "scope": "development-branch source reference only; read only validated allowed JSON. Never load these Kotlin files at runtime."
+}
