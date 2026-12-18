@@ -2,7 +2,7 @@
   "channel": "development",
   "maxEngine": 4,
   "minEngine": 4,
-  "revision": 206,
+  "revision": 207,
   "schema": 3,
   "sources": [
     {
@@ -18,6 +18,19 @@
     {
       "id": "wenku8_library",
       "kind": "novel",
+      "nativeNovel": {
+        "authorKey": "author",
+        "detailPath": "/api/books",
+        "detailSynopsisKey": "synopsis",
+        "discoverCategoryListKey": "tags",
+        "discoverListKey": "items",
+        "discoverScoreKey": "heat",
+        "discoverTitleKey": "title",
+        "searchListKey": "items",
+        "searchParam": "q",
+        "searchPath": "/api/books",
+        "titleKey": "title"
+      },
       "title": "Wenku8 Library"
     },
     {
@@ -46,6 +59,14 @@
     {
       "id": "ihuaben",
       "kind": "novel",
+      "nativeNovel": {
+        "chapterTitleKey": "title",
+        "detailTitle": "h1",
+        "discoverCategoryLinks": "a[href]",
+        "searchAuthor": "p.text-muted a",
+        "searchCards": ".searchresult",
+        "searchTitle": "h2 a[href]"
+      },
       "title": "话本小说"
     },
     {
@@ -111,6 +132,13 @@
     {
       "id": "copymanga_novel",
       "kind": "novel",
+      "nativeNovel": {
+        "catalogListKey": "list",
+        "chapterTitleKey": "name",
+        "detailSynopsisKey": "brief",
+        "searchListKey": "list",
+        "titleKey": "name"
+      },
       "title": "拷贝漫画·轻小说"
     },
     {
@@ -150,6 +178,12 @@
     {
       "id": "js_vomic",
       "kind": "comic",
+      "nativeComic": {
+        "discoverIntroKey": "intro",
+        "discoverTitleKey": "name",
+        "introKey": "intro",
+        "searchTitleKey": "name"
+      },
       "title": "vomic漫画"
     },
     {
@@ -178,11 +212,21 @@
     {
       "id": "js_nineteen",
       "kind": "comic",
+      "nativeComic": {
+        "discoverRequireOwnPagePath": "true"
+      },
       "title": "19漫画"
     },
     {
       "id": "js_xipi",
       "kind": "comic",
+      "nativeComic": {
+        "catalogRowsKey": "items",
+        "discoverPageCountKey": "total_pages",
+        "discoverRowsKey": "items",
+        "searchPageCountKey": "total_pages",
+        "searchRowsKey": "data"
+      },
       "title": "嬉皮漫画"
     },
     {

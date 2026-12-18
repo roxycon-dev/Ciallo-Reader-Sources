@@ -127,7 +127,19 @@ MANGADEX_PATHS={
     'categoryPath':'/manga','updatesWorkPath':'/manga',
 }
 def checked_native_comic(id, op):
-    if id=='js_bilimanga':
+    if id=='js_vomic':
+        permitted={'searchTitleKey':('name',),'discoverTitleKey':('name',),
+                   'introKey':('intro','description'),'discoverIntroKey':('intro','description')}
+        shape(op,(),tuple(permitted))
+        req(bool(op) and all(value in permitted[key] for key,value in op.items()),'Only Vomic guest list text aliases are allowed')
+    elif id=='js_xipi':
+        expected={'searchRowsKey':'data','searchPageCountKey':'total_pages','catalogRowsKey':'items',
+                  'discoverRowsKey':'items','discoverPageCountKey':'total_pages'}
+        shape(op,(),tuple(expected))
+        req(op and all(expected[key]==value for key,value in op.items()),'Only existing Xipi metadata wrappers are approved')
+    elif id=='js_nineteen':
+        req(op=={'discoverRequireOwnPagePath':'true'},'Only the scoped stock Nineteen discovery pagination is allowed')
+    elif id=='js_bilimanga':
         shape(op,(),('searchTitleClass','catalogLinkClass','discoverCardClass'))
         req(bool(op),'Missing BiliManga metadata rules')
         excluded=('recommend','related','promot','advert','featured','sponsor','captcha','verify',
@@ -175,9 +187,9 @@ def verify(doc, baseline):
         i=row['id']; k=row['kind']; txt(i,64); txt(row['title'],96)
         req(i not in ids,'Duplicate source ID'); ids[i]=k
         if i in by_id:
-            shape(row,('id','kind','title'),('nativeNovel',) if i in {'sudugu','quanben','sfacg'} else
+            shape(row,('id','kind','title'),('nativeNovel',) if i in {'sudugu','quanben','sfacg','ihuaben','wenku8_library','copymanga_novel'} else
                   ('comicSearch','nativeComic') if i=='js_aimanhua' else
-                  ('nativeComic',) if i in {'mangadex','js_copy_manga','js_manhuaren','js_bilimanga','js_mxs','js_pufei'} else ())
+                  ('nativeComic',) if i in {'mangadex','js_copy_manga','js_manhuaren','js_bilimanga','js_mxs','js_pufei','js_vomic','js_xipi','js_nineteen'} else ())
             if i=='js_aimanhua': aimanhua_profile(row)
             elif 'nativeComic' in row: checked_native_comic(i,row['nativeComic'])
             req(k==by_id[i],'Built-in source kind cannot change')
@@ -203,6 +215,36 @@ def verify(doc, baseline):
                     if role=='link':
                         last=re.split(r' *> *| +',value)[-1]
                         req(re.fullmatch(rf'a(?:{MARK}){{0,4}}\[href\]',last),'Expected Quanben link selector')
+            if 'nativeNovel' in row and i=='wenku8_library':
+                r=row['nativeNovel']
+                mappings=('searchListKey','titleKey','authorKey','detailSynopsisKey','discoverListKey',
+                          'discoverTitleKey','discoverCategoryListKey','discoverScoreKey')
+                shape(r,('searchPath','searchParam','detailPath',*mappings))
+                req(r['searchPath']==r['detailPath']=='/api/books' and r['searchParam']=='q',
+                    'Wenku8 Library must keep original public metadata requests')
+                denied=set('recommend recommendations recommended related advertisement ads ad promo popular featured login premium paywall captcha hidden private restricted admin token password auth authorization session cookie encoded nonce ticket signature delete update edit create remove upload'.split())
+                for name in mappings:
+                    value=r[name]; txt(value,48)
+                    req(re.fullmatch('[A-Za-z_][A-Za-z0-9_]{0,47}',value),'Invalid Wenku8 public JSON key')
+                    words=re.split('[^a-z]+',re.sub('([a-z])([A-Z])',r'\1 \2',value).lower())
+                    req(denied.isdisjoint(words),'Unexpected sensitive Wenku8 mapping')
+            if 'nativeNovel' in row and i=='ihuaben':
+                r=row['nativeNovel']
+                fields={'searchCards':('.searchresult','div.searchresult','article.searchresult'),
+                        'searchTitle':('h2 a[href]','h2 > a[href]','h3 a[href]','h3 > a[href]'),
+                        'searchAuthor':('p.text-muted a','p.text-muted > a'),
+                        'detailTitle':('h1','h1.book-title','h1.booktitle'),
+                        'chapterTitleKey':('title','chapterTitle'),
+                        'discoverCategoryLinks':('a[href]','nav a[href]','header a[href]','main a[href]')}
+                shape(r,tuple(fields))
+                req(all(value in fields[key] for key,value in r.items()),'Unexpected Ihuaben public metadata')
+            if 'nativeNovel' in row and i=='copymanga_novel':
+                r=row['nativeNovel']
+                fields={'searchListKey':('list','books'),'titleKey':('name','display_name'),
+                        'detailSynopsisKey':('brief','synopsis'),'catalogListKey':('list','volumes'),
+                        'chapterTitleKey':('name','title')}
+                shape(r,tuple(fields))
+                req(all(value in fields[key] for key,value in r.items()),'Unexpected CopyManga novel metadata alias')
             if 'nativeNovel' in row and i=='sfacg':
                 r=row['nativeNovel']
                 shape(r,('searchParam','detailTitle','catalogPath','catalog','reader','discoverCatalogPath'))
