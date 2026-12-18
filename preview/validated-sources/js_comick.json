@@ -1,0 +1,10 @@
+{
+  "id": "js_comick",
+  "kind": "comic",
+  "title": "comick",
+  "manualVenera": {
+    "commit": "a04e05591f7832f7166d6660546613c114d6738a",
+    "version": "1.2.0",
+    "sha256": "8e775b2381419d6cc8f912abb11158ee8ab5fb216b68441c6ea18e7bab135562"
+  }
+}
