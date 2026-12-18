@@ -3,9 +3,9 @@
   "name": "扑飞漫画",
   "kind": "comic",
   "runtime": "js",
-  "status": "paused",
-  "version": "1.0.7",
+  "status": "active",
+  "version": "1.1.0",
   "adult": false,
   "loginRequired": false,
-  "note": "原站域名 pufeimh.com / guoman.net 当前不可达（SSL 连接中断/超时），暂挂停用。"
+  "note": "原 pufeimh.com 已不可达，已切换至 HTTPS 归档镜像 www.pufeimanhua.com（以经典国漫归档为主）"
 }

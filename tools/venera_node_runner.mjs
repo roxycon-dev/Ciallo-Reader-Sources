@@ -234,7 +234,8 @@ function createRuntime(sourceJs, settingsOverrides = {}) {
                             body: buf.toString('utf8'),
                         });
                     } catch (err) {
-                        return JSON.stringify({ error: String(err?.message || err) });
+                        const cause = err?.cause ? ` (${err.cause.code || err.cause.message || err.cause})` : '';
+                        return JSON.stringify({ error: String(err?.message || err) + cause });
                     } finally {
                         clearTimeout(timer);
                     }

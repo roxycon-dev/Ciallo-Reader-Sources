@@ -116,7 +116,7 @@ class Goda extends ComicSource {
   // 源唯一标识
   key = "goda"
 
-  version = "1.2.1"
+  version = "1.2.2"
 
   minAppVersion = "1.4.0"
 
@@ -127,12 +127,12 @@ class Goda extends ComicSource {
     domains: {
       title: "域名",
       type: "input",
-      default: "godamh.com"
+      default: "baozimh.org"
     },
     api: {
       title: "API域名",
       type: "input",
-      default: "v2.apikk.top"
+      default: "api-get-v3.mgsearcher.com"
     },
     image: {
       title: "图片域名",
@@ -149,6 +149,10 @@ class Goda extends ComicSource {
     return `https://${this.loadSetting("api")}/api/v2`;
   }
 
+  get apiBaseUrl() {
+    return `https://${this.loadSetting("api")}/api`;
+  }
+
   get imageUrl() {
     return `https://${this.loadSetting("image")}`;
   }
@@ -156,7 +160,8 @@ class Goda extends ComicSource {
   get headers() {
     return {
       "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36",
-      "Referer": this.baseUrl
+      "Origin": this.baseUrl,
+      "Referer": `${this.baseUrl}/`
     };
   }
 
@@ -366,6 +371,11 @@ class Goda extends ComicSource {
 
   /// 单部漫画相关
   comic = {
+    onImageLoad: (url, comicId, epId) => {
+      return {
+        headers: this.headers
+      }
+    },
     onThumbnailLoad: (url) => {
       return {
         headers: this.headers
@@ -423,7 +433,7 @@ class Goda extends ComicSource {
       }
 
       const chapters = {};
-      const jsonRes = await Network.get(`${this.apiUrl}/manga/get?mid=${mangaId}&mode=all&t=${Date.now()}`, this.headers);
+      const jsonRes = await Network.get(`${this.apiBaseUrl}/manga/get?mid=${mangaId}&mode=all&t=${Date.now()}`, this.headers);
       if (jsonRes.status !== 200) {
         throw `Invalid status code: ${jsonRes.status}`;
       }

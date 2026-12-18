@@ -3,11 +3,11 @@
   "name": "御宅书屋",
   "kind": "novel",
   "runtime": "js",
-  "status": "paused",
-  "version": "2.0.0",
+  "status": "active",
+  "version": "2.1.0",
   "adult": true,
   "loginRequired": false,
   "supportsWholeBookEpub": true,
   "supportsInlineArtwork": false,
-  "note": "原域名 m/www.xyuzhaiwu10..12.com SSL 握手全部超时，主域名 xyuzhaiwu.com 已停靠 /lander；待发现有效新域名后恢复"
+  "note": "已切换至可用镜像站 m.xyuzhaiwu7.com（支持搜索、全目录分页与正文分章）"
 }

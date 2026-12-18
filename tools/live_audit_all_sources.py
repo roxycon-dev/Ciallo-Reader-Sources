@@ -55,8 +55,8 @@ SEARCH_KEYWORDS = {
     "js_mxs": "魔女",
     "js_bilimanga": "魔女",
     "js_aimanhua": "魔王",
-    "js_nineteen": "海贼王",
-    "js_pufei": "斗罗",
+    "js_nineteen": "姐",
+    "js_pufei": "斗破",
     "js_vomic": "魔女",
     "js_xipi": "魔女",
 }
