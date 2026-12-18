@@ -2,7 +2,7 @@
   "channel": "development",
   "maxEngine": 4,
   "minEngine": 4,
-  "revision": 205,
+  "revision": 206,
   "schema": 3,
   "sources": [
     {
@@ -28,6 +28,19 @@
     {
       "id": "quanben",
       "kind": "novel",
+      "nativeNovel": {
+        "catalog": ".list3 a[href]",
+        "catalogContentKey": "content",
+        "catalogPath": "/list.html",
+        "detailTitle": "h1",
+        "discoverCatalogPath": "/",
+        "discoverCategoryLinks": "a[href]",
+        "reader": "#content",
+        "searchCards": ".list2",
+        "searchParam": "keywords",
+        "searchPath": "/index.php",
+        "searchTitle": "h3 a[href]"
+      },
       "title": "全本小说网"
     },
     {
@@ -38,6 +51,14 @@
     {
       "id": "sfacg",
       "kind": "novel",
+      "nativeNovel": {
+        "catalog": ".mulu_list a[href]",
+        "catalogPath": "/i",
+        "detailTitle": ".book_newtitle",
+        "discoverCatalogPath": "/category/",
+        "reader": ".yuedu",
+        "searchParam": "Key"
+      },
       "title": "SF轻小说"
     },
     {
@@ -119,6 +140,11 @@
     {
       "id": "js_bilimanga",
       "kind": "comic",
+      "nativeComic": {
+        "catalogLinkClass": "chapter-li-a",
+        "discoverCardClass": "book-layout",
+        "searchTitleClass": "book-title"
+      },
       "title": "嗶哩漫畫"
     },
     {
@@ -129,6 +155,11 @@
     {
       "id": "js_pufei",
       "kind": "comic",
+      "nativeComic": {
+        "discoverPageLimit": "40",
+        "discoverRowsKey": "data",
+        "searchRowsKey": "data"
+      },
       "title": "扑飞漫画"
     },
     {
@@ -220,6 +251,10 @@
     {
       "id": "js_mxs",
       "kind": "comic",
+      "nativeComic": {
+        "chapterTrailingSlash": "recover-known-route",
+        "detailCanonicalIdentity": "same-origin-work-id"
+      },
       "title": "漫小肆"
     },
     {

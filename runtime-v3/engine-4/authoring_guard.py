@@ -127,7 +127,26 @@ MANGADEX_PATHS={
     'categoryPath':'/manga','updatesWorkPath':'/manga',
 }
 def checked_native_comic(id, op):
-    if id=='js_copy_manga':
+    if id=='js_bilimanga':
+        shape(op,(),('searchTitleClass','catalogLinkClass','discoverCardClass'))
+        req(bool(op),'Missing BiliManga metadata rules')
+        excluded=('recommend','related','promot','advert','featured','sponsor','captcha','verify',
+                  'constructor','prototype','__proto__','login','redirect','access_token','password','cookie','authorization')
+        for v in op.values():
+            req(type(v) is str and re.fullmatch('[A-Za-z_][A-Za-z0-9_-]{0,39}',v)
+                and not any(part in v.lower() for part in excluded)
+                and not {'ad','ads','private','premium','paywall'}&set(re.split('[-_]',v.lower())),
+                'Non-metadata or unsafe BiliManga selector')
+    elif id=='js_mxs':
+        req(op=={'chapterTrailingSlash':'recover-known-route','detailCanonicalIdentity':'same-origin-work-id'},
+            'Only the scoped chapter and work-ID checks are approved')
+    elif id=='js_pufei':
+        shape(op,(),('searchRowsKey','discoverRowsKey','discoverPageLimit'))
+        req(op and all(k=='discoverPageLimit' or value=='data' for k,value in op.items()),'Only known owned Pufei wrappers allowed')
+        limit=op.get('discoverPageLimit')
+        req(limit is None or type(limit) is str and re.fullmatch('[1-9][0-9]?',limit) and 1<=int(limit)<=48,
+            'Pufei page size outside the supported bound')
+    elif id=='js_copy_manga':
         shape(op,('searchRowsKey',))
         req(op['searchRowsKey'] in ('list','items'),'Unexpected CopyManga search result key')
     elif id=='js_manhuaren':
@@ -156,13 +175,54 @@ def verify(doc, baseline):
         i=row['id']; k=row['kind']; txt(i,64); txt(row['title'],96)
         req(i not in ids,'Duplicate source ID'); ids[i]=k
         if i in by_id:
-            shape(row,('id','kind','title'),('nativeNovel',) if i=='sudugu' else
+            shape(row,('id','kind','title'),('nativeNovel',) if i in {'sudugu','quanben','sfacg'} else
                   ('comicSearch','nativeComic') if i=='js_aimanhua' else
-                  ('nativeComic',) if i in {'mangadex','js_copy_manga','js_manhuaren'} else ())
+                  ('nativeComic',) if i in {'mangadex','js_copy_manga','js_manhuaren','js_bilimanga','js_mxs','js_pufei'} else ())
             if i=='js_aimanhua': aimanhua_profile(row)
             elif 'nativeComic' in row: checked_native_comic(i,row['nativeComic'])
             req(k==by_id[i],'Built-in source kind cannot change')
-            if 'nativeNovel' in row:
+            if 'nativeNovel' in row and i=='quanben':
+                r=row['nativeNovel']
+                shape(r,('searchPath','searchParam','searchCards','searchTitle','detailTitle','catalogPath','catalogContentKey','catalog','reader','discoverCatalogPath'),('discoverCategoryLinks',))
+                req(r['searchPath']=='/index.php' and r['catalogPath']=='/list.html' and r['discoverCatalogPath']=='/',
+                    'Unexpected Quanben route change')
+                for field in ('searchParam','catalogContentKey'):
+                    value=r[field]
+                    txt(value,48)
+                    req(re.fullmatch('[A-Za-z_][A-Za-z0-9_]{0,47}',value) and
+                        (field!='searchParam' or value not in {'c','a'}), 'Unexpected Quanben form field')
+                denied=set('recommend recommendations recommended related advertisement ads ad promo popular featured login premium paywall captcha hidden private restricted admin token password auth authorization session cookie encoded nonce ticket signature delete update edit create remove upload'.split())
+                for name in ('searchParam','catalogContentKey','searchCards','searchTitle','detailTitle','catalog','reader','discoverCategoryLinks'):
+                    if name not in r: continue
+                    value=r[name]; txt(value)
+                    words=re.split('[^a-z]+',re.sub('([a-z])([A-Z])',r'\1 \2',value).lower())
+                    req(denied.isdisjoint(words),'Unexpected sensitive Quanben field')
+                    if name in ('searchParam','catalogContentKey'): continue
+                    role={'searchCards':'scope','reader':'scope','searchTitle':'link','catalog':'link','discoverCategoryLinks':'link'}.get(name,'text')
+                    css(value,role)
+                    if role=='link':
+                        last=re.split(r' *> *| +',value)[-1]
+                        req(re.fullmatch(rf'a(?:{MARK}){{0,4}}\[href\]',last),'Expected Quanben link selector')
+            if 'nativeNovel' in row and i=='sfacg':
+                r=row['nativeNovel']
+                shape(r,('searchParam','detailTitle','catalogPath','catalog','reader','discoverCatalogPath'))
+                req(r['searchParam']=='Key' and r['catalogPath']=='/i' and r['discoverCatalogPath']=='/category/',
+                    'SFACG origin and routes are owned by the APK')
+                for field in ('detailTitle','catalog','reader'):
+                    value=r[field]
+                    css(value,'link' if field=='catalog' else 'text')
+                    parts=re.split(r' *> *| +',value)
+                    if field=='catalog':
+                        req(len(parts)>=2 and parts[0]=='.mulu_list' and re.fullmatch(rf'a(?:{MARK}){{0,4}}\[href\]',parts[-1]),
+                            'SF public catalog needs its original locked-chapter scan root')
+                    elif field=='reader':
+                        req(parts[0]=='.yuedu' and '[' not in value,'SF public chapter needs the original reader root')
+                    else:
+                        req(re.fullmatch(r'(?:[A-Za-z][A-Za-z0-9-]{0,20})?\.book_newtitle',parts[0]) and '[' not in value,
+                            'SF original heading is required')
+                    words=re.split('[^a-z]+',re.sub('([a-z])([A-Z])',r'\1 \2',value).lower())
+                    req(set('recommend recommendations related advertisement ads ad promo popular featured login premium paywall captcha hidden private restricted admin token password auth authorization session cookie encoded nonce ticket signature delete update edit create remove upload'.split()).isdisjoint(words),'Unexpected sensitive SF selector')
+            if 'nativeNovel' in row and i=='sudugu':
                 r=row['nativeNovel']; shape(r,('origin','searchPath','searchParam','searchCards','searchTitle','searchAuthor','searchSynopsis','catalog','reader'), ('detailTitle','nextPage'))
                 req(r['origin']=='https://www.sudugu.cc' and r['searchPath']=='/modules/article/search.php' and
                     re.fullmatch('[A-Za-z_][A-Za-z0-9_]{0,47}', r['searchParam']),'Unexpected Sudugu request change')
