@@ -1,0 +1,9 @@
+.test-catalog-*/
+__pycache__/
+*.pyc
+*.key
+*-private.pem
+*.p12
+*.pfx
+*.keystore
+*.jks
