@@ -1,0 +1,164 @@
+"""Compile/check a bounded V3 development candidate from rules and separately reviewed ACL."""
+from __future__ import annotations
+import argparse, hashlib, json, os, re, tempfile
+from pathlib import Path
+LIMIT=256*1024
+SCHEMA={'schema','channel','revision','minEngine','maxEngine','sources'}
+GRANT={'id','kind','origin','license','browsePathPrefixes','mediaPathPrefixes'}
+ID=re.compile(r'repo_[a-z0-9][a-z0-9_-]{0,57}')
+HOST=re.compile(r'https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}')
+PATH=re.compile(r'/(?:[A-Za-z0-9_~-]+(?:\.[A-Za-z0-9_~-]+)*(?:/|$))+')
+BLOCK={'login','auth','oauth','token','cookie','private','purchase','paywall','captcha','challenge','verify','account','password','admin'}
+RANGES={'updates':{'\u4eca\u65e5','\u8fd13\u5929','\u672c\u5468','\u6700\u65b0'},'ranking':{'\u65b0\u4f5c','\u70ed\u95e8','\u98d9\u5347','\u5b8c\u7ed3'}}
+TAG=r'[A-Za-z][A-Za-z0-9-]{0,20}'
+MARK=r'[.#][A-Za-z_][A-Za-z0-9_-]{0,31}'
+PART=re.compile(rf'(?:{TAG}(?:{MARK}){{0,4}}|(?:{MARK}){{1,4}})(?:\[(href|src|data-src)\])?')
+TAGS={'html','body','head','script','style','noscript','iframe','form','object','embed','template'}
+class Rejected(ValueError): pass
+def req(condition, reason):
+    if not condition: raise Rejected(reason)
+def shape(v,required,optional=()):
+    req(type(v) is dict and set(required)<=v.keys()<=set(required)|set(optional),'Unexpected or missing fields')
+def integer(v,lo,hi): req(type(v) is int and lo<=v<=hi,'Integer outside allowed range')
+def txt(v,n=120):
+    req(type(v) is str and 0<len(v)<=n and v==v.strip() and all(ord(x)>=32 and not 127<=ord(x)<=159 for x in v),'Bad text size or controls')
+def path(v):
+    txt(v,128); req(PATH.fullmatch(v) and not set(re.split('[^a-z0-9]+',v.lower()))&BLOCK,'Forbidden path')
+def css(v,role='text'):
+    txt(v); parts=re.split(r' *> *| +',v); req(1<=len(parts)<=6,'Selector too complex')
+    for i,p in enumerate(parts):
+        m=PART.fullmatch(p); tag=re.match(TAG,p)
+        t=tag.group().lower() if tag else None
+        req(m and t not in TAGS,'Unsupported selector syntax')
+        at=m.group(1)
+        if i!=len(parts)-1: req(at is None,'Only final selector attribute allowed')
+        elif role=='scope': req(at is None and ('.' in p or '#' in p),'Missing selector scope')
+        elif role=='link': req(at in (None,'href') and t in (None,'a'),'Wrong link selector')
+        elif role=='image': req(at in (None,'src','data-src') and t in (None,'img'),'Wrong image selector')
+        else: req(at is None,'Wrong text selector')
+        if at: req(t is not None,'Selector attribute requires element')
+def ingest(p):
+    def dup(pairs):
+        obj={}
+        for k,v in pairs:
+            req(k not in obj,'Duplicate JSON keys')
+            obj[k]=v
+        return obj
+    def refuse(_): raise Rejected('Only exact integers are accepted')
+    with p.open('rb') as f: b=f.read(LIMIT+1)
+    req(0<len(b)<=LIMIT and not b.startswith(b'\xef\xbb\xbf'),'Invalid JSON region')
+    return json.loads(b.decode(),object_pairs_hook=dup,parse_float=refuse,parse_constant=refuse)
+def grants(rows):
+    req(type(rows) is list and len(rows)<=12,'Approval list too large')
+    result={}
+    for g in rows:
+        shape(g,GRANT)
+        req(type(g['id']) is str and ID.fullmatch(g['id']) and g['id'] not in result and g['kind']=='comic','Bad approval identity')
+        txt(g['origin'],261); req(HOST.fullmatch(g['origin']) and g['origin'].rsplit('.',1)[-1] not in
+           {'localhost','local','lan','internal','test','invalid','example','onion','arpa','corp','home'},'Bad origin')
+        txt(g['license'])
+        for key in ('browsePathPrefixes','mediaPathPrefixes'):
+            v=g[key]; req(type(v) is list and 1<=len(v)<=8,'Bad path grant count')
+            for p in v: path(p); req(len(p)>=3 and p.endswith('/'),'Invalid granted prefix')
+            req(len(v)==len(set(v)),'Duplicate prefix')
+        result[g['id']]=g
+    return result
+def covered(v,g):
+    path(v); req(any(v.startswith(p) for p in g['browsePathPrefixes']),'Rule outside reviewed route')
+def cards(v):
+    shape(v,('rows','link','title'),('author','cover'))
+    for k,s in v.items(): css(s,{'rows':'scope','link':'link','cover':'image'}.get(k,'text'))
+def adapter(v,g):
+    shape(v,('origin','search','catalog','images','discover'),('detail',))
+    req(v['origin']==g['origin'],'Source cannot replace its approved origin')
+    s=v['search']; shape(s,('path','mode','rows','link','title'),('author','cover'))
+    req(s['mode']=='literal-title','Only query-free publisher index permitted'); covered(s['path'],g)
+    cards({k:value for k,value in s.items() if k not in {'mode','path'}})
+    c=v['catalog']
+    if c=={'mode':'single-document'}: pass
+    else:
+        shape(c,('rows','link'),('title',))
+        for k,s in c.items(): css(s,{'rows':'scope','link':'link'}.get(k,'text'))
+    if 'detail' in v:
+        shape(v['detail'],('title',),('author','cover','description'))
+        for k,s in v['detail'].items(): css(s,'image' if k=='cover' else 'text')
+    shape(v['images'],('rows',)); css(v['images']['rows'],'image')
+    f=v['discover']; req(type(f) is list and 1<=len(f)<=12,'Invalid Discover list')
+    seen=set(); rank=set(); recommend=0
+    for it in f:
+        shape(it,('id','label','path','kind'),('range','pagination','entries'))
+        txt(it['id'],48); req(re.fullmatch('[a-z][a-z0-9_-]{0,47}',it['id']) and it['id'] not in seen,'Invalid Discover ID')
+        seen.add(it['id']); txt(it['label'],60); covered(it['path'],g)
+        k=it['kind']; req(k in ('updates','ranking','category','recommend'),'Unknown Discover type')
+        if k in RANGES:
+            qa=(k,it.get('range')); req(qa[1] in RANGES[k] and qa not in rank,'Invalid Discover range')
+            rank.add(qa)
+        else: req('range' not in it,'Unexpected Discover range')
+        recommend+=k=='recommend'
+        if 'entries' in it: cards(it['entries'])
+        if 'pagination' in it:
+            p=it['pagination']; shape(p,('mode','pageSize','maxPages')); req(p['mode']=='local','Only local index slices allowed')
+            integer(p['pageSize'],1,20); integer(p['maxPages'],2,8)
+    req(rank and recommend<=1,'Missing or conflicting Discover feeds')
+def verify(doc, baseline):
+    shape(doc,SCHEMA|{'approvals'})
+    req(doc['channel']=='development' and all(type(doc[k]) is int and doc[k]==3 for k in ('schema','minEngine','maxEngine')),'Expected exact V3 development envelope')
+    integer(doc['revision'],1,2**31-1)
+    acl=grants(doc['approvals']); ids={}; live=set(); retired=set()
+    by_id={x['id']:x['kind'] for x in baseline['sources']}
+    req(len(by_id)==38 and type(doc['sources']) is list and len(doc['sources'])<=128,'Expected baseline 38')
+    for row in doc['sources']:
+        shape(row,('id','kind','title'),('nativeNovel','publicAdapter','availability'))
+        i=row['id']; k=row['kind']; txt(i,64); txt(row['title'],96)
+        req(i not in ids,'Duplicate source ID'); ids[i]=k
+        if i in by_id:
+            shape(row,('id','kind','title'),('nativeNovel',) if i=='sudugu' else ())
+            req(k==by_id[i],'Built-in source kind cannot change')
+            if 'nativeNovel' in row:
+                r=row['nativeNovel']; shape(r,('origin','searchPath','searchParam','searchCards','searchTitle','searchAuthor','searchSynopsis','catalog','reader'))
+                req(r['origin']=='https://www.sudugu.cc' and r['searchPath']=='/modules/article/search.php' and
+                    re.fullmatch('[A-Za-z_][A-Za-z0-9_]{0,47}', r['searchParam']),'Unexpected Sudugu request change')
+                for field in ('searchCards','searchTitle','searchAuthor','searchSynopsis','catalog','reader'):
+                    css(r[field],{'searchCards':'scope','searchTitle':'link','catalog':'link','reader':'scope'}.get(field,'text'))
+        else:
+            req(ID.fullmatch(i) and k=='comic','Unsupported preview source type')
+            if 'availability' in row:
+                shape(row,('id','kind','title','availability'))
+                req(row['availability'] in ('paused','retired') and i not in acl,'Withdrawn source cannot authorize rules')
+                if row['availability']=='retired': retired.add(i)
+            else:
+                shape(row,('id','kind','title','publicAdapter')); req(i in acl,'Unapproved source')
+                adapter(row['publicAdapter'],acl[i]); live.add(i)
+    req(by_id.keys()<=ids.keys() and live==acl.keys(),'Missing baseline or unused approval')
+    return ids,retired
+def wire(obj): return (json.dumps(obj,sort_keys=True,ensure_ascii=False,allow_nan=False,separators=(',',':'))+'\n').encode()
+def compile_catalog(policy, permissions, baseline, previous=None):
+    shape(policy,SCHEMA); obj={**policy,'approvals':permissions}; ids,ret=verify(obj,baseline); data=wire(obj)
+    req(len(data)<=LIMIT,'Catalog exceeds runtime limit')
+    if previous is not None:
+        old_ids,old_ret=verify(previous,baseline)
+        req(old_ids.items()<=ids.items() and old_ret<=ret,'A delivered ID/kind or retirement cannot disappear')
+        req(obj['revision']>previous['revision'] or wire(previous)==data,'Rollback or same-revision conflict')
+    return data
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    for k in ('baseline','sources','approvals','out','previous'): ap.add_argument('--'+k,type=Path,required=k not in ('out','previous'))
+    a=ap.parse_args()
+    try:
+        before=ingest(a.previous) if a.previous else None
+        data=compile_catalog(ingest(a.sources),ingest(a.approvals),ingest(a.baseline),before)
+        if a.out:
+            req(a.out.name=='catalog-v3-development.json' and not a.out.is_symlink(),'Output only a dedicated preview candidate')
+            if a.out.exists(): compile_catalog(ingest(a.sources),ingest(a.approvals),ingest(a.baseline),ingest(a.out))
+            fd,tmp=tempfile.mkstemp(dir=a.out.parent,prefix='.v3-rules-')
+            try:
+                with os.fdopen(fd,'wb') as f: f.write(data); f.flush(); os.fsync(f.fileno())
+                os.replace(tmp,a.out)
+            finally:
+                if os.path.exists(tmp): os.unlink(tmp)
+        print(hashlib.sha256(data).hexdigest())
+        return 0
+    except (ValueError,OSError,TypeError,KeyError,RecursionError) as e:
+        print(f'V3 rejected: {e}')
+        return 2
+if __name__=='__main__': raise SystemExit(main())
