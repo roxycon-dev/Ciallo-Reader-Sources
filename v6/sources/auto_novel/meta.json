@@ -1,0 +1,12 @@
+{
+  "id": "auto_novel",
+  "name": "Novelia",
+  "kind": "novel",
+  "runtime": "js",
+  "status": "active",
+  "version": "2.0.0",
+  "adult": false,
+  "loginRequired": false,
+  "supportsWholeBookEpub": true,
+  "supportsInlineArtwork": false
+}

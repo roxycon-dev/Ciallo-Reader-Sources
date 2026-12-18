@@ -1,0 +1,10 @@
+{
+  "id": "js_manhuaren",
+  "name": "漫画人",
+  "kind": "comic",
+  "runtime": "js",
+  "status": "active",
+  "version": "1.0.0",
+  "adult": false,
+  "loginRequired": false
+}

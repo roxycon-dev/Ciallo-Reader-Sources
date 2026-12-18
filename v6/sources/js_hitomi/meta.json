@@ -1,0 +1,10 @@
+{
+  "id": "js_hitomi",
+  "name": "hitomi.la",
+  "kind": "comic",
+  "runtime": "js",
+  "status": "active",
+  "version": "1.1.2",
+  "adult": true,
+  "loginRequired": false
+}

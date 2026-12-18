@@ -1,0 +1,10 @@
+{
+  "id": "js_copy_manga",
+  "name": "拷贝漫画",
+  "kind": "comic",
+  "runtime": "js",
+  "status": "active",
+  "version": "1.4.3",
+  "adult": false,
+  "loginRequired": false
+}

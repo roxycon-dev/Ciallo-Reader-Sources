@@ -1,0 +1,11 @@
+{
+  "id": "js_bilimanga",
+  "name": "嗶哩漫畫",
+  "kind": "comic",
+  "runtime": "js",
+  "status": "active",
+  "version": "1.2.1",
+  "adult": false,
+  "loginRequired": true,
+  "note": "原站开启 Cloudflare / 网页验证，需在应用内通过浏览器登录或完成验证后使用。"
+}

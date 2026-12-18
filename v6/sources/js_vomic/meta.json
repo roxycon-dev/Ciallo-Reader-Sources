@@ -1,0 +1,11 @@
+{
+  "id": "js_vomic",
+  "name": "vomic漫画",
+  "kind": "comic",
+  "runtime": "js",
+  "status": "active",
+  "version": "1.0.2",
+  "adult": false,
+  "loginRequired": true,
+  "note": "搜索与目录可用，在线阅读与下载需先在源管理登录 Vomic 账号。"
+}

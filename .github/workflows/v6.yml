@@ -1,0 +1,39 @@
+name: Build unified v6 source repository
+on:
+  push:
+    branches: [main]
+    paths: ["v6/sources/**", "tools/build_v6.py", "tests/test_v6.py", ".github/workflows/v6.yml"]
+  pull_request:
+    paths: ["v6/**", "tools/build_v6.py", "tests/test_v6.py"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: unified-v6-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - run: python3 -B tools/build_v6.py --check
+      - run: python3 -B -m unittest discover -s tests -p "test_*.py"
+  publish:
+    needs: validate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: main
+      - run: |
+          set -euo pipefail
+          python3 -B tools/build_v6.py
+          git add v6/manifest.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Publish unified v6 source manifest"
+          git push origin HEAD:main

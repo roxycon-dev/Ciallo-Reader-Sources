@@ -1,0 +1,11 @@
+{
+  "id": "js_pufei",
+  "name": "扑飞漫画",
+  "kind": "comic",
+  "runtime": "js",
+  "status": "paused",
+  "version": "1.0.7",
+  "adult": false,
+  "loginRequired": false,
+  "note": "原站域名 pufeimh.com / guoman.net 当前不可达（SSL 连接中断/超时），暂挂停用。"
+}

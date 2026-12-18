@@ -1,0 +1,10 @@
+{
+  "id": "js_comick",
+  "name": "comick",
+  "kind": "comic",
+  "runtime": "js",
+  "status": "active",
+  "version": "1.2.0",
+  "adult": false,
+  "loginRequired": false
+}

@@ -1,0 +1,11 @@
+{
+  "id": "zlibrary",
+  "name": "Z-Library",
+  "kind": "ebook",
+  "runtime": "native",
+  "status": "active",
+  "version": "1.0.0",
+  "adult": false,
+  "loginRequired": true,
+  "supportsWholeBookEpub": false
+}

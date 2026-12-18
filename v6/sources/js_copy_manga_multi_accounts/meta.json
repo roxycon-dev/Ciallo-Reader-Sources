@@ -1,0 +1,10 @@
+{
+  "id": "js_copy_manga_multi_accounts",
+  "name": "拷贝漫画（多账号）",
+  "kind": "comic",
+  "runtime": "js",
+  "status": "active",
+  "version": "1.4.1",
+  "adult": false,
+  "loginRequired": false
+}

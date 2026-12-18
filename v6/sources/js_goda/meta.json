@@ -1,0 +1,11 @@
+{
+  "id": "js_goda",
+  "name": "GoDa漫画",
+  "kind": "comic",
+  "runtime": "js",
+  "status": "paused",
+  "version": "1.2.1",
+  "adult": false,
+  "loginRequired": false,
+  "note": "上游接口 v2.apikk.top 返回 404 且主站 godamh.com 触发 Cloudflare 人机拦截，暂挂停用。"
+}

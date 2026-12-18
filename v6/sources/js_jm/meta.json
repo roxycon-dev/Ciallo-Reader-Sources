@@ -1,0 +1,10 @@
+{
+  "id": "js_jm",
+  "name": "禁漫天堂",
+  "kind": "comic",
+  "runtime": "js",
+  "status": "active",
+  "version": "1.4.0",
+  "adult": true,
+  "loginRequired": false
+}

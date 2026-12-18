@@ -1,0 +1,11 @@
+{
+  "id": "js_nineteen",
+  "name": "19漫画",
+  "kind": "comic",
+  "runtime": "js",
+  "status": "paused",
+  "version": "1.2.1",
+  "adult": false,
+  "loginRequired": false,
+  "note": "原站域名 m.sxchex.com 当前连接被重置，暂挂停用。"
+}

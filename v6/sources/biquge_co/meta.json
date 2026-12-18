@@ -1,0 +1,12 @@
+{
+  "id": "biquge_co",
+  "name": "笔趣阁",
+  "kind": "novel",
+  "runtime": "js",
+  "status": "active",
+  "version": "2.0.0",
+  "adult": false,
+  "loginRequired": false,
+  "supportsWholeBookEpub": true,
+  "supportsInlineArtwork": false
+}

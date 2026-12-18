@@ -1,0 +1,12 @@
+{
+  "id": "wenku8_library",
+  "name": "Wenku8 Library",
+  "kind": "novel",
+  "runtime": "js",
+  "status": "active",
+  "version": "2.0.0",
+  "adult": false,
+  "loginRequired": false,
+  "supportsWholeBookEpub": false,
+  "supportsInlineArtwork": true
+}
