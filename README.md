@@ -1,6 +1,10 @@
 # Ciallo Reader 官方书源
 
-贡献书源时，修改本仓库 `main` 分支的 `catalog/source.json` 并提交 PR。CI 自动检查，不需要私钥、不用签名，也不需要改 APK。合并后 GitHub Actions 会校验并发布普通 JSON 到 `channel/public/catalog.json`，成功发布后 App 可自动或手动同步。目录版本由发布流程递增，不用在 PR 里手动调整。
+Android 1.9.11 及以上请按 [新版书源维护说明](runtime-v5/README.md) 在 [runtime-v5/sources](runtime-v5/sources) 中增删或修改规则。新版使用 main 分支上的独立目录。
+
+## 旧版通道
+
+维护旧版书源时，修改本仓库 `main` 分支的 `catalog/source.json` 并提交 PR。CI 自动检查，不需要私钥、不用签名，也不需要改 APK。合并后 GitHub Actions 会校验并发布普通 JSON 到 `channel/public/catalog.json`，成功发布后 App 可自动或手动同步。目录版本由发布流程递增，不用在 PR 里手动调整。
 
 - 最新通道只接收声明式配置，不下发任何可执行脚本。来源固定为此 GitHub 仓库，守住已有书源 ID 和类型。
 - [可调整的规则和验证方式](catalog/README.md)

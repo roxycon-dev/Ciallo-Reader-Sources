@@ -1,0 +1,14 @@
+{
+  "id": "sfacg",
+  "kind": "novel",
+  "nativeNovel": {
+    "catalog": ".mulu_list a[href]",
+    "catalogPath": "/i",
+    "detailTitle": ".book_newtitle",
+    "discoverCatalogPath": "/category/",
+    "reader": ".yuedu",
+    "searchParam": "Key"
+  },
+  "title": "SF轻小说",
+  "scoped": true
+}

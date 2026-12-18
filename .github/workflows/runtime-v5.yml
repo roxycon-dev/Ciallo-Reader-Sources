@@ -1,0 +1,40 @@
+name: Compile Android source rules
+on:
+  push:
+    branches: [main]
+    paths: ["runtime-v5/sources/**", "tools/runtime_v5.py", ".github/workflows/runtime-v5.yml"]
+  pull_request:
+    paths: ["runtime-v5/**", "tools/runtime_v5.py", "tests/test_runtime_v5.py"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: source-catalog-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s tests -p test_runtime_v5.py
+      - run: python3 -B tools/runtime_v5.py
+  publish:
+    needs: validate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: main
+      - run: |
+          set -euo pipefail
+          python3 -B tools/runtime_v5.py
+          python3 -B tools/runtime_v5.py --check
+          git add runtime-v5/catalog.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Compile Android source rules"
+          git push origin HEAD:main

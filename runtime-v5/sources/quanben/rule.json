@@ -1,0 +1,19 @@
+{
+  "id": "quanben",
+  "kind": "novel",
+  "nativeNovel": {
+    "catalog": ".list3 a[href]",
+    "catalogContentKey": "content",
+    "catalogPath": "/list.html",
+    "detailTitle": "h1",
+    "discoverCatalogPath": "/",
+    "discoverCategoryLinks": "a[href]",
+    "reader": "#content",
+    "searchCards": ".list2",
+    "searchParam": "keywords",
+    "searchPath": "/index.php",
+    "searchTitle": "h3 a[href]"
+  },
+  "title": "全本小说网",
+  "scoped": true
+}

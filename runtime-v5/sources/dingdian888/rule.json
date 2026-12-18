@@ -1,0 +1,14 @@
+{
+  "id": "dingdian888",
+  "kind": "novel",
+  "title": "顶点小说",
+  "nativeNovel": {
+    "searchPath": "/s.php",
+    "searchParam": "s",
+    "searchTitle": "span.name a[href]",
+    "searchAuthor": "span.zuo",
+    "catalog": ".fen_4 li a[href]",
+    "reader": "#txt",
+    "nextPage": "a#pb_next[href]"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "ihuaben",
+  "kind": "novel",
+  "nativeNovel": {
+    "chapterTitleKey": "title",
+    "detailTitle": "h1",
+    "discoverCategoryLinks": "a[href]",
+    "searchAuthor": "p.text-muted a",
+    "searchCards": ".searchresult",
+    "searchTitle": "h2 a[href]"
+  },
+  "title": "话本小说",
+  "scoped": true
+}

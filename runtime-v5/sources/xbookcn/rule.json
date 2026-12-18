@@ -1,0 +1,10 @@
+{
+  "id": "xbookcn",
+  "kind": "novel",
+  "title": "书阁",
+  "nativeNovel": {
+    "searchCards": "#search-books li",
+    "searchTitle": "h3 a[href]",
+    "reader": "article.reading-text"
+  }
+}

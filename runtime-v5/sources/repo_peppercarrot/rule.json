@@ -1,0 +1,59 @@
+{
+  "id": "repo_peppercarrot",
+  "kind": "comic",
+  "publicAdapter": {
+    "catalog": {
+      "mode": "single-document"
+    },
+    "discover": [
+      {
+        "entries": {
+          "cover": "img",
+          "link": "figcaption a[href]",
+          "rows": "figure.thumbnail.translated",
+          "title": "figcaption a"
+        },
+        "id": "publisher_updates",
+        "kind": "updates",
+        "label": "Publisher updates",
+        "pagination": {
+          "maxPages": 4,
+          "mode": "local",
+          "pageSize": 12
+        },
+        "path": "/en/webcomics/peppercarrot.html",
+        "range": "最新"
+      },
+      {
+        "entries": {
+          "cover": "img",
+          "link": "figcaption a[href]",
+          "rows": "figure.thumbnail.translated",
+          "title": "figcaption a"
+        },
+        "id": "all_episodes",
+        "kind": "category",
+        "label": "All episodes",
+        "pagination": {
+          "maxPages": 4,
+          "mode": "local",
+          "pageSize": 12
+        },
+        "path": "/en/webcomics/peppercarrot.html"
+      }
+    ],
+    "images": {
+      "rows": "div.webcomic-page img"
+    },
+    "origin": "https://www.peppercarrot.com",
+    "search": {
+      "cover": "img",
+      "link": "figcaption a[href]",
+      "mode": "literal-title",
+      "path": "/en/webcomics/peppercarrot.html",
+      "rows": "figure.thumbnail.translated",
+      "title": "figcaption a"
+    }
+  },
+  "title": "Pepper&Carrot"
+}

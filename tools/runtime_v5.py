@@ -1,0 +1,131 @@
+"""Compile one immutable, bounded release. Removed IDs remain reserved and paused."""
+import argparse
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LIVE = ROOT / "runtime-v5"
+OUT = LIVE / "catalog.json"
+
+
+def unique(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("duplicate JSON field")
+    return obj
+
+
+def load(path):
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
+
+
+def check(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def validate_directory(config, key):
+    check(re.fullmatch(r"https://(?:[a-z0-9-]+\.)+[a-z]{2,63}", config["origin"]), key)
+    feeds = config.get("discover", [])
+    if "discover" in config:
+        check(1 <= len(feeds) <= 16 and len({f["id"] for f in feeds}) == len(feeds), key)
+        check(any(f["kind"] in ("ranking", "updates") for f in feeds), key)
+    for feed in feeds:
+        check(feed.keys() <= {"id","kind","range","label","path","entries","pagination","sortQuery","sortValue"}, key)
+        check(feed["kind"] in ("ranking","updates","category","recommend"), key)
+        check(feed["path"].startswith("/") and not feed["path"].startswith("//"), key)
+        check("sortValue" in feed if "sortQuery" in feed else "sortValue" not in feed, key)
+        pagination = feed.get("pagination")
+        check(feed["path"].count("{page}") == int((pagination or {}).get("mode") == "path"), key)
+        if pagination:
+            check(2 <= pagination["maxPages"] <= 8, key)
+            mode = pagination.get("mode")
+            if mode == "local":
+                check(1 <= pagination["pageSize"] <= 20, key)
+            else:
+                check(pagination["next"] and (mode == "path" or pagination["query"]), key)
+        if "search" not in config:
+            check({"rows","title","link"} <= feed["entries"].keys(), key)
+    if "jsonList" in config:
+        mapping = config["jsonList"]
+        check({"use","rows","title"} <= mapping.keys() and mapping["use"] in ("both","search","discover"), key)
+        check(("link" in mapping) != ("path" in mapping) and ("id" in mapping) == ("path" in mapping), key)
+
+
+def compile_rules(directory, baseline, previous):
+    old = {x["id"]: x for x in baseline["sources"]}
+    builtins = set(old)
+    if previous:
+        old.update((x["id"], x) for x in previous["sources"])
+    rows, scopes = {}, []
+    for folder in sorted(directory.iterdir()):
+        if folder.name.startswith("."):
+            continue
+        key = folder.name
+        row = load(folder / "rule.json")
+        check(row["id"] == key and (key in builtins or re.fullmatch(r"repo_[a-z0-9][a-z0-9_-]{0,57}", key)), key)
+        kind = row["kind"]
+        check(kind in ("comic", "novel", "ebook") and (key not in old or old[key]["kind"] == kind), key)
+        check(0 < len(row["title"]) <= 80 and row["title"].strip() == row["title"], key)
+        check(row.get("availability", "active") in ("active", "paused"), key)
+        if row.get("availability") == "paused":
+            row = {field: row[field] for field in ("id", "title", "kind", "availability")}
+        elif "publicAdapter" in row:
+            adapter = row["publicAdapter"]
+            check(set(row) <= {"id","title","kind","availability","publicAdapter"}, key)
+            required = {"novel":{"reader","catalog"}, "comic":{"images","catalog"}, "ebook":{"download"}}[kind]
+            check(required <= adapter.keys() and set(adapter) <= required | {"search","origin","detail","discover","jsonList"}, key)
+            validate_directory(adapter, key)
+            check({"path","rows","title","link"} <= adapter["search"].keys(), key)
+            if (folder / "scope.json").exists():
+                scope = load(folder / "scope.json")
+                check(scope["id"] == key and scope["origin"] == adapter["origin"] and scope["kind"] == kind, key)
+                scopes.append(scope)
+        else:
+            check(key in builtins and set(row) <= {"id","title","kind","availability","scoped",
+                "nativeNovel","nativeComic","comicPayload","legacyDefaults","directory","comicSearch","publicHtml","manualVenera"}, key)
+            check(any(row.get(field) for field in ("nativeNovel","nativeComic","publicHtml","comicPayload")), key)
+            if "directory" in row:
+                config = row["directory"]
+                validate_directory(config, key)
+                check(config["bookId"] in ("number","path") and config["bookPath"].count("{id}") == 1, key)
+            if "comicPayload" in row:
+                payload = row["comicPayload"]
+                check(kind == "comic" and payload["catalogMode"] in ("gallery","episodes"), key)
+                check(set(payload) == {"searchRows","searchTitle","detailTitle","catalogRows","chapterTitle",
+                    "catalogMode","images","discoverRows","discoverMore"}, key)
+            for field in ("nativeNovel","nativeComic","comicPayload","legacyDefaults"):
+                values = row.get(field, {})
+                check(len(values) <= 24 and all(isinstance(v,str) and 1 <= len(v) <= 120 for v in values.values()), key)
+        rows[key] = row
+    check(rows, "refusing an empty source tree")
+    for key, row in old.items():
+        if key not in rows:
+            rows[key] = dict(id=key, kind=row["kind"], title=row["title"], availability="paused")
+    check(1 <= len(rows) <= 128, "source count")
+    result = dict(schema=4, channel="stable", minEngine=5, maxEngine=5,
+                  revision=previous["revision"] if previous else 1,
+                  sources=[rows[k] for k in sorted(rows)], approvals=scopes)
+    if previous and result != previous:
+        result["revision"] += 1
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    previous = load(OUT) if OUT.exists() else None
+    result = compile_rules(LIVE / "sources", load(ROOT / "catalog/source.json"), previous)
+    raw = (json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":"))+"\n").encode()
+    check(len(raw) <= 262144, "catalog too large")
+    if args.check:
+        check(OUT.read_bytes() == raw, "regenerate with python tools/runtime_v5.py")
+    else:
+        OUT.write_bytes(raw)
+    print("revision", result["revision"], "sources", len(result["sources"]), "bytes", len(raw))
+
+
+if __name__ == "__main__":
+    main()

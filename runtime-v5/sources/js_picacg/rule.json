@@ -1,0 +1,16 @@
+{
+  "id": "js_picacg",
+  "kind": "comic",
+  "title": "PicACG",
+  "comicPayload": {
+    "searchRows": "comics",
+    "searchTitle": "title",
+    "detailTitle": "title",
+    "catalogRows": "chapters",
+    "chapterTitle": "title",
+    "catalogMode": "episodes",
+    "images": "images",
+    "discoverRows": "entries",
+    "discoverMore": "hasMore"
+  }
+}

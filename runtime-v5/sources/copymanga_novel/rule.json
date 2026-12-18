@@ -1,0 +1,13 @@
+{
+  "id": "copymanga_novel",
+  "kind": "novel",
+  "nativeNovel": {
+    "catalogListKey": "list",
+    "chapterTitleKey": "name",
+    "detailSynopsisKey": "brief",
+    "searchListKey": "list",
+    "titleKey": "name"
+  },
+  "title": "拷贝漫画·轻小说",
+  "scoped": true
+}

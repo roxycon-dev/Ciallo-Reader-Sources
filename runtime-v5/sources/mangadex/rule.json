@@ -1,0 +1,25 @@
+{
+  "id": "mangadex",
+  "kind": "comic",
+  "nativeComic": {
+    "browsePath": "/manga",
+    "catalogPageLimit": "500",
+    "catalogPath": "/manga/{id}/feed",
+    "categoryPath": "/manga",
+    "chapterImageQuality": "original",
+    "chapterPath": "/chapter/{id}",
+    "coverSize": "512",
+    "detailPath": "/manga/{id}",
+    "discoverPageLimit": "30",
+    "pagesPath": "/at-home/server/{id}",
+    "rankingsPath": "/manga",
+    "searchKey": "title",
+    "searchLimit": "12",
+    "searchPath": "/manga",
+    "tagsPath": "/manga/tag",
+    "updatesPath": "/chapter",
+    "updatesWorkPath": "/manga"
+  },
+  "title": "MangaDex 漫画",
+  "scoped": true
+}

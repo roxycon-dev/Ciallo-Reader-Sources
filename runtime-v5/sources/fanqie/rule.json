@@ -1,0 +1,18 @@
+{
+  "id": "fanqie",
+  "kind": "novel",
+  "title": "番茄小说（公开聚合）",
+  "nativeNovel": {
+    "searchPath": "/api/novel/channel/homepage/search/search/v1/",
+    "searchListKey": "ret_data",
+    "titleKey": "title",
+    "detailTitle": "h1",
+    "catalogPath": "/api/reader/directory/detail",
+    "catalogListKey": "chapterListWithVolume",
+    "chapterTitleKey": "title",
+    "discoverCategoryListKey": "list",
+    "discoverRecommendListKey": "list",
+    "discoverRankingListKey": "book_list",
+    "discoverUpdatesListKey": "data"
+  }
+}

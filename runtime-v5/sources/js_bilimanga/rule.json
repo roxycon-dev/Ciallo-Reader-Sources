@@ -1,0 +1,22 @@
+{
+  "id": "js_bilimanga",
+  "kind": "comic",
+  "nativeComic": {
+    "catalogLinkClass": "chapter-li-a",
+    "discoverCardClass": "book-layout",
+    "searchTitleClass": "book-title"
+  },
+  "title": "嗶哩漫畫",
+  "scoped": true,
+  "comicPayload": {
+    "searchRows": "comics",
+    "searchTitle": "title",
+    "detailTitle": "title",
+    "catalogRows": "chapters",
+    "chapterTitle": "title",
+    "catalogMode": "episodes",
+    "images": "images",
+    "discoverRows": "entries",
+    "discoverMore": "hasMore"
+  }
+}

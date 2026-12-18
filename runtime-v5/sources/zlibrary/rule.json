@@ -1,0 +1,8 @@
+{
+  "id": "zlibrary",
+  "kind": "ebook",
+  "title": "Z-Library",
+  "nativeNovel": {
+    "detailTitle": "h1.book-title"
+  }
+}

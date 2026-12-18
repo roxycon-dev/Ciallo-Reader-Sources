@@ -1,0 +1,14 @@
+{
+  "id": "auto_novel",
+  "kind": "novel",
+  "title": "Novelia",
+  "nativeNovel": {
+    "searchParam": "query",
+    "searchListKey": "items",
+    "titleKey": "titleZh",
+    "originalTitleKey": "titleJp",
+    "catalogListKey": "toc",
+    "chapterTitleKey": "titleZh",
+    "readerKey": "paragraphs"
+  }
+}

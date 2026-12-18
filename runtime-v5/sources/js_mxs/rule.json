@@ -1,0 +1,21 @@
+{
+  "id": "js_mxs",
+  "kind": "comic",
+  "nativeComic": {
+    "chapterTrailingSlash": "recover-known-route",
+    "detailCanonicalIdentity": "same-origin-work-id"
+  },
+  "title": "漫小肆",
+  "scoped": true,
+  "comicPayload": {
+    "searchRows": "comics",
+    "searchTitle": "title",
+    "detailTitle": "title",
+    "catalogRows": "chapters",
+    "chapterTitle": "title",
+    "catalogMode": "episodes",
+    "images": "images",
+    "discoverRows": "entries",
+    "discoverMore": "hasMore"
+  }
+}

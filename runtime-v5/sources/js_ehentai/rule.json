@@ -1,0 +1,16 @@
+{
+  "id": "js_ehentai",
+  "kind": "comic",
+  "title": "ehentai",
+  "comicPayload": {
+    "searchRows": "comics",
+    "searchTitle": "title",
+    "detailTitle": "title",
+    "catalogRows": "chapters",
+    "chapterTitle": "title",
+    "catalogMode": "gallery",
+    "images": "images",
+    "discoverRows": "entries",
+    "discoverMore": "hasMore"
+  }
+}

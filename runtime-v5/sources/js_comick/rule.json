@@ -1,0 +1,16 @@
+{
+  "id": "js_comick",
+  "kind": "comic",
+  "title": "comick",
+  "comicPayload": {
+    "searchRows": "comics",
+    "searchTitle": "title",
+    "detailTitle": "title",
+    "catalogRows": "chapters",
+    "chapterTitle": "title",
+    "catalogMode": "episodes",
+    "images": "images",
+    "discoverRows": "entries",
+    "discoverMore": "hasMore"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "biquge_co",
+  "kind": "novel",
+  "title": "笔趣阁",
+  "nativeNovel": {
+    "searchPath": "/search/",
+    "searchParam": "searchkey",
+    "searchSynopsis": "p.searchresult_p",
+    "catalog": "#ul_all_chapters a[href]",
+    "reader": "#article"
+  }
+}

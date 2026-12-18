@@ -1,0 +1,11 @@
+{
+  "id": "xyuzhaiwu",
+  "kind": "novel",
+  "title": "御宅书屋",
+  "nativeNovel": {
+    "searchPath": "/s.php",
+    "searchParam": "s",
+    "catalog": ".lb li a[href]",
+    "reader": "#nr"
+  }
+}

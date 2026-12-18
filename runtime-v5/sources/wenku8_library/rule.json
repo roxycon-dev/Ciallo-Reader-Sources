@@ -1,0 +1,19 @@
+{
+  "id": "wenku8_library",
+  "kind": "novel",
+  "nativeNovel": {
+    "authorKey": "author",
+    "detailPath": "/api/books",
+    "detailSynopsisKey": "synopsis",
+    "discoverCategoryListKey": "tags",
+    "discoverListKey": "items",
+    "discoverScoreKey": "heat",
+    "discoverTitleKey": "title",
+    "searchListKey": "items",
+    "searchParam": "q",
+    "searchPath": "/api/books",
+    "titleKey": "title"
+  },
+  "title": "Wenku8 Library",
+  "scoped": true
+}

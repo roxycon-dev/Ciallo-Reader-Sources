@@ -1,0 +1,20 @@
+{
+  "id": "js_nineteen",
+  "kind": "comic",
+  "nativeComic": {
+    "discoverRequireOwnPagePath": "true"
+  },
+  "title": "19漫画",
+  "scoped": true,
+  "comicPayload": {
+    "searchRows": "comics",
+    "searchTitle": "title",
+    "detailTitle": "title",
+    "catalogRows": "chapters",
+    "chapterTitle": "title",
+    "catalogMode": "episodes",
+    "images": "images",
+    "discoverRows": "entries",
+    "discoverMore": "hasMore"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "js_vomic",
+  "kind": "comic",
+  "nativeComic": {
+    "discoverIntroKey": "intro",
+    "discoverTitleKey": "name",
+    "introKey": "intro",
+    "searchTitleKey": "name"
+  },
+  "title": "vomic漫画",
+  "scoped": true,
+  "comicPayload": {
+    "searchRows": "comics",
+    "searchTitle": "title",
+    "detailTitle": "title",
+    "catalogRows": "chapters",
+    "chapterTitle": "title",
+    "catalogMode": "episodes",
+    "images": "images",
+    "discoverRows": "entries",
+    "discoverMore": "hasMore"
+  }
+}

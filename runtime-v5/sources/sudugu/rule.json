@@ -1,0 +1,184 @@
+{
+  "id": "sudugu",
+  "kind": "novel",
+  "nativeNovel": {
+    "catalog": "#list li a[href]",
+    "detailTitle": ".itemtxt h1",
+    "origin": "https://www.sudugu.cc",
+    "reader": "div.con",
+    "searchAuthor": ".itemtxt li",
+    "searchCards": "#fengtui .item",
+    "searchParam": "searchkey",
+    "searchPath": "/modules/article/search.php",
+    "searchSynopsis": ".itemtxt p",
+    "searchTitle": "h3 a[href]"
+  },
+  "title": "速读谷",
+  "scoped": true,
+  "directory": {
+    "origin": "https://www.sudugu.cc",
+    "bookId": "path",
+    "bookPath": "/{id}/",
+    "discover": [
+      {
+        "id": "recent",
+        "label": "最新更新",
+        "kind": "updates",
+        "range": "最新",
+        "path": "/top/lastupdate/{page}.html",
+        "pagination": {
+          "mode": "path",
+          "next": "a.gr[href]",
+          "maxPages": 8
+        },
+        "entries": {
+          "rows": "div.item",
+          "link": "h3 a[href]",
+          "title": "h3 a",
+          "author": ".itemtxt p a",
+          "cover": "img"
+        }
+      },
+      {
+        "id": "popular",
+        "label": "小说排行榜",
+        "kind": "ranking",
+        "range": "热门",
+        "path": "/top.html",
+        "entries": {
+          "rows": "div.item",
+          "link": "h3 a[href]",
+          "title": "h3 a",
+          "author": ".itemtxt p a",
+          "cover": "img"
+        }
+      },
+      {
+        "id": "genre_1",
+        "label": "玄幻小说",
+        "kind": "category",
+        "path": "/fenlei/1/{page}/",
+        "pagination": {
+          "mode": "path",
+          "next": ".page li a[href]",
+          "maxPages": 8
+        },
+        "entries": {
+          "rows": "div.item",
+          "link": "h3 a[href]",
+          "title": "h3 a",
+          "author": ".itemtxt p a",
+          "cover": "img"
+        }
+      },
+      {
+        "id": "genre_2",
+        "label": "仙侠小说",
+        "kind": "category",
+        "path": "/fenlei/2/{page}/",
+        "pagination": {
+          "mode": "path",
+          "next": ".page li a[href]",
+          "maxPages": 8
+        },
+        "entries": {
+          "rows": "div.item",
+          "link": "h3 a[href]",
+          "title": "h3 a",
+          "author": ".itemtxt p a",
+          "cover": "img"
+        }
+      },
+      {
+        "id": "genre_3",
+        "label": "都市小说",
+        "kind": "category",
+        "path": "/fenlei/3/{page}/",
+        "pagination": {
+          "mode": "path",
+          "next": ".page li a[href]",
+          "maxPages": 8
+        },
+        "entries": {
+          "rows": "div.item",
+          "link": "h3 a[href]",
+          "title": "h3 a",
+          "author": ".itemtxt p a",
+          "cover": "img"
+        }
+      },
+      {
+        "id": "genre_4",
+        "label": "历史小说",
+        "kind": "category",
+        "path": "/fenlei/4/{page}/",
+        "pagination": {
+          "mode": "path",
+          "next": ".page li a[href]",
+          "maxPages": 8
+        },
+        "entries": {
+          "rows": "div.item",
+          "link": "h3 a[href]",
+          "title": "h3 a",
+          "author": ".itemtxt p a",
+          "cover": "img"
+        }
+      },
+      {
+        "id": "genre_5",
+        "label": "军事小说",
+        "kind": "category",
+        "path": "/fenlei/5/{page}/",
+        "pagination": {
+          "mode": "path",
+          "next": ".page li a[href]",
+          "maxPages": 8
+        },
+        "entries": {
+          "rows": "div.item",
+          "link": "h3 a[href]",
+          "title": "h3 a",
+          "author": ".itemtxt p a",
+          "cover": "img"
+        }
+      },
+      {
+        "id": "genre_6",
+        "label": "科幻小说",
+        "kind": "category",
+        "path": "/fenlei/6/{page}/",
+        "pagination": {
+          "mode": "path",
+          "next": ".page li a[href]",
+          "maxPages": 8
+        },
+        "entries": {
+          "rows": "div.item",
+          "link": "h3 a[href]",
+          "title": "h3 a",
+          "author": ".itemtxt p a",
+          "cover": "img"
+        }
+      },
+      {
+        "id": "genre_7",
+        "label": "言情小说",
+        "kind": "category",
+        "path": "/fenlei/7/{page}/",
+        "pagination": {
+          "mode": "path",
+          "next": ".page li a[href]",
+          "maxPages": 8
+        },
+        "entries": {
+          "rows": "div.item",
+          "link": "h3 a[href]",
+          "title": "h3 a",
+          "author": ".itemtxt p a",
+          "cover": "img"
+        }
+      }
+    ]
+  }
+}

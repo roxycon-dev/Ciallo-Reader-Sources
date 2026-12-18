@@ -1,0 +1,24 @@
+{
+  "id": "js_xipi",
+  "kind": "comic",
+  "nativeComic": {
+    "catalogRowsKey": "items",
+    "discoverPageCountKey": "total_pages",
+    "discoverRowsKey": "items",
+    "searchPageCountKey": "total_pages",
+    "searchRowsKey": "data"
+  },
+  "title": "嬉皮漫画",
+  "scoped": true,
+  "comicPayload": {
+    "searchRows": "comics",
+    "searchTitle": "title",
+    "detailTitle": "title",
+    "catalogRows": "chapters",
+    "chapterTitle": "title",
+    "catalogMode": "episodes",
+    "images": "images",
+    "discoverRows": "entries",
+    "discoverMore": "hasMore"
+  }
+}
