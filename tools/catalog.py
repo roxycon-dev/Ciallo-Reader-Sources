@@ -1,33 +1,22 @@
 #!/usr/bin/env python3
-"""Build and check the signed, data-only Ciallo source channel. Python 3.10+."""
+"""Build and check the data-only Ciallo source channel. Python 3.10+."""
 from __future__ import annotations
 
 import argparse
-import base64
-import binascii
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
-import shutil
-import subprocess
 import sys
-import tempfile
 import unicodedata
 
-KEY_ID = "stable-rsa-2026-01"
-SIGN_CONTEXT = b"CIALLO-SOURCES-V1\n"
-MAX_ENVELOPE = 384 * 1024
 MAX_PAYLOAD = 256 * 1024
-MAX_SIGNATURE = 384
 MAX_INT = 2147483647
 MAX_SOURCES = 128
 ENGINE_VERSION = 1
-CATALOG_NAME = "catalog-v1.json"
 ID_PATTERN = re.compile(r"[a-z][a-z0-9_-]{0,63}", flags=re.ASCII)
 ROOT = Path(__file__).resolve().parents[1]
-PUBLIC_KEY = ROOT / "keys" / f"{KEY_ID}.pem"
 PINNED_SPKI_SHA256 = "fdb33861097b0e1b0c76500a2e1a75298c9d837a517d4d57a5ad320a10762b45"
 
 class Invalid(ValueError):
@@ -157,67 +146,11 @@ def validate_payload(blob):
             validate_comic_search(source["comicSearch"], source)
     return obj
 
-def b64(blob):
-    return base64.b64encode(blob).decode("ascii")
-
-def decode64(value, max_length):
-    require(isinstance(value, str) and 0 < len(value) <= (max_length + 2) // 3 * 4, "invalid base64 size")
-    try:
-        decoded = base64.b64decode(value, validate=True)
-    except (ValueError, binascii.Error) as exc:
-        raise Invalid("invalid base64") from exc
-    require(len(decoded) <= max_length and b64(decoded) == value, "non-canonical base64")
-    return decoded
-
-def parse_envelope(blob):
-    obj = strict_json(blob, MAX_ENVELOPE)
-    exact(obj, ("format", "keyId", "payload", "signature"))
-    require(integer(obj, "format") == 1 and obj["keyId"] == KEY_ID, "unknown format or key ID")
-    payload = decode64(obj["payload"], MAX_PAYLOAD)
-    signature = decode64(obj["signature"], MAX_SIGNATURE)
-    require(len(signature) == MAX_SIGNATURE, "invalid signature size")
-    return payload, signature
-
 def read_limit(path, limit):
     with Path(path).open("rb") as stream:
         content = stream.read(limit + 1)
     require(0 < len(content) <= limit, f"file size limit ({Path(path).name})")
     return content
-
-def openssl_path():
-    found = shutil.which("openssl")
-    if not found and sys.platform == "win32":
-        found = Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Git/usr/bin/openssl.exe"
-        require(found.is_file(), "OpenSSL not found")
-    require(found, "OpenSSL not found")
-    return str(found)
-
-def openssl(arguments, **kwargs):
-    return subprocess.run([openssl_path(), *arguments], check=False, **kwargs)
-
-def validate_key(path):
-    data = read_limit(path, 8192)
-    require(data.strip().startswith(b"-----BEGIN PUBLIC KEY-----") and
-            data.strip().endswith(b"-----END PUBLIC KEY-----"), "X.509/SPKI public key required")
-    result = openssl(["rsa", "-pubin", "-in", str(path), "-text", "-noout"], capture_output=True)
-    require(result.returncode == 0 and re.search(rb"(?m)^(?:RSA )?Public-Key: \(3072 bit\)\r?$", result.stdout),
-            "RSA-3072 public key required")
-    if Path(path).resolve() == PUBLIC_KEY.resolve():
-        der = openssl(["pkey", "-pubin", "-in", str(path), "-outform", "DER"], capture_output=True)
-        require(der.returncode == 0 and hashlib.sha256(der.stdout).hexdigest() == PINNED_SPKI_SHA256,
-                "repository public key does not match the APK trust anchor")
-
-def verify_envelope(blob, key=PUBLIC_KEY, scratch=None):
-    payload, signature = parse_envelope(blob)
-    validate_key(key)
-    with tempfile.TemporaryDirectory(prefix="verify-", dir=scratch) as tmp:
-        sig = Path(tmp) / "signature.bin"
-        sig.write_bytes(signature)
-        result = openssl(["dgst", "-sha256", "-verify", str(key), "-signature", str(sig),
-                          "-sigopt", "rsa_padding_mode:pkcs1"],
-                         input=SIGN_CONTEXT + payload, capture_output=True)
-    require(result.returncode == 0, "signature verification failed")
-    return validate_payload(payload)
 
 def check_transition(previous, candidate):
     if previous is None:
@@ -229,73 +162,37 @@ def check_transition(previous, candidate):
     require(all(new_sources.get(sid) == kind for sid, kind in old_sources.items()),
             "do not remove or change the kind of an existing source ID")
 
-def create_envelope(payload, private_key, public_key, previous_blob=None, scratch=None):
-    candidate = validate_payload(payload)
-    previous = verify_envelope(previous_blob, public_key, scratch) if previous_blob else None
-    check_transition(previous, candidate)
-    with tempfile.TemporaryDirectory(prefix="sign-", dir=scratch) as tmp:
-        to_sign = Path(tmp) / "payload.bin"
-        sig = Path(tmp) / "signature.bin"
-        to_sign.write_bytes(SIGN_CONTEXT + payload)
-        result = openssl(["dgst", "-sha256", "-sign", str(private_key), "-out", str(sig),
-                          "-sigopt", "rsa_padding_mode:pkcs1", str(to_sign)])
-        require(result.returncode == 0, "offline signing failed")
-        signature = read_limit(sig, MAX_SIGNATURE)
-    envelope = {"format": 1, "keyId": KEY_ID, "payload": b64(payload), "signature": b64(signature)}
-    blob = (json.dumps(envelope, ensure_ascii=True, separators=(",", ":")) + "\n").encode("ascii")
-    verify_envelope(blob, public_key, scratch)
-    return blob
-
-def git_previous(ref):
-    require(bool(re.fullmatch(r"[0-9a-f]{40}", ref)), "before must be a full Git SHA")
-    if ref == "0" * 40:
-        return None
-    result = subprocess.run(["git", "-C", str(ROOT), "show", f"{ref}:{CATALOG_NAME}"], capture_output=True)
-    require(result.returncode == 0 and 0 < len(result.stdout) <= MAX_ENVELOPE,
-            "cannot read previous signed channel artifact")
-    return result.stdout
-
-def assert_catalog_location(path):
-    require(path.resolve() != (ROOT / "catalog" / "source.json").resolve(), "output would replace the source catalog")
+def build_public(authoring, previous_blob=None):
+    source = validate_payload(authoring)
+    previous = validate_payload(previous_blob) if previous_blob is not None else None
+    source["revision"] = previous["revision"] if previous is not None else 1
+    if previous is not None and source == previous:
+        return previous_blob
+    if previous is not None:
+        source["revision"] += 1
+    check_transition(previous, source)
+    result = (json.dumps(source, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+    validate_payload(result)
+    return result
 
 def cli():
     parser = argparse.ArgumentParser(description=__doc__)
-    sub = parser.add_subparsers(dest="command", required=True)
-    validate = sub.add_parser("validate", help="validate an unsigned authoring catalog")
+    commands = parser.add_subparsers(dest="command", required=True)
+    validate = commands.add_parser("validate")
     validate.add_argument("input", type=Path)
-    verify = sub.add_parser("verify", help="validate a signed catalog through the Android-equivalent protocol")
-    verify.add_argument("input", type=Path)
-    verify.add_argument("--public-key", type=Path, default=PUBLIC_KEY)
-    prior = verify.add_mutually_exclusive_group()
-    prior.add_argument("--previous", type=Path)
-    prior.add_argument("--before", help="full SHA of the previously published stable branch (push CI)")
-    sign = sub.add_parser("sign", help="create a signed catalog without any network or Git changes")
-    sign.add_argument("input", type=Path)
-    sign.add_argument("--private-key", type=Path, required=True)
-    sign.add_argument("--public-key", type=Path, default=PUBLIC_KEY)
-    sign.add_argument("--previous", type=Path)
-    sign.add_argument("--out", type=Path, required=True)
+    build = commands.add_parser("build-public")
+    build.add_argument("input", type=Path)
+    build.add_argument("--previous", type=Path)
+    build.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    if args.command == "validate":
-        result = validate_payload(read_limit(args.input, MAX_PAYLOAD))
-    elif args.command == "verify":
-        result = verify_envelope(read_limit(args.input, MAX_ENVELOPE), args.public_key)
-        if args.previous is not None or args.before is not None:
-            prior_blob = read_limit(args.previous, MAX_ENVELOPE) if args.previous else git_previous(args.before)
-            check_transition(verify_envelope(prior_blob, args.public_key) if prior_blob else None, result)
-    else:
-        require(not args.private_key.resolve().is_relative_to(ROOT.resolve()),
-                "private signing key must be stored outside the repository")
-        assert_catalog_location(args.out)
-        require(not args.out.exists(), "output already exists; choose a new candidate output")
-        old = read_limit(args.previous, MAX_ENVELOPE) if args.previous else None
-        blob = create_envelope(read_limit(args.input, MAX_PAYLOAD), args.private_key, args.public_key, old)
-        # The candidate is never published implicitly; exclusive creation avoids overriding existing artifacts.
-        with args.out.open("xb") as out:
-            out.write(blob)
-            out.flush()
-            os.fsync(out.fileno())
-        result = verify_envelope(blob, args.public_key)
+    blob = read_limit(args.input, MAX_PAYLOAD)
+    if args.command == "build-public":
+        require(args.input.resolve() != args.out.resolve(), "refusing to overwrite the authoring file")
+        previous = read_limit(args.previous, MAX_PAYLOAD) if args.previous else None
+        blob = build_public(blob, previous)
+        with args.out.open("xb") as output:
+            output.write(blob)
+    result = validate_payload(blob)
     print(f"OK stable revision {result['revision']}, {len(result['sources'])} sources")
 
 if __name__ == "__main__":
@@ -304,4 +201,3 @@ if __name__ == "__main__":
     except (Invalid, OSError) as exc:
         print(f"Catalog rejected: {exc}", file=sys.stderr)
         raise SystemExit(1)
-

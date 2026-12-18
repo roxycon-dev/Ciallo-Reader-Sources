@@ -1,36 +1,71 @@
 name: Source catalog checks
 on:
   pull_request:
-    branches: [main, "channel/stable"]
+    branches: [main]
   push:
-    branches: [main, "channel/stable"]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  catalog:
+  validate:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Protocol tests
-        run: python3 -B -m unittest discover -s tests -v
-      - name: Validate the authoring catalog
-        if: github.ref != 'refs/heads/channel/stable' && github.base_ref != 'channel/stable'
-        run: python3 -B tools/catalog.py validate catalog/source.json
-      - name: Verify the published channel and reject non-monotonic releases
-        if: github.event_name == 'push' && github.ref == 'refs/heads/channel/stable'
+      - run: python3 -B -m unittest discover -s tests -v
+      - run: python3 -B tools/catalog.py validate catalog/source.json
+      - name: Check existing source IDs before merging
+        if: github.event_name == 'pull_request'
         env:
-          CHANNEL_BEFORE: ${{ github.event.before }}
-        run: python3 -B tools/catalog.py verify catalog-v1.json --before "$CHANNEL_BEFORE"
-      - name: Validate a channel PR before review
-        if: github.event_name == 'pull_request' && github.base_ref == 'channel/stable'
-        env:
-          CHANNEL_BEFORE: ${{ github.event.pull_request.base.sha }}
-        run: python3 -B tools/catalog.py verify catalog-v1.json --before "$CHANNEL_BEFORE"
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          git show "$BASE_SHA:catalog/source.json" > "$tmp/base.json"
+          python3 -B tools/catalog.py build-public catalog/source.json --previous "$tmp/base.json" --out "$tmp/check.json"
 
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: validate
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-public-catalog
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Publish the validated production catalog
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          refs="$(git ls-remote --heads origin refs/heads/channel/public)"
+          if [[ -n "$refs" ]]; then
+            git fetch origin refs/heads/channel/public
+            git worktree add --detach "$tmp/channel" FETCH_HEAD
+            previous=(--previous "$tmp/channel/catalog.json")
+          else
+            git worktree add --detach "$tmp/channel" HEAD
+            previous=()
+          fi
+          python3 -B -m unittest discover -s tests -v
+          python3 -B tools/catalog.py build-public catalog/source.json "${previous[@]}" --out "$tmp/catalog.json"
+          if [[ -f "$tmp/channel/catalog.json" ]] && cmp -s "$tmp/catalog.json" "$tmp/channel/catalog.json"; then
+            echo "Catalog unchanged"
+            exit 0
+          fi
+          cp "$tmp/catalog.json" "$tmp/channel/catalog.json"
+          git -C "$tmp/channel" add -- catalog.json
+          git -C "$tmp/channel" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish validated source catalog'
+          git -C "$tmp/channel" push origin HEAD:refs/heads/channel/public
