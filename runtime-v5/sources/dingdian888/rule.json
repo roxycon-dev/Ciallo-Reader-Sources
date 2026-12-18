@@ -10,5 +10,168 @@
     "catalog": ".fen_4 li a[href]",
     "reader": "#txt",
     "nextPage": "a#pb_next[href]"
+  },
+  "directory": {
+    "origin": "https://www.dingdian888.com",
+    "bookId": "path",
+    "bookPath": "/xiaoshuo/{id}/",
+    "discover": [
+      {
+        "id": "updates",
+        "label": "最近更新",
+        "kind": "updates",
+        "path": "/",
+        "entries": {
+          "rows": "div.lastupdate span.name",
+          "link": "a[href]",
+          "title": "a"
+        },
+        "range": "最新"
+      },
+      {
+        "id": "genre_1",
+        "label": "玄幻魔法",
+        "kind": "category",
+        "path": "/sort/1_{page}/",
+        "entries": {
+          "rows": "div.lastupdate span.name",
+          "link": "a[href]",
+          "title": "a"
+        },
+        "pagination": {
+          "mode": "path",
+          "next": "div.page a[href]",
+          "maxPages": 8
+        }
+      },
+      {
+        "id": "genre_2",
+        "label": "仙侠修真",
+        "kind": "category",
+        "path": "/sort/2_{page}/",
+        "entries": {
+          "rows": "div.lastupdate span.name",
+          "link": "a[href]",
+          "title": "a"
+        },
+        "pagination": {
+          "mode": "path",
+          "next": "div.page a[href]",
+          "maxPages": 8
+        }
+      },
+      {
+        "id": "genre_3",
+        "label": "都市言情",
+        "kind": "category",
+        "path": "/sort/3_{page}/",
+        "entries": {
+          "rows": "div.lastupdate span.name",
+          "link": "a[href]",
+          "title": "a"
+        },
+        "pagination": {
+          "mode": "path",
+          "next": "div.page a[href]",
+          "maxPages": 8
+        }
+      },
+      {
+        "id": "genre_4",
+        "label": "网游动漫",
+        "kind": "category",
+        "path": "/sort/4_{page}/",
+        "entries": {
+          "rows": "div.lastupdate span.name",
+          "link": "a[href]",
+          "title": "a"
+        },
+        "pagination": {
+          "mode": "path",
+          "next": "div.page a[href]",
+          "maxPages": 8
+        }
+      },
+      {
+        "id": "genre_5",
+        "label": "科幻小说",
+        "kind": "category",
+        "path": "/sort/5_{page}/",
+        "entries": {
+          "rows": "div.lastupdate span.name",
+          "link": "a[href]",
+          "title": "a"
+        },
+        "pagination": {
+          "mode": "path",
+          "next": "div.page a[href]",
+          "maxPages": 8
+        }
+      },
+      {
+        "id": "genre_6",
+        "label": "恐怖灵异",
+        "kind": "category",
+        "path": "/sort/6_{page}/",
+        "entries": {
+          "rows": "div.lastupdate span.name",
+          "link": "a[href]",
+          "title": "a"
+        },
+        "pagination": {
+          "mode": "path",
+          "next": "div.page a[href]",
+          "maxPages": 8
+        }
+      },
+      {
+        "id": "genre_7",
+        "label": "历史军事",
+        "kind": "category",
+        "path": "/sort/7_{page}/",
+        "entries": {
+          "rows": "div.lastupdate span.name",
+          "link": "a[href]",
+          "title": "a"
+        },
+        "pagination": {
+          "mode": "path",
+          "next": "div.page a[href]",
+          "maxPages": 8
+        }
+      },
+      {
+        "id": "genre_8",
+        "label": "其他小说",
+        "kind": "category",
+        "path": "/sort/8_{page}/",
+        "entries": {
+          "rows": "div.lastupdate span.name",
+          "link": "a[href]",
+          "title": "a"
+        },
+        "pagination": {
+          "mode": "path",
+          "next": "div.page a[href]",
+          "maxPages": 8
+        }
+      },
+      {
+        "id": "genre_9",
+        "label": "全本小说",
+        "kind": "category",
+        "path": "/sort/9_{page}/",
+        "entries": {
+          "rows": "div.lastupdate span.name",
+          "link": "a[href]",
+          "title": "a"
+        },
+        "pagination": {
+          "mode": "path",
+          "next": "div.page a[href]",
+          "maxPages": 8
+        }
+      }
+    ]
   }
 }

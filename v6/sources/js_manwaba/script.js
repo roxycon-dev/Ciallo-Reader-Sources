@@ -8,7 +8,7 @@ class ManWaBa extends ComicSource {
   // unique id of the source
   key = "manwaba";
 
-  version = "1.0.3";
+  version = "1.1.0";
 
   minAppVersion = "1.4.0";
 
@@ -16,7 +16,7 @@ class ManWaBa extends ComicSource {
   url = "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/manwaba.js";
 
   //修改域名不能用问题
-  api = "https://manwaxu.cc/api";
+  api = "https://www.manwacs.cc/api";
 
   init() {
     /**
@@ -58,240 +58,86 @@ class ManWaBa extends ComicSource {
     };
   }
 
-  // explore page list
+  mapDiscoverComics(result, page, pageSize) {
+    const data = result?.data;
+    if (result?.code !== 200 || !Array.isArray(data?.list)) throw new Error("漫蛙未返回作品列表");
+    const comics = data.list.flatMap(row => {
+      const id = /^\/comic\/(\d+)$/.exec(row?.url || "")?.[1];
+      const title = typeof row?.title === "string" ? row.title.trim() : "";
+      if (!id || !title) return [];
+      return [{
+        id, title, cover: row.pic || "", author: row.author || "",
+        status: row.status === 0 ? "连载" : row.status === 1 ? "完结" : null,
+        tags: typeof row.tags === "string" ? row.tags.split(",").map(tag => tag.trim()).filter(Boolean) : []
+      }];
+    });
+    return {comics, maxPage: Math.max(page, Math.ceil(Number(data.total || 0) / pageSize))};
+  }
+
+  async browse(tag, page, sort = 0) {
+    const pageSize = 36;
+    const response = await this.fetchJson(this.api + "/cate/", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      payload: JSON.stringify({
+        page: {page, pageSize},
+        category: "comic",
+        sort,
+        comic: {status: -1, day: 0, tag, level: 0, areaId: 0}
+      })
+    });
+    return this.mapDiscoverComics(response, page, pageSize);
+  }
+
   explore = [
-    {
-      // title of the page.
-      // title is used to identify the page, it should be unique
-      title: this.name,
-
-      /// multiPartPage or multiPageComicList or mixed
-      type: "singlePageWithMultiPart",
-
-      /**
-       * load function
-       * @param page {number | null} - page number, null for `singlePageWithMultiPart` type
-       * @returns {{}}
-       * - for `multiPartPage` type, return [{title: string, comics: Comic[], viewMore: PageJumpTarget}]
-       * - for `multiPageComicList` type, for each page(1-based), return {comics: Comic[], maxPage: number}
-       * - for `mixed` type, use param `page` as index. for each index(0-based), return {data: [], maxPage: number?}, data is an array contains Comic[] or {title: string, comics: Comic[], viewMore: string?}
-       */
-      load: async (page) => {
-        let params = {
-          page: 1,
-          pageSize: 6,
-          type: "",
-          flag: false,
-        };
-        const url = `${this.api}/home`;
-        const data = await this.fetchJson(url, { params }).then(
-          (res) => res.data
-        );
-        let magnaList = {
-          热门: data.comicList,
-          最新完整版: data.gufengList,
-          最新更新: data.xuanhuanList,
-          热门收藏: data.xiaoyuanList,
-        };
-        function parseComic(comic) {
-          return new Comic({
-            id: comic.id.toString(),
-            title: comic.title,
-            subTitle: comic.author, author: comic.author,
-            cover: comic.pic,
-            tags: comic.tags.split(","),
-          });
-        }
-        let result = {};
-        for (let key in magnaList) {
-          result[key] = magnaList[key].map(parseComic);
-        }
-        return result;
-      },
-    },
+    {title: "最近更新", type: "multiPageComicList", load: page => this.browse("", page)}
   ];
 
-  // categories
   category = {
-    /// title of the category page, used to identify the page, it should be unique
-    title: this.name,
-    parts: [
-      {
-        // title of the part
-        name: "类型",
-
-        // fixed or random or dynamic
-        // if random, need to provide `randomNumber` field, which indicates the number of comics to display at the same time
-        // if dynamic, need to provide `loader` field, which indicates the function to load comics
-        type: "fixed",
-
-        // Remove this if type is dynamic
-        categories: [
-          "全部",
-          "热血",
-          "玄幻",
-          "恋爱",
-          "冒险",
-          "古风",
-          "都市",
-          "穿越",
-          "奇幻",
-          "其他",
-          "搞笑",
-          "少男",
-          "战斗",
-          "重生",
-          "逆袭",
-          "爆笑",
-          "少年",
-          "后宫",
-          "系统",
-          "BL",
-          "韩漫",
-          "完整版",
-          "19r",
-          "台版",
-        ],
-
-        itemType: "category",
-        categoryParams: [
-          "",
-          "热血",
-          "玄幻",
-          "恋爱",
-          "冒险",
-          "古风",
-          "都市",
-          "穿越",
-          "奇幻",
-          "其他",
-          "搞笑",
-          "少男",
-          "战斗",
-          "重生",
-          "逆袭",
-          "爆笑",
-          "少年",
-          "后宫",
-          "系统",
-          "BL",
-          "韩漫",
-          "完整版",
-          "19r",
-          "台版",
-        ],
-      },
-    ],
-    // enable ranking page
-    enableRankingPage: false,
+    title: "漫蛙漫画分类",
+    parts: [{
+      name: "原站题材",
+      type: "dynamic",
+      loader: async () => {
+        const response = await Network.get("https://www.manwacs.cc/cate/", {});
+        if (response.status !== 200) throw new Error("漫蛙分类 HTTP " + response.status);
+        const document = new HtmlDocument(response.body);
+        try {
+          const genres = new Map();
+          const links = document.querySelectorAll(".comic-category .ctag a[data-value], #more-tags-modal .tag-container a[data-value]");
+          for (const link of links) {
+            const tag = link.attributes["data-value"];
+            const label = link.text.trim();
+            if (label && tag === label && /^[\p{L}\p{N} -]{1,24}$/u.test(tag))
+              genres.set(tag, {label, target: {page: "category", attributes: {category: label, param: tag}}});
+          }
+          if (!genres.size) throw new Error("漫蛙未返回原站题材");
+          return Array.from(genres.values());
+        } finally { document.dispose(); }
+      }
+    }]
   };
 
-  /// category comic loading related
   categoryComics = {
-    /**
-     * load comics of a category
-     * @param category {string} - category name
-     * @param param {string?} - category param
-     * @param options {string[]} - options from optionList
-     * @param page {number} - page number
-     * @returns {Promise<{comics: Comic[], maxPage: number}>}
-     */
-    load: async (category, param, options, page) => {
-      let pathMap = {
-        "": "/cate",
-        "热血": "/cate/hotblooded",
-        "玄幻": "/cate/xuanhuan",
-        "恋爱": "/cate/romance",
-        "冒险": "/cate/adventure",
-        "古风": "/cate/historical",
-        "都市": "/cate/urban",
-        "穿越": "/cate/transmigration",
-        "奇幻": "/cate/fantasy",
-        "搞笑": "/cate/comedy",
-        "少男": "/cate/shounen",
-        "战斗": "/cate/action",
-        "重生": "/cate/rebirth",
-        "逆袭": "/cate/counterattack",
-        "爆笑": "/cate/hilarious",
-        "少年": "/cate/youth",
-        "系统": "/cate/system",
-        "BL": "/cate/bl",
-        "韩漫": "/cate/manhwa",
-        "完整版": "/cate/fullversion",
-        "19r": "/cate/19plus",
-        "台版": "/cate/taiwanver",
-      };
-      let url = this.api + (pathMap[param] || "/cate");
-      let payload = JSON.stringify({
-        page: {
-          page: page,
-          pageSize: 10,
-        },
-        category: "comic",
-        sort: parseInt(options[2]),
-        comic: {
-          status: parseInt(options[0] == "2" ? -1 : options[0]),
-          day: parseInt(options[1]),
-          tag: param,
-        },
-        video: {
-          year: 0,
-          typeId: 0,
-          typeId1: 0,
-          area: "",
-          lang: "",
-          status: -1,
-          day: 0,
-        },
-        novel: {
-          status: -1,
-          day: 0,
-          sortId: 0,
-        },
-      });
-
-      let data = await this.fetchJson(url, {
-        method: "POST",
-        payload,
-      }).then((res) => res.data.list);
-
-      function parseComic(comic) {
-        return new Comic({
-          id: comic.url.split("/").pop(),
-          title: comic.title,
-          subTitle: comic.author, author: comic.author,
-          cover: comic.pic,
-          tags: comic.tags.split(","),
-          description: comic.intro,
-          status: comic.status == 0 ? "连载中" : "已完结",
-        });
-      }
-      return {
-        comics: data.map(parseComic),
-        maxPage: 100,
-      };
+    load: (_label, tag, _options, page) => {
+      if (!/^[\p{L}\p{N} -]{1,24}$/u.test(tag)) throw new Error("漫蛙分类参数无效");
+      return this.browse(tag, page);
     },
-    // provide options for category comic loading
-    optionList: [
-      {
-        options: ["2-全部", "0-连载中", "1-已完结"],
-      },
-      {
-        options: [
-          "0-全部",
-          "1-周一",
-          "2-周二",
-          "3-周三",
-          "4-周四",
-          "5-周五",
-          "6-周六",
-          "7-周日",
-        ],
-      },
-      {
-        options: ["0-更新", "1-新作", "2-畅销", "3-热门", "4-收藏"],
-      },
-    ],
+    ranking: {
+      options: [
+        "0_0-人气总榜", "0_1-人气月榜", "0_2-人气周榜", "0_3-人气日榜",
+        "1_0-完结总榜", "1_1-完结月榜", "1_2-完结周榜", "1_3-完结日榜",
+        "2_0-新作总榜", "2_1-新作月榜", "2_2-新作周榜", "2_3-新作日榜"
+      ],
+      load: async (key, page) => {
+        const parts = /^([0-2])_([0-3])$/.exec(key);
+        if (!parts) throw new Error("漫蛙榜单参数无效");
+        const [, sort, timeType] = parts;
+        const pageSize = 10;
+        const response = await this.fetchJson(this.api + "/rank", {params: {page, pageSize, sort, timeType}});
+        return this.mapDiscoverComics(response, page, pageSize);
+      }
+    }
   };
 
   /// search related

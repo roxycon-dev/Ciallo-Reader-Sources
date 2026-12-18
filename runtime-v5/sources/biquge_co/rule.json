@@ -8,5 +8,183 @@
     "searchSynopsis": "p.searchresult_p",
     "catalog": "#ul_all_chapters a[href]",
     "reader": "#article"
+  },
+  "directory": {
+    "origin": "https://www.biquge.com.co",
+    "bookId": "path",
+    "bookPath": "/book/{id}/",
+    "discover": [
+      {
+        "id": "updates",
+        "label": "书库最新更新",
+        "kind": "updates",
+        "path": "/sort/{page}/",
+        "entries": {
+          "rows": "ul.flex .w100",
+          "link": "a[href]",
+          "title": "a",
+          "author": ".li_bottom a"
+        },
+        "range": "最新",
+        "pagination": {
+          "mode": "path",
+          "next": ".pagelink a[href]",
+          "maxPages": 8
+        }
+      },
+      {
+        "id": "genre_1",
+        "label": "玄幻魔法",
+        "kind": "category",
+        "path": "/sort/1/{page}/",
+        "entries": {
+          "rows": "ul.flex .w100",
+          "link": "a[href]",
+          "title": "a",
+          "author": ".li_bottom a"
+        },
+        "pagination": {
+          "mode": "path",
+          "next": ".pagelink a[href]",
+          "maxPages": 8
+        }
+      },
+      {
+        "id": "genre_2",
+        "label": "武侠修真",
+        "kind": "category",
+        "path": "/sort/2/{page}/",
+        "entries": {
+          "rows": "ul.flex .w100",
+          "link": "a[href]",
+          "title": "a",
+          "author": ".li_bottom a"
+        },
+        "pagination": {
+          "mode": "path",
+          "next": ".pagelink a[href]",
+          "maxPages": 8
+        }
+      },
+      {
+        "id": "genre_3",
+        "label": "都市言情",
+        "kind": "category",
+        "path": "/sort/3/{page}/",
+        "entries": {
+          "rows": "ul.flex .w100",
+          "link": "a[href]",
+          "title": "a",
+          "author": ".li_bottom a"
+        },
+        "pagination": {
+          "mode": "path",
+          "next": ".pagelink a[href]",
+          "maxPages": 8
+        }
+      },
+      {
+        "id": "genre_4",
+        "label": "历史军事",
+        "kind": "category",
+        "path": "/sort/4/{page}/",
+        "entries": {
+          "rows": "ul.flex .w100",
+          "link": "a[href]",
+          "title": "a",
+          "author": ".li_bottom a"
+        },
+        "pagination": {
+          "mode": "path",
+          "next": ".pagelink a[href]",
+          "maxPages": 8
+        }
+      },
+      {
+        "id": "genre_5",
+        "label": "科幻灵异",
+        "kind": "category",
+        "path": "/sort/5/{page}/",
+        "entries": {
+          "rows": "ul.flex .w100",
+          "link": "a[href]",
+          "title": "a",
+          "author": ".li_bottom a"
+        },
+        "pagination": {
+          "mode": "path",
+          "next": ".pagelink a[href]",
+          "maxPages": 8
+        }
+      },
+      {
+        "id": "genre_6",
+        "label": "游戏竞技",
+        "kind": "category",
+        "path": "/sort/6/{page}/",
+        "entries": {
+          "rows": "ul.flex .w100",
+          "link": "a[href]",
+          "title": "a",
+          "author": ".li_bottom a"
+        },
+        "pagination": {
+          "mode": "path",
+          "next": ".pagelink a[href]",
+          "maxPages": 8
+        }
+      },
+      {
+        "id": "genre_7",
+        "label": "女生耽美",
+        "kind": "category",
+        "path": "/sort/7/{page}/",
+        "entries": {
+          "rows": "ul.flex .w100",
+          "link": "a[href]",
+          "title": "a",
+          "author": ".li_bottom a"
+        },
+        "pagination": {
+          "mode": "path",
+          "next": ".pagelink a[href]",
+          "maxPages": 8
+        }
+      },
+      {
+        "id": "genre_8",
+        "label": "其他类型",
+        "kind": "category",
+        "path": "/sort/8/{page}/",
+        "entries": {
+          "rows": "ul.flex .w100",
+          "link": "a[href]",
+          "title": "a",
+          "author": ".li_bottom a"
+        },
+        "pagination": {
+          "mode": "path",
+          "next": ".pagelink a[href]",
+          "maxPages": 8
+        }
+      },
+      {
+        "id": "completed",
+        "label": "完本小说",
+        "kind": "category",
+        "path": "/quanben/sort/{page}/",
+        "entries": {
+          "rows": "ul.flex .w100",
+          "link": "a[href]",
+          "title": "a",
+          "author": ".li_bottom a"
+        },
+        "pagination": {
+          "mode": "path",
+          "next": ".pagelink a[href]",
+          "maxPages": 8
+        }
+      }
+    ]
   }
 }

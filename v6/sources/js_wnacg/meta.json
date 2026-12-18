@@ -4,7 +4,7 @@
   "kind": "comic",
   "runtime": "js",
   "status": "active",
-  "version": "1.0.6",
+  "version": "1.1.0",
   "adult": true,
   "loginRequired": false
 }

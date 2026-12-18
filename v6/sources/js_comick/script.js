@@ -1,7 +1,7 @@
 class Comick extends ComicSource {
     name = "comick"
     key = "comick"
-    version = "1.2.0"
+    version = "1.3.0"
     minAppVersion = "1.4.0"
     // update url
     url = "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/comick.js"
@@ -352,55 +352,40 @@ class Comick extends ComicSource {
     }
 
     
-    transformBookList(bookList, descriptionPrefix = "更新至：") {
-        return bookList.map(book => ({
-            id: `${book.slug || 'unknown'}//${book.title || '未知标题'}`,
-            title: book.title || '未知标题',
-            cover: book.default_thumbnail ? book.default_thumbnail : book.full_image_path ? book.full_image_path : 'https://comick.art/images/default-thumbnail.webp',
-            tags: [],
-            description: `${descriptionPrefix}${book.last_chapter || "未知"}`
-        }));
-    }
-
     getFormattedManga(manga) {
         return {
-            id: `${manga.slug || 'unknown'}//${manga.title || '未知标题'}`,
-            title: manga.title || "无标题",
-            cover: manga.default_thumbnail ? manga.default_thumbnail : manga.full_image_path ? manga.full_image_path : 'https://comick.art/images/default-thumbnail.webp',
-            tags: [
-                `更新时间: ${manga.uploaded_at ? new Date(manga.uploaded_at).toISOString().split('T')[0] : new Date(manga.created_at).toISOString().split('T')[0]}`
-            ],
-            description: manga.description || "暂无描述"
+            id: manga.slug + "//" + manga.title,
+            title: manga.title,
+            cover: manga.default_thumbnail || manga.full_image_path || "",
+            updatedAt: manga.uploaded_at || null,
+            description: manga.description || ""
         };
     }
 
-    explore = [{
-        title: "comick",
-        type: "singlePageWithMultiPart",
-        load: async () => {
-            // let url = this.baseUrl === "https://comick.art"
-            //     ? "https://comick.art/home2"
-            //     : this.baseUrl;
-            let url = 'https://comick.art/home'
-
-            let res = await Network.get(url, Comick.getRandomHeaders());
-            if (res.status !== 200) throw "Request Error: " + res.status;
-
-            let jsonData = JSON.parse(res.body);
-            let mangaData = jsonData.data;
-
-            // 使用统一函数转换数据
-            let result = {
-                "最近更新": this.transformBookList(mangaData.most_follow_new['7']),
-                "最近上传": this.transformBookList(mangaData.recent_add),
-                // "最近热门": this.transformBookList(mangaData.follows['7']),
-                "最近热门": this.transformBookList(mangaData.popular_ongoing),
-                "完结": this.transformBookList(mangaData.completed)
-            };
-
-            return result;
+    async browse(params, cursor) {
+        if (cursor != null && (typeof cursor !== "string" || cursor.length > 2048))
+            throw new Error("ComicK 分页游标无效");
+        const query = cursor ? ["cursor=" + encodeURIComponent(cursor)] : [];
+        for (const [key, value] of Object.entries(params)) {
+            if (value) query.push(encodeURIComponent(key) + "=" + encodeURIComponent(value));
         }
-    }]
+        const response = await Network.get(this.baseUrl + "/api/search?" + query.join("&"), Comick.getRandomHeaders());
+        if (response.status !== 200) throw new Error("ComicK 目录 HTTP " + response.status);
+        const data = JSON.parse(response.body);
+        if (!Array.isArray(data.data)) throw new Error("ComicK 未返回作品列表");
+        return {
+            comics: data.data.filter(book => book?.slug && book?.title).map(book => this.getFormattedManga(book)),
+            next: typeof data.next_cursor === "string" ? data.next_cursor : null,
+            __cialloCursorAware: true
+        };
+    }
+
+    explore = [
+        {title: "最近更新", type: "multiPageComicList", loadNext: cursor => this.browse({order_by: "uploaded"}, cursor)},
+        {title: "关注榜", type: "multiPageComicList", loadNext: cursor => this.browse({order_by: "user_follow_count"}, cursor)},
+        {title: "评分榜", type: "multiPageComicList", loadNext: cursor => this.browse({order_by: "rating"}, cursor)},
+        {title: "新作榜", type: "multiPageComicList", loadNext: cursor => this.browse({order_by: "created_at"}, cursor)}
+    ];
 
     // categories
     category = {
@@ -416,43 +401,19 @@ class Comick extends ComicSource {
     }
 
     categoryComics = {
-        load: async (category, param, options, page) => {
-            // 基础URL
-            let url = "https://comick.art/api/search?";
-            let params = [
-                `genres[]=${encodeURIComponent(param)}`,
-                `page=${encodeURIComponent(page)}`
-            ];
-
-            if (options[0]) {
-                params.push(`order_by=${encodeURIComponent(options[0].split("-")[0])}`);
-            }
-
-            if (options[1] && options[1] !== "-全部") {
-                params.push(`country[]=${encodeURIComponent(options[1].split("-")[0])}`);
-            }
-
-            if (options[2]) {
-                params.push(`status=${encodeURIComponent(options[2].split("-")[0])}`);
-            }
-
-            url += params.join('&');
-            let headers = Comick.getRandomHeaders();
-            let res = await Network.get(url=url, headers=headers);
-            if (res.status !== 200) throw "Request Error: " + res.status;
-
-            let mangaList = JSON.parse(res.body).data;
-            if (!Array.isArray(mangaList)) throw "Invalid data format";
-            let maxpage = mangaList.total/mangaList.per_page
-            return {
-                comics: mangaList.map(this.getFormattedManga),
-                maxPage: maxpage
-            };
+        loadNext: async (_category, genre, options, cursor) => {
+            if (!Object.hasOwn(Comick.category_param_dict, genre)) throw new Error("ComicK 分类失效");
+            return this.browse({
+                "genres[]": genre,
+                order_by: options[0],
+                "country[]": options[1] === "-" ? null : options[1],
+                status: options[2] === "-" ? null : options[2]
+            }, cursor);
         },
         optionList: [
-            {options: ["created_at-更新排序","user_follow_count-关注排序", "rating-评分排序", "uploaded-创建排序"]},
+            {options: ["uploaded-更新排序", "user_follow_count-关注排序", "rating-评分排序", "created_at-新作排序"]},
             {options: ["-全部", "cn-国漫", "jp-日本", "kr-韩国", "others-欧美"]},
-            {options: ["1-连载", "2-完结", "3-休刊", "4-暂停更新"]},
+            {options: ["-全部", "1-连载", "2-完结", "3-休刊", "4-暂停更新"]},
         ]
     }
 

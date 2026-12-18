@@ -1,7 +1,7 @@
 class XyuzhaiwuSource extends NovelSource {
     name = "御宅书屋"
     key = "xyuzhaiwu"
-    version = "2.1.0"
+    version = "2.2.0"
     url = "https://m.xyuzhaiwu7.com"
 
     _headers(extra = {}) {
@@ -34,6 +34,85 @@ class XyuzhaiwuSource extends NovelSource {
         }
         throw lastErr;
     }
+
+    async discoveryPage(path, parse) {
+        const response = await Network.get(this.url + path, this._headers());
+        if (response.status !== 200) throw new Error("御宅书屋发现 HTTP " + response.status);
+        const document = new HtmlDocument(response.body);
+        try { return parse(document); }
+        finally { document.dispose(); }
+    }
+
+    discoveryBooks(links, genre) {
+        const books = new Map();
+        for (const link of links) {
+            const id = /^\/novel\/(\d+)\.html$/.exec(link.attributes.href || "")?.[1];
+            const title = link.text.trim();
+            if (!id || !title || books.has(id)) continue;
+            const card = link.parent?.parent;
+            const image = card?.querySelector("img");
+            const cover = image?.attributes?.["data-src"] || image?.attributes?.src || "";
+            books.set(id, {id, title, cover: this._abs(cover), tags: genre ? [genre] : []});
+        }
+        return Array.from(books.values());
+    }
+
+    explore = [{
+        title: "最新小说",
+        type: "multiPageComicList",
+        load: () => this.discoveryPage("/", document => {
+            const section = document.querySelector(".q_top.c_big")?.nextElementSibling;
+            const comics = this.discoveryBooks(section?.querySelectorAll("a[href*='/novel/']") || []);
+            if (!comics.length) throw new Error("御宅书屋未返回最新小说");
+            return {comics, maxPage: 1};
+        })
+    }];
+
+    category = {
+        title: "御宅书屋分类",
+        parts: [{
+            name: "原站题材",
+            type: "dynamic",
+            loader: () => this.discoveryPage("/", document => {
+                const genres = new Map();
+                for (const a of document.querySelectorAll("a[href]")) {
+                    const id = /^\/wapsort\/([1-9]\d?)_1\.html$/.exec(a.attributes.href || "")?.[1];
+                    const label = a.text.trim();
+                    if (id && label && !genres.has(id))
+                        genres.set(id, {label, target: {page: "category", attributes: {category: label, param: id}}});
+                }
+                if (!genres.size) throw new Error("御宅书屋未返回分类导航");
+                return Array.from(genres.values());
+            })
+        }]
+    };
+
+    categoryComics = {
+        load: async (genre, id, _options, page) => {
+            if (!/^[1-9]\d?$/.test(id) || !Number.isSafeInteger(page) || page < 1) throw new Error("御宅书屋分类参数无效");
+            const path = "/wapsort/" + id + "_" + page + ".html";
+            const next = "/wapsort/" + id + "_" + (page + 1) + ".html";
+            return this.discoveryPage(path, document => ({
+                comics: this.discoveryBooks(document.querySelectorAll(".common-bookele h3 a[href]"), genre),
+                maxPage: document.querySelectorAll("a[href]").some(a => a.attributes.href === next) ? page + 1 : page
+            }));
+        },
+        ranking: {
+            options: ["all-总热榜", "day-今日热榜", "week-本周热榜", "month-本月热榜"],
+            load: (id, page) => {
+                const tabs = {day: "今日热榜", week: "本周热榜", month: "本月热榜", all: "总热榜"};
+                if (!Object.hasOwn(tabs, id) || page !== 1) throw new Error("御宅书屋榜单参数无效");
+                return this.discoveryPage("/", document => {
+                    const labels = document.querySelectorAll(".visit-top h2 span");
+                    const index = labels.findIndex(label => label.text.trim() === tabs[id]);
+                    const panel = document.querySelectorAll(".visit-top .chapterList > div")[index];
+                    const comics = this.discoveryBooks(panel?.querySelectorAll("li a[href]") || []);
+                    if (!comics.length) throw new Error("御宅书屋未返回所选榜单");
+                    return {comics, maxPage: 1};
+                });
+            }
+        }
+    };
 
     search = {
         load: async (keyword, options, page) => {

@@ -7,7 +7,7 @@ class Wnacg extends ComicSource {
     // unique id of the source
     key = "wnacg"
 
-    version = "1.0.6"
+    version = "1.1.0"
 
     minAppVersion = "1.0.0"
 
@@ -27,7 +27,7 @@ class Wnacg extends ComicSource {
             if (!domain0 || domain0.trim() === '') {
                 throw 'Custom domain is not set'
             }
-            return `https://${domain0.trim() === "wnacg.com" ? (Wnacg.domains[0] || "www.wn001.cfd") : domain0.trim()}`
+            return `https://${domain0.trim() === "wnacg.com" ? "www.wnacg.com" : domain0.trim()}`
         } else {
             // 选择获取的域名 (Domain 1-3)
             let index = selection - 1
@@ -182,56 +182,46 @@ class Wnacg extends ComicSource {
         })
     }
 
-    // explore page list
-    explore = [
-        {
-            // title of the page.
-            // title is used to identify the page, it should be unique
-            title: "紳士漫畫",
-
-            /// multiPartPage or multiPageComicList or mixed
-            type: "multiPartPage",
-
-            /**
-             * load function
-             * @param page {number | null} - page number, null for `singlePageWithMultiPart` type
-             * @returns {{}}
-             * - for `multiPartPage` type, return [{title: string, comics: Comic[], viewMore: string?}]
-             * - for `multiPageComicList` type, for each page(1-based), return {comics: Comic[], maxPage: number}
-             * - for `mixed` type, use param `page` as index. for each index(0-based), return {data: [], maxPage: number?}, data is an array contains Comic[] or {title: string, comics: Comic[], viewMore: string?}
-             */
-            load: async (page) => {
-                let res = await Network.get(this.baseUrl, {})
-                if (res.status !== 200) {
-                    throw `Invalid Status Code ${res.status}`
-                }
-                let document = new HtmlDocument(res.body)
-                let titleBlocks = document.querySelectorAll("div.title_sort");
-                let comicBlocks = document.querySelectorAll("div.bodywrap");
-                if (titleBlocks.length !== comicBlocks.length) {
-                    throw "Invalid Page"
-                }
-                let result = []
-                for (let i = 0; i < titleBlocks.length; i++) {
-                    let title = titleBlocks[i].querySelector("div.title_h2").text.replaceAll(/\s+/g, '')
-                    let link = titleBlocks[i].querySelector("div.r > a").attributes["href"]
-                    let comics = []
-                    let comicBlock = comicBlocks[i]
-                    let comicElements = comicBlock.querySelectorAll("div.gallary_wrap > ul.cc > li")
-                    for (let comicElement of comicElements) {
-                        comics.push(this.parseComic(comicElement))
-                    }
-                    result.push({
-                        title: title,
-                        comics: comics,
-                        viewMore: `category:${title}@${link}`
-                    })
-                }
-                document.dispose()
-                return result
+    async browsePublic(path, page, nextPath) {
+        if (!Number.isSafeInteger(page) || page < 1) throw new Error("紳士漫畫頁碼無效");
+        const response = await Network.get(this.baseUrl + path, {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/139.0.0.0 Safari/537.36"
+        });
+        if (response.status !== 200) throw new Error("紳士漫畫目錄 HTTP " + response.status);
+        const document = new HtmlDocument(response.body);
+        try {
+            const comics = [], seen = new Set();
+            const rows = document.querySelectorAll("div.gallary_wrap > ul.cc > li, #classify_container > div, ul.imgBox > li");
+            for (const item of rows) {
+                const link = item.querySelector("a[href*='photos-index-aid-']");
+                const id = /photos-index-aid-(\d+)\.html/.exec(link?.attributes?.href || "")?.[1];
+                const title = (item.querySelector("div.info > div.title > a, a.txtA, a.ImgA span")?.text ||
+                    link?.attributes?.title || link?.text || "").trim();
+                if (!id || !title || seen.has(id)) continue;
+                seen.add(id);
+                const image = link.querySelector("img");
+                const rawCover = image?.attributes?.["data-src"] || image?.attributes?.src || "";
+                const cover = rawCover.startsWith("//") ? "https:" + rawCover :
+                    rawCover.startsWith("/") ? this.baseUrl + rawCover : rawCover;
+                comics.push(new Comic({id, title, cover}));
             }
-        }
-    ]
+            if (!comics.length) throw new Error("紳士漫畫未返回該欄目內容");
+            const more = nextPath && document.querySelectorAll("a[href]").some(a => a.attributes.href === nextPath);
+            return {comics, maxPage: more ? page + 1 : page};
+        } finally { document.dispose(); }
+    }
+
+    browseCategory(path, page) {
+        const genre = /^\/albums-index-cate-(\d+)\.html$/.exec(path)?.[1];
+        if (!genre && path !== "/albums.html") throw new Error("紳士漫畫分類連結無效");
+        const route = number => number === 1 ? path :
+            "/albums-index-page-" + number + (genre ? "-cate-" + genre : "") + ".html";
+        return this.browsePublic(route(page), page, route(page + 1));
+    }
+
+    explore = [
+        {title: "最新更新", type: "multiPageComicList", load: page => this.browseCategory("/albums.html", page)}
+    ];
 
     // categories
     category = {
@@ -273,7 +263,7 @@ class Wnacg extends ComicSource {
                 // number of comics to display at the same time
                 // randomNumber: 5,
 
-                categories: ["同人誌", "漢化", "日語", "English", "CG畫集", "3D漫畫", "寫真Cosplay"],
+                categories: ["同人誌", "漢化", "日語", "English", "CG畫集", "3D漫畫", "寫真Cosplay", "AI圖集"],
 
                 // category or search
                 // if `category`, use categoryComics.load to load comics
@@ -289,6 +279,7 @@ class Wnacg extends ComicSource {
                     "/albums-index-cate-2.html",
                     "/albums-index-cate-22.html",
                     "/albums-index-cate-3.html",
+                    "/albums-index-cate-37.html",
                 ],
 
                 // [Optional] {string} cannot be used with `categoryParams`, set all category params to this value
@@ -395,74 +386,17 @@ class Wnacg extends ComicSource {
          * @param page {number} - page number
          * @returns {Promise<{comics: Comic[], maxPage: number}>}
          */
-        load: async (category, param, options, page) => {
-            let url = this.baseUrl + param
-            if (page !== 0) {
-                if (!url.includes("-")) {
-                    url = url.replaceAll(".html", "-.html");
-                }
-                url = url.replaceAll("index", "");
-                let lr = url.split("albums-");
-                lr[1] = `index-page-${page}${lr[1]}`;
-                url = `${lr[0]}albums-${lr[1]}`;
-            }
-
-            let res = await Network.get(url, {})
-            if (res.status !== 200) {
-                throw `Invalid Status Code ${res.status}`
-            }
-            let document = new HtmlDocument(res.body)
-            let comicElements = document.querySelectorAll("div.grid div.gallary_wrap > ul.cc > li")
-            let comics = []
-            for (let comicElement of comicElements) {
-                comics.push(this.parseComic(comicElement))
-            }
-            let pagesLink = document.querySelectorAll("div.f_left.paginator > a");
-            let pages = Number(pagesLink[pagesLink.length - 1].text)
-            document.dispose()
-            return {
-                comics: comics,
-                maxPage: pages,
-            }
-        },
+        load: (_label, path, _options, page) => this.browseCategory(path, page),
         ranking: {
-            options: [
-                "day-Day",
-                "week-Week",
-                "month-Month",
-            ],
-            load: async (option, page) => {
-                let url = `${this.baseUrl}/albums-favorite_ranking-type-${option}.html`
-                if (page !== 0) {
-                    url = `${this.baseUrl}/albums-favorite_ranking-page-${page}-type-${option}.html`
-                }
-
-                let res = await Network.get(url, {})
-                if (res.status !== 200) {
-                    throw `Invalid Status Code ${res.status}`
-                }
-
-                let document = new HtmlDocument(res.body)
-                let comicElements = document.querySelectorAll("div.grid div.gallary_wrap > ul.cc > li")
-                let comics = []
-                for (let comicElement of comicElements) {
-                    comics.push(this.parseComic(comicElement))
-                }
-
-                let pagesLink = document.querySelectorAll("div.f_left.paginator > a")
-                let pages = 1
-                if (pagesLink.length > 0) {
-                    pages = Number(pagesLink[pagesLink.length - 1].text)
-                }
-
-                document.dispose()
-                return {
-                    comics: comics,
-                    maxPage: pages,
-                }
+            options: ["day-日榜", "week-週榜", "month-月榜"],
+            load: (period, page) => {
+                if (!["day", "week", "month"].includes(period)) throw new Error("紳士漫畫榜單無效");
+                const route = number => "/albums-favorite_ranking-" +
+                    (number === 1 ? "" : "page-" + number + "-") + "type-" + period + ".html";
+                return this.browsePublic(route(page), page, route(page + 1));
             }
         }
-    }
+    };
 
     /// search related
     search = {

@@ -21,6 +21,17 @@
     "bookPath": "/{id}/",
     "discover": [
       {
+        "id": "featured",
+        "label": "首页置顶",
+        "kind": "recommend",
+        "path": "/",
+        "entries": {
+          "rows": "div.itemtxt",
+          "link": "h1 a[href]",
+          "title": "h1 a"
+        }
+      },
+      {
         "id": "recent",
         "label": "最新更新",
         "kind": "updates",
@@ -177,6 +188,24 @@
           "title": "h3 a",
           "author": ".itemtxt p a",
           "cover": "img"
+        }
+      },
+      {
+        "id": "completed",
+        "label": "完结小说",
+        "kind": "category",
+        "path": "/quanben/{page}.html",
+        "entries": {
+          "rows": "div.item",
+          "link": "h3 a[href]",
+          "title": "h3 a",
+          "author": ".itemtxt p a",
+          "cover": "img"
+        },
+        "pagination": {
+          "mode": "path",
+          "next": ".page a[href]",
+          "maxPages": 8
         }
       }
     ]

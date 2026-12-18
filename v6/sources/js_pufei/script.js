@@ -2,7 +2,7 @@
 class Pufei extends ComicSource {
     name = "扑飞漫画";
     key = "pufei";
-    version = "1.1.0";
+    version = "1.2.0";
     minAppVersion = "1.6.0";
     url = "https://www.pufeimanhua.com";
     baseUrl = "https://www.pufeimanhua.com";
@@ -49,10 +49,10 @@ class Pufei extends ComicSource {
         return "";
     }
 
-    extractEntries(html, outMap) {
+    extractEntries(html, outMap, selector = "a[href*='manhua/']") {
         const doc = new HtmlDocument(html);
         try {
-            for (const a of doc.querySelectorAll("a[href*='manhua/']")) {
+            for (const a of doc.querySelectorAll(selector)) {
                 const href = a.attributes?.href || "";
                 const m = href.match(/manhua\/(\d+)\/?/);
                 if (!m) continue;
@@ -105,31 +105,51 @@ class Pufei extends ComicSource {
         return items;
     }
 
+    async browse(path, selector) {
+        const response = await Network.get(this.baseUrl + path, this.headers);
+        if (response.status !== 200) throw new Error("扑飞漫画目录 HTTP " + response.status);
+        const works = new Map();
+        this.extractEntries(response.body, works, selector);
+        if (!works.size) throw new Error("扑飞漫画未返回作品目录");
+        return {comics: Array.from(works.values()), maxPage: 1};
+    }
+
     explore = [
-        {
-            title: "扑飞漫画",
-            type: "multiPartPage",
-            load: async () => {
-                const [rankRes, updRes] = await Promise.all([
-                    Network.get(`${this.baseUrl}/rank/`, this.headers).catch(() => null),
-                    Network.get(`${this.baseUrl}/update/`, this.headers).catch(() => null),
-                ]);
-                const parts = [];
-                if (rankRes && rankRes.status === 200) {
-                    const m = new Map();
-                    this.extractEntries(rankRes.body, m);
-                    parts.push({ title: "人气排行", comics: Array.from(m.values()) });
-                }
-                if (updRes && updRes.status === 200) {
-                    const m = new Map();
-                    this.extractEntries(updRes.body, m);
-                    parts.push({ title: "最近更新", comics: Array.from(m.values()) });
-                }
-                if (!parts.length) throw new Error("扑飞漫画首页加载失败");
-                return parts;
-            }
-        }
+        {title: "编辑推荐", type: "multiPageComicList", load: () => this.browse("/rec/", ".editorRecommend a[href]")},
+        {title: "最近更新", type: "multiPageComicList", load: () => this.browse("/update/", "a[href*='manhua/']")},
+        {title: "漫画总榜", type: "multiPageComicList", load: () => this.browse("/rank/", ".rank-type-box .rank-list a[href]")}
     ];
+
+    category = {
+        title: "扑飞漫画分类",
+        parts: [{
+            name: "原站题材",
+            type: "dynamic",
+            loader: async () => {
+                const response = await Network.get(this.baseUrl + "/sort/", this.headers);
+                if (response.status !== 200) throw new Error("扑飞漫画分类 HTTP " + response.status);
+                const document = new HtmlDocument(response.body);
+                try {
+                    const routes = new Map();
+                    for (const a of document.querySelectorAll("a[href]")) {
+                        const match = /^(?:\.\.\/|\/)?sort\/(t[1-9]\d?)\/$/.exec(a.attributes.href || "");
+                        const label = a.text.trim();
+                        if (match && label && !routes.has(match[1]))
+                            routes.set(match[1], {label, target: {page: "category", attributes: {category: label, param: match[1]}}});
+                    }
+                    if (!routes.size) throw new Error("扑飞漫画未返回题材导航");
+                    return Array.from(routes.values());
+                } finally { document.dispose(); }
+            }
+        }]
+    };
+
+    categoryComics = {
+        load: (_genre, id) => {
+            if (!/^t[1-9]\d?$/.test(id)) throw new Error("扑飞漫画分类参数无效");
+            return this.browse("/sort/" + id + "/", ".rank-list h3 a[href]");
+        }
+    };
 
     search = {
         load: async (keyword, options, page = 1) => {
