@@ -1,0 +1,12 @@
+{
+  "id": "pixiv",
+  "name": "Pixiv",
+  "kind": "comic",
+  "runtime": "native",
+  "status": "active",
+  "version": "1.0.0",
+  "adult": true,
+  "loginRequired": true,
+  "supportsWholeBookEpub": false,
+  "supportsInlineArtwork": false
+}

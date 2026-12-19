@@ -7,24 +7,139 @@ import argparse
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 V6_DIR = ROOT / "v6"
 SOURCES_DIR = V6_DIR / "sources"
 MANIFEST_PATH = V6_DIR / "manifest.json"
+SCAN_BASELINE_PATH = ROOT / "tools" / "v6_scan_baseline.json"
 
 SCHEMA_V6 = "ciallo-source-repo/v6"
 CURRENT_MIN_ENGINE = 6
 MAX_SCRIPT_BYTES = 512 * 1024
 SAFE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_]{0,63}$")
 CLASS_RE = re.compile(r"\bclass\s+[A-Za-z_$][\w$]*\s+extends\s+(?:ComicSource|NovelSource)\b")
+SCRIPT_KEY_RE = re.compile(r"\bkey\s*=\s*[\"']([^\"']+)[\"']")
+SCRIPT_VERSION_RE = re.compile(r"\bversion\s*=\s*[\"']([^\"']+)[\"']")
+
+KNOWN_META_FIELDS = frozenset({
+    "id", "name", "kind", "runtime", "status", "version", "adult", "loginRequired",
+    "insecureTls", "supportsWholeBookEpub", "supportsInlineArtwork", "supportsSearch",
+    "supportsDownload", "minEngine", "note",
+})
+
+# Static scan rules. Existing approved findings live in tools/v6_scan_baseline.json;
+# any new finding fails the build until reviewed and explicitly added there.
+SCAN_RULES = (
+    ("dynamic-eval", re.compile(r"(?<![A-Za-z0-9_$'\"])eval\s*\(")),
+    ("new-function", re.compile(r"\bnew\s+Function\s*\(")),
+    ("hardcoded-secret", re.compile(
+        r"""(?i)\b[A-Za-z0-9_$]*(?:api[_-]?key|secret|appkey|app[_-]?key|password|passwd|token)\s*[:=]\s*["'][A-Za-z0-9_+/=\-]{8,}["']"""
+    )),
+)
+URL_HOST_RE = re.compile(r"https?://([A-Za-z0-9.-]+)")
+DECLARED_HOST_RE = re.compile(
+    r"\b(?:url|baseUrl|base_url|apiUrl|api_url|apiBase|api_base|siteUrl|site_url|mainUrl|main_url"
+    r"|webUrl|homepage|domain|apiDomain|host|origin|base)\s*=\s*[\"']https?://([A-Za-z0-9.-]+)",
+    re.IGNORECASE,
+)
+NON_RUNTIME_HOSTS = frozenset({"cdn.jsdelivr.net", "github.com"})
+
+
+def _line_of(text: str, offset: int) -> int:
+    return text.count("\n", 0, offset) + 1
+
+
+def scan_script_text(source_id: str, text: str) -> list[dict]:
+    """Return rule findings for one active script.
+
+    Rules: dynamic-eval, new-function, hardcoded-secret, and external-host
+    (URL hosts not related to hosts the script declares via `name = "https://..."`).
+    """
+    findings: list[dict] = []
+    for rule, pattern in SCAN_RULES:
+        for match in pattern.finditer(text):
+            normalized = re.sub(r"\s+", " ", match.group(0)).strip()
+            findings.append({
+                "id": source_id,
+                "rule": rule,
+                "match": normalized,
+                "line": _line_of(text, match.start()),
+            })
+    declared = {h.lower().rstrip(".") for h in DECLARED_HOST_RE.findall(text) if h}
+
+    def related(host: str) -> bool:
+        return any(
+            host == d or host.endswith("." + d) or d.endswith("." + host)
+            for d in declared if d
+        )
+
+    seen_hosts: set[str] = set()
+    for match in URL_HOST_RE.finditer(text):
+        host = match.group(1).lower().rstrip(".")
+        if not host or host in NON_RUNTIME_HOSTS or host in seen_hosts or related(host):
+            continue
+        seen_hosts.add(host)
+        findings.append({
+            "id": source_id,
+            "rule": "external-host",
+            "match": host,
+            "line": _line_of(text, match.start()),
+        })
+    findings.sort(key=lambda f: (f["line"], f["rule"], f["match"]))
+    return findings
+
+
+def load_scan_baseline() -> set[tuple[str, str, str]]:
+    path = SCAN_BASELINE_PATH
+    if not path.is_file():
+        return set()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    entries = data.get("approved")
+    if not isinstance(entries, list):
+        raise SystemExit(f"Invalid scan baseline (missing approved list): {path}")
+    approved: set[tuple[str, str, str]] = set()
+    for entry in entries:
+        if not isinstance(entry, dict) or not all(
+            isinstance(entry.get(key), str) for key in ("id", "rule", "match")
+        ):
+            raise SystemExit(f"Invalid scan baseline entry: {entry!r}")
+        approved.add((entry["id"], entry["rule"], entry["match"]))
+    return approved
+
+
+def verify_script_scan(source_id: str, text: str, baseline: set[tuple[str, str, str]]) -> None:
+    findings = scan_script_text(source_id, text)
+    new = [f for f in findings if (f["id"], f["rule"], f["match"]) not in baseline]
+    if new:
+        for finding in new:
+            print(
+                f"{source_id}:{finding['line']}: unapproved {finding['rule']} match {finding['match']!r}",
+                file=sys.stderr,
+            )
+        raise SystemExit(
+            f"Script scan failed for {source_id}: {len(new)} new finding(s). "
+            "Review them and add accepted entries to tools/v6_scan_baseline.json with a reason."
+        )
+
+
+def version_key(version: str) -> tuple[int, ...]:
+    head = version.split("-", 1)[0].split("+", 1)[0]
+    numbers = [int(part) for part in re.findall(r"\d+", head)]
+    if not numbers:
+        return (0,)
+    while len(numbers) < 4:
+        numbers.append(0)
+    return tuple(numbers)
 
 
 def build_sources_payload(normalize: bool = True) -> list[dict]:
     if not SOURCES_DIR.is_dir():
         raise SystemExit(f"Missing sources directory: {SOURCES_DIR}")
 
+    baseline = load_scan_baseline()
     entries: list[dict] = []
     seen_ids: set[str] = set()
     for folder in sorted(SOURCES_DIR.iterdir(), key=lambda p: p.name):
@@ -38,6 +153,12 @@ def build_sources_payload(normalize: bool = True) -> list[dict]:
         if normalize and meta_raw != meta_lf:
             meta_file.write_bytes(meta_lf)
         meta = json.loads(meta_lf.decode("utf-8"))
+        if not isinstance(meta, dict):
+            raise SystemExit(f"Invalid meta.json in {meta_file}")
+
+        unknown = sorted(set(meta) - KNOWN_META_FIELDS)
+        if unknown:
+            raise SystemExit(f"Unknown meta field(s) {unknown} in {meta_file}")
 
         src_id = str(meta.get("id", "")).strip()
         if src_id != folder.name or not SAFE_ID_RE.match(src_id):
@@ -53,10 +174,20 @@ def build_sources_payload(normalize: bool = True) -> list[dict]:
         runtime = str(meta.get("runtime", "")).strip().lower()
         if runtime not in {"js", "native"}:
             raise SystemExit(f"Invalid runtime {runtime!r} for {src_id}")
+        if kind == "ebook" and runtime == "js":
+            raise SystemExit(f"Unsupported runtime {runtime!r} for kind {kind!r} in {src_id}")
 
         status = str(meta.get("status", "active")).strip().lower()
         if status not in {"active", "paused", "removed"}:
             raise SystemExit(f"Invalid status {status!r} for {src_id}")
+
+        raw_min_engine = meta.get("minEngine", CURRENT_MIN_ENGINE)
+        try:
+            if isinstance(raw_min_engine, bool):
+                raise ValueError
+            min_engine = int(raw_min_engine)
+        except (TypeError, ValueError):
+            raise SystemExit(f"Invalid minEngine {raw_min_engine!r} for {src_id}")
 
         entry = {
             "id": src_id,
@@ -72,7 +203,7 @@ def build_sources_payload(normalize: bool = True) -> list[dict]:
             "supportsInlineArtwork": bool(meta.get("supportsInlineArtwork", False)),
             "supportsSearch": bool(meta.get("supportsSearch", True)),
             "supportsDownload": bool(meta.get("supportsDownload", True)),
-            "minEngine": int(meta.get("minEngine", CURRENT_MIN_ENGINE)),
+            "minEngine": min_engine,
         }
         if meta.get("note"):
             entry["note"] = str(meta["note"])
@@ -93,6 +224,23 @@ def build_sources_payload(normalize: bool = True) -> list[dict]:
             text = raw.decode("utf-8")
             if not CLASS_RE.search(text):
                 raise SystemExit(f"{script_file} does not declare a class extending ComicSource or NovelSource")
+            header = text[:4000]
+            key_match = SCRIPT_KEY_RE.search(header)
+            if key_match:
+                allowed_keys = {src_id, entry["name"]}
+                if src_id.startswith("js_"):
+                    allowed_keys.add(src_id[3:])
+                if key_match.group(1) not in allowed_keys:
+                    raise SystemExit(
+                        f"{script_file} key {key_match.group(1)!r} does not match source id/name for {src_id}"
+                    )
+            version_match = SCRIPT_VERSION_RE.search(header)
+            if version_match and version_match.group(1) != entry["version"]:
+                print(
+                    f"warning: {src_id}: meta version {entry['version']} != script version {version_match.group(1)}",
+                    file=sys.stderr,
+                )
+            verify_script_scan(src_id, text, baseline)
             entry["script"] = f"sources/{src_id}/script.js"
             entry["sha256"] = hashlib.sha256(raw).hexdigest()
             entry["size"] = len(raw)
@@ -104,11 +252,27 @@ def build_sources_payload(normalize: bool = True) -> list[dict]:
     return entries
 
 
+def check_version_monotonic(sources: list[dict], previous: dict) -> None:
+    previous_sources = previous.get("sources") if isinstance(previous, dict) else None
+    if not isinstance(previous_sources, list):
+        return
+    prev_versions = {
+        str(entry.get("id")): str(entry.get("version", "0"))
+        for entry in previous_sources
+        if isinstance(entry, dict)
+    }
+    for entry in sources:
+        old = prev_versions.get(entry["id"])
+        if old is not None and version_key(entry["version"]) < version_key(old):
+            raise SystemExit(f"Version regression for {entry['id']}: {old} -> {entry['version']}")
+
+
 def build_manifest(bump: bool = False, normalize: bool = True) -> dict:
     sources = build_sources_payload(normalize=normalize)
     previous = {}
     if MANIFEST_PATH.is_file():
         previous = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    check_version_monotonic(sources, previous)
 
     prev_revision = int(previous.get("revision", 0) or 0)
     prev_sources = previous.get("sources")

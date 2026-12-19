@@ -1,6 +1,6 @@
 # Ciallo Reader 官方书源
 
-Android 1.9.11 及以上从 [v6 清单](v6/manifest.json) 同步书源。修改 [v6/sources](v6/sources) 中的配置和脚本后运行 `python -B tools/build_v6.py`。清单中 `runtime: native` 的条目由 App 的原生适配器处理。更新其声明式解析规则时，请按 [规则维护说明](runtime-v5/README.md) 修改 [runtime-v5/sources](runtime-v5/sources)。保留书源 ID 和类型，下线时将该条目标记为 `removed`。
+Android 1.9.11 及以上从 [v6 清单](v6/manifest.json) 同步书源。修改 [v6/sources](v6/sources) 中的配置和脚本后运行 `python -B tools/build_v6.py`。脚本静态扫描规则和已评审的基线记录在 [tools/v6_scan_baseline.json](tools/v6_scan_baseline.json)：新增命中会让构建失败，评审通过后带原因登记到基线。清单中 `runtime: native` 的条目由 App 的原生适配器处理。更新其声明式解析规则时，请按 [规则维护说明](runtime-v5/README.md) 修改 [runtime-v5/sources](runtime-v5/sources)。保留书源 ID 和类型，下线时将该条目标记为 `removed`。
 
 ## 旧版通道
 

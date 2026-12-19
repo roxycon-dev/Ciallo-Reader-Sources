@@ -1,0 +1,293 @@
+{
+  "version": 1,
+  "approved": [
+    {
+      "id": "copymanga_novel",
+      "rule": "external-host",
+      "match": "www.mangacopy.com",
+      "reason": "Copy manga mirror domain used by the source."
+    },
+    {
+      "id": "js_aimanhua",
+      "rule": "external-host",
+      "match": "manga.iqtao.cn",
+      "reason": "Aimanhua related content/image domain."
+    },
+    {
+      "id": "js_aimanhua",
+      "rule": "external-host",
+      "match": "mh.iqtao.cn",
+      "reason": "Aimanhua mobile content domain."
+    },
+    {
+      "id": "js_comick",
+      "rule": "external-host",
+      "match": "cdn1.comicknew.pictures",
+      "reason": "Comic image CDN."
+    },
+    {
+      "id": "js_comick",
+      "rule": "external-host",
+      "match": "comick.art",
+      "reason": "Primary site domain."
+    },
+    {
+      "id": "js_comick",
+      "rule": "external-host",
+      "match": "meo.comick.pictures",
+      "reason": "Comic image CDN."
+    },
+    {
+      "id": "js_copy_manga",
+      "rule": "external-host",
+      "match": "marketing.aiacgn.com",
+      "reason": "Marketing asset host referenced by the upstream script."
+    },
+    {
+      "id": "js_copy_manga",
+      "rule": "external-host",
+      "match": "www.mangacopy.com",
+      "reason": "Copy manga mirror domain."
+    },
+    {
+      "id": "js_copy_manga",
+      "rule": "hardcoded-secret",
+      "match": "secret = \"M2FmMDg1OTAzMTEwMzJlZmUwNjYwNTUwYTA1NjNhNTM=\"",
+      "reason": "Public upstream API signing constant copied from Venera config; not a user credential."
+    },
+    {
+      "id": "js_copy_manga_multi_accounts",
+      "rule": "external-host",
+      "match": "marketing.aiacgn.com",
+      "reason": "Marketing asset host referenced by the upstream script."
+    },
+    {
+      "id": "js_copy_manga_multi_accounts",
+      "rule": "external-host",
+      "match": "www.mangacopy.com",
+      "reason": "Copy manga mirror domain."
+    },
+    {
+      "id": "js_copy_manga_multi_accounts",
+      "rule": "hardcoded-secret",
+      "match": "secret = \"M2FmMDg1OTAzMTEwMzJlZmUwNjYwNTUwYTA1NjNhNTM=\"",
+      "reason": "Public upstream API signing constant copied from Venera config; not a user credential."
+    },
+    {
+      "id": "js_ehentai",
+      "rule": "external-host",
+      "match": "api.e-hentai.org",
+      "reason": "E-Hentai official API domain."
+    },
+    {
+      "id": "js_ehentai",
+      "rule": "external-host",
+      "match": "e-hentai.org",
+      "reason": "E-Hentai official domain."
+    },
+    {
+      "id": "js_ehentai",
+      "rule": "external-host",
+      "match": "exhentai.org",
+      "reason": "ExHentai official domain."
+    },
+    {
+      "id": "js_ehentai",
+      "rule": "external-host",
+      "match": "forums.e-hentai.org",
+      "reason": "E-Hentai official forum domain."
+    },
+    {
+      "id": "js_hcomic",
+      "rule": "external-host",
+      "match": "h-comic.link",
+      "reason": "hcomic mirror domain."
+    },
+    {
+      "id": "js_hcomic",
+      "rule": "new-function",
+      "match": "new Function(",
+      "reason": "Upstream hcomic script fallback parses non-strict JSON; tracked for future replacement with a data-only parser."
+    },
+    {
+      "id": "js_hitomi",
+      "rule": "dynamic-eval",
+      "match": "eval(",
+      "reason": "Upstream hitomi script evaluates the site's gg.js anti-scraping response to resolve image URLs; removing it breaks the source."
+    },
+    {
+      "id": "js_hitomi",
+      "rule": "external-host",
+      "match": "a",
+      "reason": "Hitomi dynamic image subdomain template (a.${...})."
+    },
+    {
+      "id": "js_hitomi",
+      "rule": "external-host",
+      "match": "atn",
+      "reason": "Hitomi dynamic image subdomain template (atn.${...})."
+    },
+    {
+      "id": "js_hitomi",
+      "rule": "external-host",
+      "match": "hitomi.la",
+      "reason": "Hitomi primary site domain."
+    },
+    {
+      "id": "js_hot_manga",
+      "rule": "external-host",
+      "match": "www.manga2026.com",
+      "reason": "Site domain used by the source."
+    },
+    {
+      "id": "js_jm",
+      "rule": "external-host",
+      "match": "cdn-msp.jmapinodeudzn.net",
+      "reason": "JM image CDN."
+    },
+    {
+      "id": "js_jm",
+      "rule": "external-host",
+      "match": "localhost",
+      "reason": "Local proxy placeholder referenced by the upstream script."
+    },
+    {
+      "id": "js_jm",
+      "rule": "hardcoded-secret",
+      "match": "domainSecret = \"diosfjckwpqpdfjkvnqQjsik\"",
+      "reason": "Public upstream API signing constant copied from Venera config; not a user credential."
+    },
+    {
+      "id": "js_jm",
+      "rule": "hardcoded-secret",
+      "match": "kJmSecret = \"185Hcomic3PAPP7R\"",
+      "reason": "Public upstream API signing constant copied from Venera config; not a user credential."
+    },
+    {
+      "id": "js_manhuaren",
+      "rule": "external-host",
+      "match": "www.manhuaren.com",
+      "reason": "Site domain used by the source."
+    },
+    {
+      "id": "js_manwaba",
+      "rule": "external-host",
+      "match": "tu.mhttu.cc",
+      "reason": "Image CDN used by the source."
+    },
+    {
+      "id": "js_manwaba",
+      "rule": "external-host",
+      "match": "www.manwacs.cc",
+      "reason": "Site domain/mirror used by the source."
+    },
+    {
+      "id": "js_mxs",
+      "rule": "external-host",
+      "match": "www.ikanwzd.cc",
+      "reason": "MXS rotating mirror domain."
+    },
+    {
+      "id": "js_mxs",
+      "rule": "external-host",
+      "match": "www.jjmh.cc",
+      "reason": "MXS rotating mirror domain."
+    },
+    {
+      "id": "js_mxs",
+      "rule": "external-host",
+      "match": "www.jjmh.top",
+      "reason": "MXS rotating mirror domain."
+    },
+    {
+      "id": "js_mxs",
+      "rule": "external-host",
+      "match": "www.jjmhw1.top",
+      "reason": "MXS rotating mirror domain."
+    },
+    {
+      "id": "js_mxs",
+      "rule": "external-host",
+      "match": "www.mxshm.top",
+      "reason": "MXS rotating mirror domain."
+    },
+    {
+      "id": "js_mxs",
+      "rule": "external-host",
+      "match": "www.wzd1.cc",
+      "reason": "MXS rotating mirror domain."
+    },
+    {
+      "id": "js_mxs",
+      "rule": "external-host",
+      "match": "www.wzdhm1.cc",
+      "reason": "MXS rotating mirror domain."
+    },
+    {
+      "id": "js_mycomic",
+      "rule": "external-host",
+      "match": "biccam.com",
+      "reason": "MYCOMIC image/domain host."
+    },
+    {
+      "id": "js_picacg",
+      "rule": "external-host",
+      "match": "manhuabika.com",
+      "reason": "Picacg image/content CDN."
+    },
+    {
+      "id": "js_picacg",
+      "rule": "external-host",
+      "match": "picaapi.picacomic.com",
+      "reason": "Picacg official API domain."
+    },
+    {
+      "id": "js_picacg",
+      "rule": "hardcoded-secret",
+      "match": "apiKey = \"C69BAF41DA5ABD1FFEDC6D2FEA56B\"",
+      "reason": "Public upstream API signing constant copied from Venera config; not a user credential."
+    },
+    {
+      "id": "js_pufei",
+      "rule": "external-host",
+      "match": "image.zymkcdn.com",
+      "reason": "Pufei/ZYMK image CDN."
+    },
+    {
+      "id": "js_pufei",
+      "rule": "external-host",
+      "match": "www.zymk.cn",
+      "reason": "ZYMK site domain."
+    },
+    {
+      "id": "js_vomic",
+      "rule": "external-host",
+      "match": "apps.apple.com",
+      "reason": "App Store link in source metadata, not a data request."
+    },
+    {
+      "id": "js_xipi",
+      "rule": "external-host",
+      "match": "cover.s3imgs.top",
+      "reason": "Xipi image CDN."
+    },
+    {
+      "id": "js_xipi",
+      "rule": "external-host",
+      "match": "hip-tx-1.s3imgs.top",
+      "reason": "Xipi image CDN."
+    },
+    {
+      "id": "js_xipi",
+      "rule": "external-host",
+      "match": "hip-tx-s1.s3imgs.top",
+      "reason": "Xipi image CDN."
+    },
+    {
+      "id": "js_xipi",
+      "rule": "external-host",
+      "match": "reader.hipmh.top",
+      "reason": "Xipi reader/content domain."
+    }
+  ]
+}

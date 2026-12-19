@@ -1,7 +1,7 @@
 {
   "schema": "ciallo-source-repo/v6",
   "minEngine": 6,
-  "revision": 11,
+  "revision": 12,
   "sources": [
     {
       "id": "alicesw",
@@ -569,6 +569,22 @@
       "version": "1.0.0",
       "adult": false,
       "loginRequired": false,
+      "insecureTls": false,
+      "supportsWholeBookEpub": false,
+      "supportsInlineArtwork": false,
+      "supportsSearch": true,
+      "supportsDownload": true,
+      "minEngine": 6
+    },
+    {
+      "id": "pixiv",
+      "name": "Pixiv",
+      "kind": "comic",
+      "runtime": "native",
+      "status": "active",
+      "version": "1.0.0",
+      "adult": true,
+      "loginRequired": true,
       "insecureTls": false,
       "supportsWholeBookEpub": false,
       "supportsInlineArtwork": false,
