@@ -1,7 +1,7 @@
 class CopyMangaNovelSource extends NovelSource {
     name = "拷贝漫画·轻小说"
     key = "copymanga_novel"
-    version = "2.1.2"
+    version = "2.1.3"
     url = "https://api.copy202601.com"
 
     _hosts = [
@@ -212,7 +212,11 @@ class CopyMangaNovelSource extends NovelSource {
             const enc = String(vol.txt_encoding || "").trim().toLowerCase();
             const charset = /^(?:gbk|gb2312|gb18030|cp936)$/.test(enc) ? "GB18030"
                 : /^(?:big5|latin1|iso-8859-1)$/.test(enc) ? enc : "";
-            const text = String(bytesRes.body == null ? "" : Convert.decodeResponseText(bytesRes.body,
+            // Older APK JS bridges drop ArrayBuffer arguments passed to Convert helpers;
+            // hand Int8Array bytes so both old and new runtimes decode the TXT body.
+            const rawBytes = bytesRes.body == null ? new Uint8Array(0)
+                : bytesRes.body instanceof ArrayBuffer ? new Uint8Array(bytesRes.body) : bytesRes.body;
+            const text = String(Convert.decodeResponseText(rawBytes,
                 charset ? { "Content-Type": "text/plain; charset=" + charset } : bytesRes.headers) ?? "")
                 .replace(/^\uFEFF/, "");
             if (/^[\s\uFEFF]*</.test(text) || /\x00/.test(text)) throw new Error("源站未返回卷正文");

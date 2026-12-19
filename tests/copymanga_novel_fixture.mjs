@@ -69,6 +69,8 @@ const legacy = source({ data: {...references, volume: {...references.volume, txt
 assert.equal((await legacy.read()).text, "中文");
 const utf8 = source({ txt: "\uFEFF普通公开正文\n第二行" });
 assert.equal((await utf8.read()).text, "普通公开正文\n\n第二行");
+const arrayCarrier = source({ bodyBytes: bytes("ArrayBuffer 正文").buffer });
+assert.equal((await arrayCarrier.read()).text, "ArrayBuffer 正文");
 
 for (const data of [
     { ...references, volume: {...references.volume, is_vip: true} },

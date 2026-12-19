@@ -1,7 +1,7 @@
 {
   "schema": "ciallo-source-repo/v6",
   "minEngine": 6,
-  "revision": 16,
+  "revision": 17,
   "sources": [
     {
       "id": "alicesw",
@@ -57,7 +57,7 @@
       "kind": "novel",
       "runtime": "js",
       "status": "active",
-      "version": "2.1.2",
+      "version": "2.1.3",
       "adult": false,
       "loginRequired": false,
       "insecureTls": false,
@@ -67,8 +67,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/copymanga_novel/script.js",
-      "sha256": "d3a8e6d2c5b2976990834fdd3ca9dd5f3924538529a64cec5cdcda07cec26adf",
-      "size": 10634
+      "sha256": "f8d4140c184de5ac7bf63a23cf0073d20007a0d711aa006eafae32f11fb2e14f",
+      "size": 10951
     },
     {
       "id": "dingdian888",

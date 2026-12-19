@@ -296,6 +296,26 @@ function createRuntime(sourceJs, settingsOverrides = {}) {
     vm.runInContext(`
         Convert.encodeUtf8 = (v) => sendMessageSync({ method: 'convert', type: 'utf8', value: v, isEncode: true });
         Convert.decodeUtf8 = (v) => sendMessageSync({ method: 'convert', type: 'utf8', value: v, isEncode: false });
+        Convert.decodeResponseText = (v, headers) => {
+            const bytes = v instanceof ArrayBuffer ? new Uint8Array(v)
+                : ArrayBuffer.isView(v) ? new Uint8Array(v.buffer, v.byteOffset, v.byteLength)
+                : Uint8Array.from(v || []);
+            let charset = '';
+            try {
+                for (const [k, val] of Object.entries(headers || {})) {
+                    if (k.toLowerCase() === 'content-type') {
+                        const m = String(val).match(/charset\s*=\s*["']?([a-z0-9_-]+)/i);
+                        if (m) charset = m[1].toLowerCase();
+                    }
+                }
+            } catch (_) {}
+            try {
+                if (charset && charset !== 'auto') return new TextDecoder(charset).decode(bytes);
+                return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+            } catch (_) {
+                return new TextDecoder('gb18030').decode(bytes);
+            }
+        };
         Convert.decodeGbk = (v) => sendMessageSync({ method: 'convert', type: 'gbk', value: v, isEncode: false });
         Convert.encodeBase64 = (v) => sendMessageSync({ method: 'convert', type: 'base64', value: v, isEncode: true });
         Convert.decodeBase64 = (v) => sendMessageSync({ method: 'convert', type: 'base64', value: v, isEncode: false });
