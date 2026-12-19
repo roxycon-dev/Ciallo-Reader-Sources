@@ -7,7 +7,7 @@ class VomicSource extends ComicSource {
 
     key = "vomic"
 
-    version = "1.0.2"
+    version = "1.0.3"
 
     minAppVersion = "1.6.0"
 
@@ -127,29 +127,6 @@ class VomicSource extends ComicSource {
             });
         }
         return out;
-    }
-
-    parseHomeCards(text) {
-        const structured = this.structuredCards(text, true);
-        if (structured.length || this.__cialloRules?.discoverRowsKey) return structured.sort((a, b) => (b.subtitle || "").localeCompare(a.subtitle || ""));
-        // The HTML embeds escaped Flight payloads; RSC returns those records directly.
-        text = this.unesc(text);
-        const out = [];
-        const seen = {};
-        const re = /\{"id":(\d{2,7}),"name":"([^"]{1,80})","cover":"([^"]{1,200})","intro":"([^"]{0,400})","updated_at":"([^"]{1,25})"/g;
-        let m;
-        while ((m = re.exec(text)) !== null) {
-            if (seen[m[1]]) continue;
-            seen[m[1]] = 1;
-            out.push({
-                id: m[1],
-                name: this.unesc(m[2]),
-                cover: this.unesc(m[3]),
-                intro: this.unesc(m[4]),
-                subtitle: this.unesc(m[5])
-            });
-        }
-        return out.sort(function (a, b) { return (b.subtitle || "").localeCompare(a.subtitle || ""); });
     }
 
     // Flight chunks can end in the middle of a quoted title, URL or chapter.
@@ -343,18 +320,29 @@ class VomicSource extends ComicSource {
             }
         },
         {
-            title: "vomic 最新更新",
+            title: "热门推荐",
             type: "singlePageWithMultiPart",
             load: async () => {
-                const res = await Network.get(this.site("/"), this.rscHeaders(await this.token()));
-                if (res.status !== 200) throw "加载失败";
-                const cards = this.parseHomeCards(res.body);
-                const comics = cards.map(function (c) {
-                    return { id: c.id, title: c.name, cover: c.cover,
-                        subtitle: c.subtitle || "", author: c.author || "", updatedAt: c.subtitle || null,
-                        clicks: c.clicks, discussions: c.discussions, status: c.status, tags: c.tags || [] };
-                });
-                return { "最新更新": comics };
+                const res = await Network.get(this.site("/"), this.headers);
+                if (res.status !== 200) throw new Error("vomic 首页 HTTP " + res.status);
+                const document = new HtmlDocument(res.body);
+                try {
+                    const metadata = new Map(this.parseCards(res.body, true).map(comic => [comic.id, comic]));
+                    const heading = document.querySelectorAll("h2.section-title")
+                        .find(node => /^(热门推荐|熱門推薦)$/.test(node.text.trim()));
+                    const cards = heading?.nextElementSibling?.querySelectorAll("a[href]") || [];
+                    const comics = cards.flatMap(card => {
+                        const id = /^\/detail\/(\d+)$/.exec(card.attributes.href)?.[1];
+                        const image = card.querySelector("img");
+                        const title = card.querySelector(".comic-item .title")?.text.trim();
+                        if (!id || !title) return [];
+                        const comic = metadata.get(id);
+                        return [{ id, title, cover: image?.attributes.src || comic?.cover || "",
+                            author: comic?.author, description: comic?.intro, status: comic?.status, tags: comic?.tags }];
+                    });
+                    if (!comics.length) throw new Error("vomic 首页未返回热门推荐");
+                    return { "热门推荐": comics };
+                } finally { document.dispose(); }
             }
         }
     ]

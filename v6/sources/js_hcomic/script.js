@@ -5,7 +5,7 @@ class HComic extends ComicSource {
     // Unique id of the source
     key = "hcomic"
 
-    version = "1.0.0"
+    version = "1.0.1"
 
     minAppVersion = "1.6.0"
 
@@ -94,15 +94,10 @@ class HComic extends ComicSource {
 
             /**
              * load function
-             * @param page {number | null} - page number, null for `singlePageWithMultiPart` type
              * @returns {{}}
              */
-            load: async (page) => {
-                let html = await this.getHtml(this.baseUrl);
-                let data = this.extractData(html);
-                if (!data || !data.comics) return [];
-                
-                let comics = data.comics.map(c => this.parseComic(c));
+            load: async () => {
+                const { comics } = await this.categoryComics.load("全部", null, ["random"], 1);
                 return [{ title: "随机漫画", comics }];
             }
         }

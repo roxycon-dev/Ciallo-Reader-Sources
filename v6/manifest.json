@@ -1,7 +1,7 @@
 {
   "schema": "ciallo-source-repo/v6",
   "minEngine": 6,
-  "revision": 9,
+  "revision": 10,
   "sources": [
     {
       "id": "alicesw",
@@ -57,7 +57,7 @@
       "kind": "novel",
       "runtime": "js",
       "status": "active",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "adult": false,
       "loginRequired": false,
       "insecureTls": false,
@@ -67,8 +67,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/copymanga_novel/script.js",
-      "sha256": "d096b7a66daa34ad63542048bab1f48ed4033157375b4e249ea6d305016ab25b",
-      "size": 4444
+      "sha256": "ca3784dffebbd27f8d80c8d527dfadf6213736825c23b35917bbd204f6b748af",
+      "size": 6657
     },
     {
       "id": "dingdian888",
@@ -276,7 +276,7 @@
       "kind": "comic",
       "runtime": "js",
       "status": "active",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "adult": true,
       "loginRequired": false,
       "insecureTls": false,
@@ -286,8 +286,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_hcomic/script.js",
-      "sha256": "d244d6b72e910a740968a074fc14f35d27dc894f1aed426c693cd7e31dd322c8",
-      "size": 13304
+      "sha256": "3599ae609fa0cedcb9cbd2877bcefa51dc27d4fddaf1ecbea30a5f78c5af781e",
+      "size": 13046
     },
     {
       "id": "js_hitomi",
@@ -508,7 +508,7 @@
       "kind": "comic",
       "runtime": "js",
       "status": "active",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "adult": false,
       "loginRequired": true,
       "insecureTls": false,
@@ -519,8 +519,8 @@
       "minEngine": 6,
       "note": "搜索与目录可用，在线阅读与下载需先在源管理登录 Vomic 账号。",
       "script": "sources/js_vomic/script.js",
-      "sha256": "3cc1d94bfa5881db30f2e9aa5532235d07dccedfe05786726f1d419ec540676d",
-      "size": 24869
+      "sha256": "09d9871c5d9844d58e61bb6e364be179bdfb70ef0e30c0f8d224604eab928b65",
+      "size": 24690
     },
     {
       "id": "js_wnacg",

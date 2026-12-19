@@ -1,7 +1,7 @@
 class CopyMangaNovelSource extends NovelSource {
     name = "拷贝漫画·轻小说"
     key = "copymanga_novel"
-    version = "2.0.0"
+    version = "2.1.0"
     url = "https://api.copy202601.com"
 
     _hosts = [
@@ -41,22 +41,77 @@ class CopyMangaNovelSource extends NovelSource {
         throw lastErr || new Error("拷贝轻小说节点不可用");
     }
 
+    _bookPage(result, pageSize) {
+        const list = result?.list || [];
+        return {
+            comics: list.map(book => ({
+                id: String(book.path_word || ""),
+                title: String(book.name || "").trim(),
+                author: Array.isArray(book.author) ? book.author.map(author => author?.name).filter(Boolean).join("、") : "",
+                cover: book.cover || "",
+                description: book.brief || "",
+                updatedAt: book.datetime_updated || null
+            })).filter(book => book.id && book.title),
+            maxPage: Math.max(1, Math.ceil(Number(result?.total ?? list.length) / pageSize))
+        };
+    }
+
+    async _browse(ordering, theme, page) {
+        const limit = 21;
+        const offset = (Math.max(1, Number(page) || 1) - 1) * limit;
+        const result = await this._api(
+            `/api/v3/books?ordering=${ordering}&theme=${encodeURIComponent(theme)}&free_type=1&limit=${limit}&offset=${offset}&_update=true`
+        );
+        return this._bookPage(result, limit);
+    }
+
+    explore = [
+        { title: "最新更新", type: "multiPageComicList", load: page => this._browse("-datetime_updated", "", page) }
+    ]
+
+    category = {
+        title: "拷贝轻小说分类",
+        parts: [{
+            name: "题材",
+            type: "dynamic",
+            loader: async () => {
+                const result = await this._api("/api/v3/theme/book/count?free_type=1&limit=100&offset=0&_update=true");
+                return (result?.list || []).flatMap(theme => {
+                    const label = theme.name?.trim();
+                    const param = theme.path_word;
+                    if (!label || !/^[a-z0-9_-]+$/i.test(param || "") || !(theme.count > 0)) return [];
+                    return [{ label, target: { page: "category", attributes: { category: label, param } } }];
+                });
+            }
+        }]
+    }
+
+    categoryComics = {
+        optionList: [{
+            options: [
+                { value: "-datetime_updated", label: "最新更新" },
+                { value: "-popular", label: "人气" }
+            ]
+        }],
+        load: (_category, theme, options, page) => {
+            if (!/^[a-z0-9_-]+$/i.test(theme || "")) throw new Error("拷贝轻小说分类参数无效");
+            return this._browse(options?.[0] === "-popular" ? "-popular" : "-datetime_updated", theme, page);
+        },
+        ranking: {
+            options: [{ value: "popular", label: "人气总榜" }],
+            load: (key, page) => {
+                if (key !== "popular") throw new Error("拷贝轻小说榜单参数无效");
+                return this._browse("-popular", "", page);
+            }
+        }
+    }
+
     search = {
         load: async (keyword, options, page) => {
             const p = Math.max(1, Number(page) || 1);
             const offset = (p - 1) * 30;
             const r = await this._api(`/api/v3/search/books?q=${encodeURIComponent(keyword)}&q_type=&limit=30&offset=${offset}`);
-            const list = r?.list || [];
-            return {
-                comics: list.map(b => ({
-                    id: String(b.path_word),
-                    title: String(b.name || "").trim(),
-                    author: Array.isArray(b.author) ? b.author.map(a => a?.name).filter(Boolean).join("、") : "",
-                    cover: b.cover || "",
-                    description: b.brief || ""
-                })).filter(x => x.id && x.title),
-                maxPage: Math.max(1, Math.ceil(Number(r?.total || list.length) / 30))
-            };
+            return this._bookPage(r, 30);
         }
     }
 
