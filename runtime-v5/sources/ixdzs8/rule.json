@@ -5,8 +5,6 @@
   "nativeNovel": {
     "searchParam": "q",
     "searchCards": ".l-info",
-    "searchTitle": "h3.bname a[href]",
-    "catalogListKey": "data",
-    "chapterTitleKey": "title"
+    "searchTitle": "h3.bname a[href]"
   }
 }
