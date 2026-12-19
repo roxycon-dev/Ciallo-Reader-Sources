@@ -1,7 +1,7 @@
 class CopyMangaNovelSource extends NovelSource {
     name = "拷贝漫画·轻小说"
     key = "copymanga_novel"
-    version = "2.1.1"
+    version = "2.1.2"
     url = "https://api.copy202601.com"
 
     _hosts = [
@@ -20,25 +20,69 @@ class CopyMangaNovelSource extends NovelSource {
     async _api(path) {
         let lastErr = null;
         const saved = this.loadData("active_host");
-        const candidates = saved ? [saved, ...this._hosts.filter(h => h !== saved)] : this._hosts;
+        const candidates = this._hosts.includes(saved) ? [saved, ...this._hosts.filter(h => h !== saved)] : this._hosts;
         for (const host of candidates) {
             const sep = path.includes("?") ? "&" : "?";
-            try {
-                const res = await Network.get(`https://${host}${path}${sep}platform=3`, this._headers);
-                if (res.status === 200) {
-                    const data = JSON.parse(res.body);
-                    if (data.code === 200) {
-                        this.saveData("active_host", host);
-                        return data.results;
-                    }
-                    throw new Error(data.message || "CopyManga API error");
+            const res = await Network.get(`https://${host}${path}${sep}platform=3`, this._headers);
+            if (res.status === 200) {
+                const data = JSON.parse(res.body);
+                if (data?.code !== 200 || !data.results || typeof data.results !== "object" || Array.isArray(data.results)) {
+                    throw new Error("拷贝轻小说未返回公开接口数据");
                 }
-                lastErr = new Error(`HTTP ${res.status} (${host})`);
-            } catch (e) {
-                lastErr = e;
+                this.saveData("active_host", host);
+                return data.results;
             }
+            lastErr = new Error(`拷贝轻小说 HTTP ${res.status}`);
+            // The app can throw directly for access denials and verification pages.
+            // Let those errors propagate; only retry unambiguous server transport errors.
+            if (![500, 502, 504].includes(res.status)) throw lastErr;
         }
         throw lastErr || new Error("拷贝轻小说节点不可用");
+    }
+
+    _isLocked(node) {
+        const fields = ["is_lock", "is_locked", "is_vip", "isVip", "need_pay", "needPay"];
+        return !!node && fields.some(key => Object.prototype.hasOwnProperty.call(node, key)
+            && !["false", "0"].includes(String(node[key]).trim().toLowerCase()));
+    }
+
+    _publicAssetUrl(value) {
+        if (typeof value !== "string") return "";
+        const url = value.trim();
+        // Keep the original HTTPS access policy; no alternate URL or credentials.
+        const target = /^https:\/\/((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*)(?::443)?(\/[^?#]*)(?:\?[^#]*)?$/i.exec(url);
+        if (/[\s\\]/.test(url) || !target) return "";
+        return url;
+    }
+
+    _chapterBlocks(text, entries) {
+        const lines = text.split(/\r\n|\n|\r/);
+        const blocks = [];
+        const appendText = (start, end) => {
+            for (let index = start; index < end; index++) {
+                const value = lines[index].trim();
+                if (value) blocks.push({ text: value });
+            }
+        };
+        if (!entries.length) {
+            appendText(0, lines.length);
+        } else {
+            for (const entry of entries) {
+                const title = String(entry?.name || "").trim();
+                const type = Number(entry?.content_type ?? 1);
+                if (type === 1) {
+                    if (entry?.start_lines == null || entry?.end_lines == null) continue;
+                    const start = Number(entry.start_lines), end = Number(entry.end_lines);
+                    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end)) continue;
+                    const before = blocks.length;
+                    appendText(Math.max(0, start), Math.min(lines.length, end));
+                    if (title && blocks.length > before) blocks.splice(before, 0, { text: title, isHeading: true });
+                }
+                // Existing APKs cannot package new image blocks for this JS source.
+                // Do not emit artwork until the dedicated EPUB transport is supported.
+            }
+        }
+        return blocks;
     }
 
     _bookPage(result, pageSize) {
@@ -144,24 +188,37 @@ class CopyMangaNovelSource extends NovelSource {
         loadChapter: async (bookId, volId) => {
             const r = await this._api(`/api/v3/book/${encodeURIComponent(bookId)}/volume/${encodeURIComponent(volId)}`);
             const vol = r?.volume || r;
-            const txtUrl = vol?.txt_addr;
+            if (!vol || typeof vol !== "object" || Array.isArray(vol) ||
+                (vol.contents != null && (!Array.isArray(vol.contents) || vol.contents.some(entry =>
+                    !entry || typeof entry !== "object" || Array.isArray(entry))))) {
+                throw new Error("拷贝轻小说返回的卷格式异常");
+            }
+            const entries = vol.contents || [];
+            const book = String(r?.book?.path_word ?? "").trim();
+            const volume = String(vol?.id ?? "").trim();
+            if ((book && book !== String(bookId)) || (volume && volume !== String(volId))) {
+                throw new Error("拷贝轻小说返回的作品或卷标识不一致");
+            }
+            if (this._isLocked(r) || this._isLocked(vol) || entries.some(entry => this._isLocked(entry))) {
+                throw new Error("该卷尚未公开或需要登录");
+            }
+            const txtUrl = this._publicAssetUrl(vol?.txt_addr);
             if (!txtUrl) throw new Error("该卷尚未公开或需要登录");
             const bytesRes = await Network.fetchBytes("GET", txtUrl, { "Referer": "https://www.mangacopy.com/" }, null);
-            if (bytesRes.status !== 200) throw new Error("TXT 获取失败 HTTP " + bytesRes.status);
-            let text;
-            const enc = String(vol.txt_encoding || "").toLowerCase();
-            if (enc.includes("gb")) text = Convert.decodeGbk(bytesRes.body);
-            else {
-                try { text = Convert.decodeUtf8(bytesRes.body); }
-                catch (_) { text = Convert.decodeGbk(bytesRes.body); }
-            }
-            const blocks = [];
-            for (const line of String(text || "").split(/\r?\n/)) {
-                const t = line.trim();
-                if (!t) continue;
-                blocks.push({ text: t });
-            }
-            return { text: blocks.map(b => b.text).join("\n\n"), blocks };
+            if (bytesRes.status !== 200 && bytesRes.status !== 204) throw new Error("TXT 获取失败 HTTP " + bytesRes.status);
+            if (typeof bytesRes.url === "string" && bytesRes.url !== txtUrl) throw new Error("卷正文请求地址发生跳转");
+            const type = Object.entries(bytesRes.headers || {}).find(([key]) => key.toLowerCase() === "content-type")?.[1] || "";
+            if (/\b(?:html|json|xml)\b/i.test(type)) throw new Error("源站未返回卷正文");
+            const enc = String(vol.txt_encoding || "").trim().toLowerCase();
+            const charset = /^(?:gbk|gb2312|gb18030|cp936)$/.test(enc) ? "GB18030"
+                : /^(?:big5|latin1|iso-8859-1)$/.test(enc) ? enc : "";
+            const text = String(bytesRes.body == null ? "" : Convert.decodeResponseText(bytesRes.body,
+                charset ? { "Content-Type": "text/plain; charset=" + charset } : bytesRes.headers) ?? "")
+                .replace(/^\uFEFF/, "");
+            if (/^[\s\uFEFF]*</.test(text) || /\x00/.test(text)) throw new Error("源站未返回卷正文");
+            const blocks = this._chapterBlocks(text, entries);
+            if (!blocks.length) throw new Error("该卷没有可读取的正文");
+            return { text: blocks.map(b => b.text || "").filter(Boolean).join("\n\n"), blocks };
         }
     }
 }
