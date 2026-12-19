@@ -1,7 +1,7 @@
 {
   "schema": "ciallo-source-repo/v6",
   "minEngine": 6,
-  "revision": 14,
+  "revision": 16,
   "sources": [
     {
       "id": "alicesw",
@@ -90,9 +90,9 @@
       "id": "fanqie",
       "name": "番茄小说（公开聚合）",
       "kind": "novel",
-      "runtime": "native",
+      "runtime": "js",
       "status": "active",
-      "version": "2.1.0",
+      "version": "3.0.0",
       "adult": false,
       "loginRequired": false,
       "insecureTls": false,
@@ -101,7 +101,10 @@
       "supportsSearch": true,
       "supportsDownload": true,
       "minEngine": 6,
-      "note": "正文通过番茄公开签名阅读通道获取，支持免费章节在线阅读与整本下载；付费章节仍按实际权限处理。"
+      "note": "番茄公开书源（JS 运行时）：搜索、官方详情、目录、在线正文与整本 EPUB 下载；正文走番茄签名阅读通道并在本地解密。",
+      "script": "sources/fanqie/script.js",
+      "sha256": "8f546dfd199547f1378a5701527349d9d6bee62e10525795ac1012c946f124cc",
+      "size": 49617
     },
     {
       "id": "ihuaben",
