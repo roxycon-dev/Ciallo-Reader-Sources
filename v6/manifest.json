@@ -1,7 +1,7 @@
 {
   "schema": "ciallo-source-repo/v6",
   "minEngine": 6,
-  "revision": 10,
+  "revision": 11,
   "sources": [
     {
       "id": "alicesw",
@@ -57,7 +57,7 @@
       "kind": "novel",
       "runtime": "js",
       "status": "active",
-      "version": "2.1.0",
+      "version": "2.1.1",
       "adult": false,
       "loginRequired": false,
       "insecureTls": false,
@@ -67,8 +67,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/copymanga_novel/script.js",
-      "sha256": "ca3784dffebbd27f8d80c8d527dfadf6213736825c23b35917bbd204f6b748af",
-      "size": 6657
+      "sha256": "e592ba086cfdbf8857145b4ce8c49d2090c48e2a3e3a0efd037a9fe1847b6d16",
+      "size": 6773
     },
     {
       "id": "dingdian888",
@@ -179,7 +179,7 @@
       "kind": "comic",
       "runtime": "js",
       "status": "active",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "adult": false,
       "loginRequired": false,
       "insecureTls": false,
@@ -189,8 +189,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_comick/script.js",
-      "sha256": "c68e9c9e7ee279d697a84e4177d5221d661082a59605da39d27af24466590290",
-      "size": 27414
+      "sha256": "b231ddaf485282b89c40bc0d2f0b0aebce7decdf53167f4c4325d08236f5f0ae",
+      "size": 27756
     },
     {
       "id": "js_copy_manga",
@@ -198,7 +198,7 @@
       "kind": "comic",
       "runtime": "js",
       "status": "active",
-      "version": "1.4.3",
+      "version": "1.4.4",
       "adult": false,
       "loginRequired": false,
       "insecureTls": false,
@@ -208,8 +208,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_copy_manga/script.js",
-      "sha256": "7fc5b85e3b3f9ccdd6c4b47ad639242c9d7bc7f9bd5e91a4e68f87d9a09bcdb9",
-      "size": 39866
+      "sha256": "7379e17eecfd96fd502711e46003c044fea2cf5ef6f319f6855db9487678ac11",
+      "size": 41216
     },
     {
       "id": "js_copy_manga_multi_accounts",
@@ -217,7 +217,7 @@
       "kind": "comic",
       "runtime": "js",
       "status": "active",
-      "version": "1.4.1",
+      "version": "1.4.2",
       "adult": false,
       "loginRequired": false,
       "insecureTls": false,
@@ -227,8 +227,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_copy_manga_multi_accounts/script.js",
-      "sha256": "658b2808edc8389d2932bf4c397e82979204bf2df121f27d289b92d32f912282",
-      "size": 51938
+      "sha256": "4bac8a4ce51b9a0e94b29fb6eec6b337c6d4ac8ec977a3f7e7420c5096820191",
+      "size": 53288
     },
     {
       "id": "js_ehentai",
@@ -276,7 +276,7 @@
       "kind": "comic",
       "runtime": "js",
       "status": "active",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "adult": true,
       "loginRequired": false,
       "insecureTls": false,
@@ -286,8 +286,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_hcomic/script.js",
-      "sha256": "3599ae609fa0cedcb9cbd2877bcefa51dc27d4fddaf1ecbea30a5f78c5af781e",
-      "size": 13046
+      "sha256": "d4391abda14217c3c9f0fa228438b0f22c5cf2cd8d48cbd652face80b75d76d3",
+      "size": 13044
     },
     {
       "id": "js_hitomi",
@@ -528,7 +528,7 @@
       "kind": "comic",
       "runtime": "js",
       "status": "active",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "adult": true,
       "loginRequired": false,
       "insecureTls": false,
@@ -538,8 +538,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_wnacg/script.js",
-      "sha256": "a7c6b39b6c440a1256222158240614246c879f6e4cee133d7c52ceeee46c81c6",
-      "size": 32160
+      "sha256": "174914d3df1105c661a826d3d7d3d4b3341bb1da420e8d4d230845b038389568",
+      "size": 32335
     },
     {
       "id": "js_xipi",

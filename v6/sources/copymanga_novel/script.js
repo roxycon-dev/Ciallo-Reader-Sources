@@ -1,7 +1,7 @@
 class CopyMangaNovelSource extends NovelSource {
     name = "拷贝漫画·轻小说"
     key = "copymanga_novel"
-    version = "2.1.0"
+    version = "2.1.1"
     url = "https://api.copy202601.com"
 
     _hosts = [
@@ -50,7 +50,8 @@ class CopyMangaNovelSource extends NovelSource {
                 author: Array.isArray(book.author) ? book.author.map(author => author?.name).filter(Boolean).join("、") : "",
                 cover: book.cover || "",
                 description: book.brief || "",
-                updatedAt: book.datetime_updated || null
+                updatedAt: book.datetime_updated || null,
+                status: book.status === 0 ? "连载" : book.status === 1 ? "完结" : book.status?.display || null
             })).filter(book => book.id && book.title),
             maxPage: Math.max(1, Math.ceil(Number(result?.total ?? list.length) / pageSize))
         };

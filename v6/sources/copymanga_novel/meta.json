@@ -4,7 +4,7 @@
   "kind": "novel",
   "runtime": "js",
   "status": "active",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "adult": false,
   "loginRequired": false,
   "supportsWholeBookEpub": true,

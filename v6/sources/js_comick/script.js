@@ -1,7 +1,7 @@
 class Comick extends ComicSource {
     name = "comick"
     key = "comick"
-    version = "1.3.0"
+    version = "1.3.1"
     minAppVersion = "1.4.0"
     // update url
     url = "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/comick.js"
@@ -357,7 +357,9 @@ class Comick extends ComicSource {
             id: manga.slug + "//" + manga.title,
             title: manga.title,
             cover: manga.default_thumbnail || manga.full_image_path || "",
-            updatedAt: manga.uploaded_at || null,
+            updatedAt: (manga.last_chapter_at || manga.uploaded_at || "")
+                .replace(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})([+-]\d{2})$/, "$1T$2$3:00") || null,
+            status: Comick.comic_status[manga.status] || null,
             description: manga.description || ""
         };
     }
@@ -384,7 +386,8 @@ class Comick extends ComicSource {
         {title: "最近更新", type: "multiPageComicList", loadNext: cursor => this.browse({order_by: "uploaded"}, cursor)},
         {title: "关注榜", type: "multiPageComicList", loadNext: cursor => this.browse({order_by: "user_follow_count"}, cursor)},
         {title: "评分榜", type: "multiPageComicList", loadNext: cursor => this.browse({order_by: "rating"}, cursor)},
-        {title: "新作榜", type: "multiPageComicList", loadNext: cursor => this.browse({order_by: "created_at"}, cursor)}
+        {title: "新作榜", type: "multiPageComicList", loadNext: cursor => this.browse({order_by: "created_at"}, cursor)},
+        {title: "完结关注榜", type: "multiPageComicList", loadNext: cursor => this.browse({order_by: "user_follow_count", status: "2"}, cursor)}
     ];
 
     // categories

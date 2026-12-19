@@ -5,7 +5,7 @@ class HComic extends ComicSource {
     // Unique id of the source
     key = "hcomic"
 
-    version = "1.0.1"
+    version = "1.0.2"
 
     minAppVersion = "1.6.0"
 
@@ -70,9 +70,9 @@ class HComic extends ComicSource {
         if (c.upload_date) {
             let date = new Date(c.upload_date * 1000).toISOString().split('T')[0];
             tags.push(date);
-            updateTime = date;
+            updateTime = c.upload_date;
         }
-        return new Comic({
+        return {
             id: `${c.id}|${title}`,
             title: title,
             subTitle: c.title.english,
@@ -80,7 +80,7 @@ class HComic extends ComicSource {
             tags: tags,
             description: "",
             updateTime: updateTime
-        });
+        };
     }
 
     // explore page list

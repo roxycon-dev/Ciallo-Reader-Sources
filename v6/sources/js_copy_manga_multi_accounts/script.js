@@ -10,7 +10,7 @@ class CopyManga extends ComicSource {
 
 
 
-    version = "1.4.1"
+    version = "1.4.2"
 
 
 
@@ -412,6 +412,24 @@ class CopyManga extends ComicSource {
 
     /// explore pages
 
+    async publicRecommendations() {
+        const response = await Network.get("https://www.mangacopy.com/", {});
+        if (response.status !== 200) throw new Error("拷贝漫画首页 HTTP " + response.status);
+        const document = new HtmlDocument(response.body);
+        try {
+            const section = document.querySelectorAll("div.col-12").find(panel =>
+                /^(?:漫畫推薦|漫画推荐)$/.test((panel.querySelector(".index-all-icon-left-txt")?.text || "").replace(/\s/g, ""))
+            );
+            return (section?.querySelectorAll('a[href^="/comic/"]') || []).flatMap(link => {
+                const id = /^\/comic\/([a-z0-9_-]+)$/i.exec(link.attributes.href)?.[1];
+                const image = link.querySelector("img");
+                const title = image?.attributes.alt?.trim() || link.text.trim();
+                const cover = image?.attributes["data-src"] || image?.attributes.src || "";
+                return id && title ? [{id, title, cover: cover.startsWith("//") ? "https:" + cover : cover}] : [];
+            });
+        } finally { document.dispose(); }
+    }
+
     explore = [
 
         {
@@ -492,7 +510,8 @@ class CopyManga extends ComicSource {
 
                 let res = {}
 
-                res["推荐"] = data["results"]["recComics"]["list"].map(parseComic)
+                const picks = (data.results.recComics?.list || []).map(parseComic);
+                res["推荐"] = picks.length ? picks : await this.publicRecommendations().catch(() => []);
 
                 res["热门"] = data["results"]["hotComics"].map(parseComic)
 
@@ -830,7 +849,9 @@ class CopyManga extends ComicSource {
 
                         tags: tags,
 
-                        description: comic["datetime_updated"]
+                        description: comic["datetime_updated"],
+                        updatedAt: comic["datetime_updated"] || null,
+                        status: comic.status?.display || null
 
                     }
 

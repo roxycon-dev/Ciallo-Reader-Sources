@@ -7,7 +7,7 @@ class Wnacg extends ComicSource {
     // unique id of the source
     key = "wnacg"
 
-    version = "1.1.0"
+    version = "1.1.1"
 
     minAppVersion = "1.0.0"
 
@@ -203,7 +203,9 @@ class Wnacg extends ComicSource {
                 const rawCover = image?.attributes?.["data-src"] || image?.attributes?.src || "";
                 const cover = rawCover.startsWith("//") ? "https:" + rawCover :
                     rawCover.startsWith("/") ? this.baseUrl + rawCover : rawCover;
-                comics.push(new Comic({id, title, cover}));
+                const info = item.querySelector("div.info_col")?.text || "";
+                const updatedAt = /更新[於于]\s*(\d{4}-\d{2}-\d{2})/.exec(info)?.[1] || null;
+                comics.push({id, title, cover, updatedAt});
             }
             if (!comics.length) throw new Error("紳士漫畫未返回該欄目內容");
             const more = nextPath && document.querySelectorAll("a[href]").some(a => a.attributes.href === nextPath);
