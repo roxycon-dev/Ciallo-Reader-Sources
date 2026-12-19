@@ -207,6 +207,25 @@
           "next": ".page a[href]",
           "maxPages": 8
         }
+      },
+      {
+        "id": "completed_ranking",
+        "label": "完本排行榜",
+        "kind": "ranking",
+        "range": "完结",
+        "path": "/quanben/{page}.html",
+        "entries": {
+          "rows": "div.item",
+          "link": "h3 a[href]",
+          "title": "h3 a",
+          "author": ".itemtxt p a",
+          "cover": "img"
+        },
+        "pagination": {
+          "mode": "path",
+          "next": ".page a[href]",
+          "maxPages": 8
+        }
       }
     ]
   }
