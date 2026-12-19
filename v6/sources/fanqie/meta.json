@@ -4,9 +4,10 @@
   "kind": "novel",
   "runtime": "native",
   "status": "active",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "adult": false,
   "loginRequired": false,
   "supportsWholeBookEpub": true,
-  "supportsInlineArtwork": false
+  "supportsInlineArtwork": false,
+  "note": "正文通过番茄公开签名阅读通道获取，支持免费章节在线阅读与整本下载；付费章节仍按实际权限处理。"
 }
