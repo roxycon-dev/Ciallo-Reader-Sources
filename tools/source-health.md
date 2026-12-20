@@ -42,6 +42,12 @@ Consequently, a fully green all-source report is not possible until those
 runtime adapters and checks are supplied. Authentication/CAPTCHA blocks are
 reported without attempting to bypass them.
 
+Explicitly uncovered live paths are discovery feeds and their pagination,
+native Android adapters, ebook execution, and proof that a comic page is the
+site's original image. Direct EPUB validation is implemented for supported
+JavaScript novel sources, but was not exercised without the authorized runtime
+archive.
+
 ## AI repair controls
 
 Only a failed, active JavaScript novel/comic source with no blocked checks is
@@ -51,10 +57,18 @@ quality is not yet provable generically, comic sources currently remain blocked
 and are not eligible. Copilot CLI receives the source's bounded request trace
 and may write only `v6/sources/<id>/script.js`; it has no shell tool.
 The workflow permits at most two repair attempts, then runs catalog validation,
-the complete unit suite, and the live checks again. It creates a PR only when
-all checks pass and the diff remains inside that source script. It does not
-auto-merge: the current test coverage and risk classifier are insufficient to
-classify parser changes as safe for unattended merging.
+the complete unit suite, and the live checks again using the same installed
+runtime archive and source samples as the pre-repair run. The report fingerprints
+the sample keywords, runtime assets, runner, EPUB validator, and lockfile; a
+profile mismatch rejects the repair. The target must pass its complete supported
+search/detail/read/download chain. Other sources are compared individually:
+unchanged pre-existing blockers remain reported but do not veto the repair,
+while new failures, lost checks, or any regression in another source reject it.
+Only a passing comparison and a source-script-only diff can create a PR. A
+sanitized before/after status artifact is attached to the Actions run; raw
+request traces are not uploaded. The test suite simulates a parser failure and
+source-only repair offline; it does not invoke Copilot or create a PR. The
+workflow does not auto-merge.
 
 Copilot CLI uses the Actions `GITHUB_TOKEN` with `copilot-requests: write`.
 The repository owner must have an eligible Copilot seat and the account or

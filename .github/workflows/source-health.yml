@@ -146,18 +146,19 @@ jobs:
         env:
           VENERA_APP_ASSETS: ${{ runner.temp }}/venera-app-assets
         run: |
-          set +e
-          {
-            set -e
-            python3 -B tools/build_v6.py --check
-            python3 -B tools/runtime_v5.py --check
-            python3 -B -m unittest discover -s tests -p "test_*.py"
-            node --check tools/venera_node_runner.mjs
-            python3 -B tools/live_audit_all_sources.py --assets-dir "$VENERA_APP_ASSETS" --output source-health-recheck.json
-          } > "$RUNNER_TEMP/regression-attempt-1.txt" 2>&1
-          result=$?
-          cat "$RUNNER_TEMP/regression-attempt-1.txt"
-          exit "$result"
+          set -euo pipefail
+          exec > >(tee "$RUNNER_TEMP/regression-attempt-1.txt") 2>&1
+          python3 -B tools/build_v6.py --check
+          python3 -B tools/runtime_v5.py --check
+          python3 -B -m unittest discover -s tests -p "test_*.py"
+          node --check tools/venera_node_runner.mjs
+          python3 -B tools/live_audit_all_sources.py --assets-dir "$VENERA_APP_ASSETS" --output source-health-recheck.json || true
+          test -s source-health-recheck.json
+          python3 -B tools/source_repair.py compare \
+            --source-id "${{ needs.audit.outputs.source_id }}" \
+            --before source-health-results.json \
+            --after source-health-recheck.json \
+            --output source-health-regression.json
 
       - name: Ask Copilot to address regression evidence (final attempt)
         if: steps.regression.outcome == 'failure'
@@ -171,19 +172,28 @@ jobs:
 
       - name: Validate the final repair and all regressions
         if: steps.regression.outcome == 'failure'
+        id: final-regression
         env:
           SOURCE_ID: ${{ needs.audit.outputs.source_id }}
           VENERA_APP_ASSETS: ${{ runner.temp }}/venera-app-assets
         run: |
+          set -euo pipefail
           python3 -B tools/source_repair.py validate --source-id "$SOURCE_ID" --base-ref origin/main
           python3 -B tools/build_v6.py --check
           python3 -B tools/runtime_v5.py --check
           python3 -B -m unittest discover -s tests -p "test_*.py"
           node --check tools/venera_node_runner.mjs
-          python3 -B tools/live_audit_all_sources.py --assets-dir "$VENERA_APP_ASSETS" --output source-health-recheck.json
+          python3 -B tools/live_audit_all_sources.py --assets-dir "$VENERA_APP_ASSETS" --output source-health-recheck.json || true
+          test -s source-health-recheck.json
+          python3 -B tools/source_repair.py compare \
+            --source-id "$SOURCE_ID" \
+            --before source-health-results.json \
+            --after source-health-recheck.json \
+            --output source-health-regression.json
+          echo "passed=true" >> "$GITHUB_OUTPUT"
 
       - name: Create a repair pull request
-        if: steps.regression.outcome == 'success' || steps.regression.outcome == 'failure'
+        if: steps.regression.outcome == 'success' || steps.final-regression.outputs.passed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_ID: ${{ needs.audit.outputs.source_id }}
@@ -215,3 +225,20 @@ jobs:
             echo "## AI repair"
             echo "Successful automated repair PR: [$pr_url]($pr_url)"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload sanitized regression evidence
+        id: regression-artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: source-health-regression-${{ github.run_id }}
+          path: source-health-regression.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Link regression evidence
+        if: always() && steps.regression-artifact.outputs.artifact-url != ''
+        env:
+          ARTIFACT_URL: ${{ steps.regression-artifact.outputs.artifact-url }}
+        run: |
+          echo "Regression evidence (sanitized): [$ARTIFACT_URL]($ARTIFACT_URL)" >> "$GITHUB_STEP_SUMMARY"

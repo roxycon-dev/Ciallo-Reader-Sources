@@ -245,6 +245,139 @@ class TestRepairSelection(unittest.TestCase):
                 os.chdir(previous_cwd)
 
 
+class TestRepairRegressionGate(unittest.TestCase):
+    def profile(self):
+        return {
+            "sampleKeywords": {
+                "demo_novel": "controlled parser fixture",
+                "old_blocker": "",
+                "stable_source": "stable fixture",
+            },
+            "runnerSha256": "a" * 64,
+            "epubValidatorSha256": "b" * 64,
+            "packageLockSha256": "c" * 64,
+            "runtimeAssetsSha256": {"_venera_.js": "d" * 64},
+        }
+
+    def reports(self):
+        before = {
+            "sourceInventory": "v6/sources + runtime-v5/sources",
+            "auditProfile": self.profile(),
+            "sources": [
+                {
+                    "id": "demo_novel",
+                    "kind": "novel",
+                    "runtime": "js",
+                    "supportsDownload": True,
+                    "status": "failed",
+                    "checks": {
+                        "search": {"status": "failed"},
+                        "detail_and_catalog": {"status": "passed"},
+                        "online_read": {"status": "passed"},
+                        "original_download": {"status": "passed"},
+                    },
+                },
+                {
+                    "id": "old_blocker",
+                    "kind": "novel",
+                    "runtime": "native",
+                    "status": "blocked",
+                    "checks": {},
+                },
+                {
+                    "id": "stable_source",
+                    "kind": "novel",
+                    "runtime": "js",
+                    "status": "passed",
+                    "checks": {"search": {"status": "passed"}},
+                },
+            ],
+        }
+        after = json.loads(json.dumps(before))
+        target = after["sources"][0]
+        target["status"] = "passed"
+        target["checks"]["search"] = {"status": "passed"}
+        return before, after
+
+    def test_controlled_parser_repair_tolerates_unchanged_old_blocker(self):
+        before, after = self.reports()
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            before_path = root / "before.json"
+            before_path.write_text(json.dumps(before), encoding="utf-8")
+            self.assertEqual("demo_novel", source_repair.select_repair(before_path))
+            prompt = source_repair.build_prompt("demo_novel", before_path, None)
+            self.assertIn("only file you may modify is `v6/sources/demo_novel/script.js`", prompt)
+
+            old_cwd = os.getcwd()
+            try:
+                os.chdir(root)
+                subprocess.run(["git", "init", "-b", "main"], check=True, capture_output=True)
+                subprocess.run(["git", "config", "user.email", "test@example.invalid"], check=True)
+                subprocess.run(["git", "config", "user.name", "Test"], check=True)
+                source = Path("v6/sources/demo_novel")
+                source.mkdir(parents=True)
+                (source / "meta.json").write_text(
+                    json.dumps({"id": "demo_novel", "kind": "novel"}), encoding="utf-8"
+                )
+                (source / "script.js").write_text("class DemoNovel { parse() { return null; } }\n", encoding="utf-8")
+                subprocess.run(["git", "add", "."], check=True)
+                subprocess.run(
+                    ["git", "-c", "commit.gpgsign=false", "commit", "-m", "controlled parser failure"],
+                    check=True,
+                    capture_output=True,
+                )
+                (source / "script.js").write_text("class DemoNovel { parse() { return 'chapter'; } }\n", encoding="utf-8")
+                source_repair.validate_patch("demo_novel", "HEAD")
+                result = source_repair.compare_health_reports("demo_novel", before, after)
+                self.assertEqual("passed", result["status"])
+                self.assertEqual(["old_blocker"], result["preExistingBlockedSources"])
+                after_path = root / "after.json"
+                output_path = root / "sanitized-regression.json"
+                after_path.write_text(json.dumps(after), encoding="utf-8")
+                self.assertEqual(0, source_repair.main([
+                    "compare",
+                    "--source-id", "demo_novel",
+                    "--before", str(before_path),
+                    "--after", str(after_path),
+                    "--output", str(output_path),
+                ]))
+                saved = json.loads(output_path.read_text(encoding="utf-8"))
+                self.assertEqual("passed", saved["status"])
+                self.assertNotIn("requestTrace", output_path.read_text(encoding="utf-8"))
+            finally:
+                os.chdir(old_cwd)
+
+    def test_regression_gate_rejects_profile_mismatch_target_failure_and_other_regressions(self):
+        before, after = self.reports()
+        after["auditProfile"]["sampleKeywords"]["demo_novel"] = "different sample"
+        result = source_repair.compare_health_reports("demo_novel", before, after)
+        self.assertIn("Samples, runtime assets, or validators changed between runs", result["issues"])
+
+        before, after = self.reports()
+        after["sources"][0]["status"] = "failed"
+        after["sources"][0]["checks"]["search"] = {"status": "failed"}
+        after["sources"][1]["status"] = "failed"
+        result = source_repair.compare_health_reports("demo_novel", before, after)
+        self.assertEqual("failed", result["status"])
+        self.assertTrue(any("did not pass" in issue for issue in result["issues"]))
+        self.assertTrue(any("old_blocker: new source-level failure" in issue for issue in result["issues"]))
+
+        before, after = self.reports()
+        after["sources"][2]["status"] = "blocked"
+        result = source_repair.compare_health_reports("demo_novel", before, after)
+        self.assertTrue(any("stable_source: passed source regressed" in issue for issue in result["issues"]))
+
+    def test_pr_workflow_requires_the_final_regression_gate(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/source-health.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn(
+            "if: steps.regression.outcome == 'success' || steps.final-regression.outputs.passed == 'true'",
+            workflow,
+        )
+
+
 class TestEpubValidation(unittest.TestCase):
     def make_epub(self, chapter_count=2):
         buffer = io.BytesIO()

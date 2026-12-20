@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -21,6 +22,13 @@ RUNNER = ROOT / "tools" / "venera_node_runner.mjs"
 DEFAULT_ASSETS = Path(os.environ.get("VENERA_APP_ASSETS", ROOT / "tools" / "app-assets"))
 MAX_WORKERS = 1
 SOURCE_TIMEOUT_SECONDS = 120
+RUNTIME_ASSETS = (
+    "_venera_.js",
+    "source_responses.js",
+    "comic_metadata.js",
+    "wnacg_info.js",
+    "jm_response.js",
+)
 
 # These are search terms, not expected titles. New source IDs are discovered
 # from the tree automatically and use the per-kind fallback below.
@@ -70,6 +78,33 @@ FALLBACK_KEYWORDS = {
     "comic": "one piece",
     "ebook": "Harry Potter",
 }
+
+
+def _sha256_file(path: Path) -> str | None:
+    if not path.is_file():
+        return None
+    digest = hashlib.sha256()
+    with path.open("rb") as file:
+        for chunk in iter(lambda: file.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _audit_profile(inventory: list[dict], assets_dir: Path) -> dict:
+    """Fingerprint the samples, runner, validator, dependencies, and runtime used."""
+    return {
+        "sampleKeywords": {
+            meta["id"]: SEARCH_KEYWORDS.get(meta["id"], FALLBACK_KEYWORDS.get(meta.get("kind"), ""))
+            for meta in inventory
+        },
+        "runnerSha256": _sha256_file(RUNNER),
+        "epubValidatorSha256": _sha256_file(ROOT / "tools" / "validate_epub.py"),
+        "packageLockSha256": _sha256_file(ROOT / "package-lock.json"),
+        "runtimeAssetsSha256": {
+            name: _sha256_file(assets_dir / name)
+            for name in RUNTIME_ASSETS
+        },
+    }
 
 
 def _redact_urls(text: str) -> str:
@@ -321,6 +356,8 @@ def _summarize_result(meta: dict, data: dict) -> dict:
         "kind": kind,
         "version": meta.get("version"),
         "runtime": meta.get("runtime"),
+        "supportsDownload": bool(meta.get("supportsDownload", True)),
+        "supportsInlineArtwork": bool(meta.get("supportsInlineArtwork", False)),
         "status": overall,
         "checks": checks,
         "requestTrace": trace,
@@ -486,6 +523,7 @@ def main(argv: list[str] | None = None) -> int:
     report = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "sourceInventory": "v6/sources + runtime-v5/sources",
+        "auditProfile": _audit_profile(inventory, args.assets_dir),
         "summary": summary,
         "sources": sources,
     }
