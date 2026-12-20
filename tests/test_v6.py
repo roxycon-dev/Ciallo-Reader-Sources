@@ -29,6 +29,11 @@ class TestUnifiedV6Manifest(unittest.TestCase):
             manifest = json.loads(raw_manifest.decode("utf-8"))
             self.assertEqual(manifest["schema"], build_v6.SCHEMA_V6)
             self.assertEqual(manifest["sources"], payload)
+            if build_v6.DIRECT_ROUTES_PATH.is_file():
+                raw_routes = build_v6.DIRECT_ROUTES_PATH.read_bytes()
+                self.assertNotIn(b"\r", raw_routes, "v6/direct-routes.json must use LF line endings")
+                expected_ref = build_v6.validate_direct_routes_bytes(raw_routes)
+                self.assertEqual(manifest.get("directRoutes"), expected_ref)
 
     def test_scan_rules_detect_dynamic_code_secrets_and_external_hosts(self):
         script = (
@@ -143,6 +148,67 @@ class TestUnifiedV6Validation(unittest.TestCase):
         self.write_source(meta={"version": "1.0.0"})
         with self.assertRaises(SystemExit):
             build_v6.build_manifest(normalize=False)
+
+    def _routes_bytes(self, **overrides):
+        data = {
+            "schema": build_v6.DIRECT_ROUTES_SCHEMA,
+            "revision": 1,
+            "routes": [
+                {
+                    "id": "demo_route",
+                    "hosts": ["api.example.com", "*.example.com"],
+                    "edgeIps": ["104.18.10.118"],
+                    "quicHints": ["api.example.com"],
+                    "mode": "fallback",
+                    "quicEnabled": True,
+                    "verifyCertificates": True,
+                }
+            ],
+        }
+        data.update(overrides)
+        return (json.dumps(data, ensure_ascii=False) + "\n").encode("utf-8")
+
+    def test_direct_routes_rejects_insecure_tls_and_private_ips(self):
+        ok_ref = build_v6.validate_direct_routes_bytes(self._routes_bytes())
+        self.assertEqual(ok_ref["revision"], 1)
+        self.assertEqual(ok_ref["path"], "direct-routes.json")
+
+        # verifyCertificates: false rejected
+        with self.assertRaises(SystemExit):
+            build_v6.validate_direct_routes_bytes(self._routes_bytes(routes=[{
+                "id": "bad_tls", "hosts": ["api.example.com"], "edgeIps": ["104.18.10.118"],
+                "mode": "replace", "quicEnabled": True, "verifyCertificates": False,
+            }]))
+
+        # Non-public IPs rejected
+        for bad_ip in ("127.0.0.1", "10.0.0.1", "192.168.1.1", "172.16.0.1", "100.64.0.1", "169.254.1.1", "::1", "fc00::1"):
+            with self.assertRaises(SystemExit, msg=f"Should reject {bad_ip}"):
+                build_v6.validate_direct_routes_bytes(self._routes_bytes(routes=[{
+                    "id": "bad_ip", "hosts": ["api.example.com"], "edgeIps": [bad_ip],
+                    "mode": "fallback", "quicEnabled": False, "verifyCertificates": True,
+                }]))
+
+        # Invalid mode rejected
+        with self.assertRaises(SystemExit):
+            build_v6.validate_direct_routes_bytes(self._routes_bytes(routes=[{
+                "id": "bad_mode", "hosts": ["api.example.com"], "edgeIps": ["104.18.10.118"],
+                "mode": "bypass", "quicEnabled": False, "verifyCertificates": True,
+            }]))
+
+        # Bare wildcard rejected
+        with self.assertRaises(SystemExit):
+            build_v6.validate_direct_routes_bytes(self._routes_bytes(routes=[{
+                "id": "bad_host", "hosts": ["*"], "edgeIps": ["104.18.10.118"],
+                "mode": "fallback", "quicEnabled": False, "verifyCertificates": True,
+            }]))
+
+        # Empty routes rejected
+        with self.assertRaises(SystemExit):
+            build_v6.validate_direct_routes_bytes(self._routes_bytes(routes=[]))
+
+        # Revision regression rejected
+        with self.assertRaises(SystemExit):
+            build_v6.validate_direct_routes_bytes(self._routes_bytes(revision=1), previous_ref={"revision": 2})
 
 
 if __name__ == "__main__":

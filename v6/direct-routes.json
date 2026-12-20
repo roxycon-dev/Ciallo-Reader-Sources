@@ -1,0 +1,50 @@
+{
+  "schema": "ciallo-direct-routes/v1",
+  "revision": 1,
+  "routes": [
+    {
+      "id": "pixiv",
+      "hosts": [
+        "app-api.pixiv.net",
+        "oauth.secure.pixiv.net",
+        "accounts.pixiv.net",
+        "i.pximg.net",
+        "s.pximg.net",
+        "www.pixiv.net",
+        "pixiv.net"
+      ],
+      "edgeIps": [
+        "104.18.10.118",
+        "104.18.11.118",
+        "104.18.42.239",
+        "172.64.145.1"
+      ],
+      "quicHints": [
+        "app-api.pixiv.net",
+        "oauth.secure.pixiv.net",
+        "accounts.pixiv.net",
+        "i.pximg.net",
+        "s.pximg.net",
+        "www.pixiv.net",
+        "pixiv.net"
+      ],
+      "mode": "replace",
+      "quicEnabled": true,
+      "verifyCertificates": true
+    },
+    {
+      "id": "cdndm5",
+      "hosts": [
+        "cdndm5.com",
+        "*.cdndm5.com"
+      ],
+      "edgeIps": [
+        "222.200.254.75"
+      ],
+      "quicHints": [],
+      "mode": "fallback",
+      "quicEnabled": false,
+      "verifyCertificates": true
+    }
+  ]
+}

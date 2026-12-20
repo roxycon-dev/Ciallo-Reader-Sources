@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import ipaddress
 import json
 import re
 import sys
@@ -14,12 +15,18 @@ ROOT = Path(__file__).resolve().parent.parent
 V6_DIR = ROOT / "v6"
 SOURCES_DIR = V6_DIR / "sources"
 MANIFEST_PATH = V6_DIR / "manifest.json"
+DIRECT_ROUTES_PATH = V6_DIR / "direct-routes.json"
 SCAN_BASELINE_PATH = ROOT / "tools" / "v6_scan_baseline.json"
 
 SCHEMA_V6 = "ciallo-source-repo/v6"
+DIRECT_ROUTES_SCHEMA = "ciallo-direct-routes/v1"
+MAX_DIRECT_ROUTES_BYTES = 256 * 1024
 CURRENT_MIN_ENGINE = 6
 MAX_SCRIPT_BYTES = 512 * 1024
 SAFE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_]{0,63}$")
+SAFE_ROUTE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
+HOST_LABEL_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
+IPV4_LITERAL_RE = re.compile(r"^\d{1,3}(?:\.\d{1,3}){3}$")
 CLASS_RE = re.compile(r"\bclass\s+[A-Za-z_$][\w$]*\s+extends\s+(?:ComicSource|NovelSource)\b")
 SCRIPT_KEY_RE = re.compile(r"\bkey\s*=\s*[\"']([^\"']+)[\"']")
 SCRIPT_VERSION_RE = re.compile(r"\bversion\s*=\s*[\"']([^\"']+)[\"']")
@@ -267,26 +274,170 @@ def check_version_monotonic(sources: list[dict], previous: dict) -> None:
             raise SystemExit(f"Version regression for {entry['id']}: {old} -> {entry['version']}")
 
 
+def _validate_concrete_host(raw: str, context: str) -> str:
+    host = raw.strip().rstrip(".").lower()
+    if not host or len(host) > 253 or "." not in host:
+        raise SystemExit(f"Invalid hostname {raw!r} in {context}")
+    if host == "localhost" or host.endswith(".localhost") or host.endswith(".local"):
+        raise SystemExit(f"Local hostname {raw!r} is not allowed in {context}")
+    if ":" in host or IPV4_LITERAL_RE.match(host):
+        raise SystemExit(f"IP literal {raw!r} is not allowed in {context}")
+    if not all(HOST_LABEL_RE.match(label) for label in host.split(".")):
+        raise SystemExit(f"Invalid hostname label in {raw!r} ({context})")
+    return host
+
+
+def _validate_host_pattern(raw: str, context: str) -> str:
+    pattern = raw.strip().rstrip(".").lower()
+    if not pattern or pattern == "*":
+        raise SystemExit(f"Invalid host pattern {raw!r} in {context}")
+    if pattern.startswith("*."):
+        suffix = pattern[2:]
+        if "*" in suffix:
+            raise SystemExit(f"Multiple wildcards are not allowed in {raw!r} ({context})")
+        return "*." + _validate_concrete_host(suffix, context)
+    if "*" in pattern:
+        raise SystemExit(f"Wildcard must be a single leading '*.' label: {raw!r} ({context})")
+    return _validate_concrete_host(pattern, context)
+
+
+def _validate_public_ip(raw: str, context: str) -> str:
+    text = raw.strip().lstrip("[").rstrip("]")
+    try:
+        addr = ipaddress.ip_address(text)
+    except ValueError as exc:
+        raise SystemExit(f"Invalid IP literal {raw!r} in {context}: {exc}")
+    check_addr = addr.ipv4_mapped if isinstance(addr, ipaddress.IPv6Address) and addr.ipv4_mapped else addr
+    if (
+        not check_addr.is_global
+        or check_addr.is_private
+        or check_addr.is_loopback
+        or check_addr.is_link_local
+        or check_addr.is_multicast
+        or check_addr.is_reserved
+        or check_addr.is_unspecified
+    ):
+        raise SystemExit(f"Non-public IP address {raw!r} is not allowed in {context}")
+    if isinstance(check_addr, ipaddress.IPv4Address) and check_addr in ipaddress.IPv4Network("100.64.0.0/10"):
+        raise SystemExit(f"CGNAT IP address {raw!r} is not allowed in {context}")
+    return raw.strip()
+
+
+def validate_direct_routes_bytes(raw: bytes, previous_ref: dict | None = None) -> dict:
+    if b"\r" in raw:
+        raise SystemExit("v6/direct-routes.json contains CR bytes; run tools/build_v6.py")
+    if len(raw) == 0 or len(raw) > MAX_DIRECT_ROUTES_BYTES:
+        raise SystemExit(f"Invalid direct-routes.json size ({len(raw)} bytes)")
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except Exception as exc:
+        raise SystemExit(f"Invalid direct-routes.json JSON: {exc}")
+    if not isinstance(data, dict):
+        raise SystemExit("direct-routes.json root must be an object")
+    if data.get("schema") != DIRECT_ROUTES_SCHEMA:
+        raise SystemExit(f"Invalid direct-routes schema: {data.get('schema')!r}")
+    revision = data.get("revision")
+    if isinstance(revision, bool) or not isinstance(revision, int) or revision < 1:
+        raise SystemExit(f"Invalid direct-routes revision: {revision!r}")
+    if isinstance(previous_ref, dict):
+        prev_rev = previous_ref.get("revision")
+        if isinstance(prev_rev, int) and not isinstance(prev_rev, bool) and revision < prev_rev:
+            raise SystemExit(f"Direct routes revision regression: {prev_rev} -> {revision}")
+
+    routes = data.get("routes")
+    if not isinstance(routes, list) or not (1 <= len(routes) <= 128):
+        raise SystemExit("direct-routes.json routes must be a non-empty list (1..128)")
+
+    seen_ids: set[str] = set()
+    for idx, entry in enumerate(routes):
+        if not isinstance(entry, dict):
+            raise SystemExit(f"direct-routes.json routes[{idx}] must be an object")
+        route_id = entry.get("id")
+        if not isinstance(route_id, str) or not SAFE_ROUTE_ID_RE.match(route_id):
+            raise SystemExit(f"Invalid route id {route_id!r} at index {idx}")
+        if route_id in seen_ids:
+            raise SystemExit(f"Duplicate route id {route_id!r}")
+        seen_ids.add(route_id)
+
+        if "verifyCertificates" in entry and entry["verifyCertificates"] is not True:
+            raise SystemExit(f"Route {route_id!r} cannot disable verifyCertificates")
+        mode = entry.get("mode", "fallback")
+        if not isinstance(mode, str) or mode.strip().lower() not in {"replace", "fallback"}:
+            raise SystemExit(f"Invalid mode {mode!r} for route {route_id!r}")
+        quic_enabled = entry.get("quicEnabled", False)
+        if not isinstance(quic_enabled, bool):
+            raise SystemExit(f"quicEnabled must be boolean for route {route_id!r}")
+
+        hosts = entry.get("hosts")
+        if not isinstance(hosts, list) or not (1 <= len(hosts) <= 64):
+            raise SystemExit(f"Route {route_id!r} hosts must contain 1..64 strings")
+        for h in hosts:
+            if not isinstance(h, str) or not h.strip():
+                raise SystemExit(f"Route {route_id!r} contains invalid host entry {h!r}")
+            _validate_host_pattern(h, f"route {route_id} hosts")
+
+        edge_ips = entry.get("edgeIps")
+        if not isinstance(edge_ips, list) or not (1 <= len(edge_ips) <= 16):
+            raise SystemExit(f"Route {route_id!r} edgeIps must contain 1..16 strings")
+        for ip in edge_ips:
+            if not isinstance(ip, str) or not ip.strip():
+                raise SystemExit(f"Route {route_id!r} contains invalid edgeIp {ip!r}")
+            _validate_public_ip(ip, f"route {route_id} edgeIps")
+
+        if "quicHints" in entry and entry["quicHints"] is not None:
+            hints = entry["quicHints"]
+            if not isinstance(hints, list) or len(hints) > 64:
+                raise SystemExit(f"Route {route_id!r} quicHints must be a list (<=64)")
+            for h in hints:
+                if not isinstance(h, str) or not h.strip():
+                    raise SystemExit(f"Route {route_id!r} contains invalid quicHint {h!r}")
+                _validate_concrete_host(h, f"route {route_id} quicHints")
+
+    return {
+        "path": "direct-routes.json",
+        "revision": revision,
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "size": len(raw),
+    }
+
+
+def build_direct_routes_ref(normalize: bool = True, previous: dict | None = None) -> dict | None:
+    if not DIRECT_ROUTES_PATH.is_file():
+        return None
+    raw = DIRECT_ROUTES_PATH.read_bytes()
+    lf = raw.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    if normalize and raw != lf:
+        DIRECT_ROUTES_PATH.write_bytes(lf)
+        raw = lf
+    prev_ref = previous.get("directRoutes") if isinstance(previous, dict) else None
+    return validate_direct_routes_bytes(raw, previous_ref=prev_ref)
+
+
 def build_manifest(bump: bool = False, normalize: bool = True) -> dict:
     sources = build_sources_payload(normalize=normalize)
     previous = {}
     if MANIFEST_PATH.is_file():
         previous = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     check_version_monotonic(sources, previous)
+    direct_routes = build_direct_routes_ref(normalize=normalize, previous=previous)
 
     prev_revision = int(previous.get("revision", 0) or 0)
     prev_sources = previous.get("sources")
-    if prev_revision >= 1 and prev_sources == sources and not bump:
+    prev_routes = previous.get("directRoutes")
+    if prev_revision >= 1 and prev_sources == sources and prev_routes == direct_routes and not bump:
         revision = prev_revision
     else:
         revision = max(1, prev_revision + 1)
 
-    return {
+    manifest = {
         "schema": SCHEMA_V6,
         "minEngine": CURRENT_MIN_ENGINE,
         "revision": revision,
         "sources": sources,
     }
+    if direct_routes is not None:
+        manifest["directRoutes"] = direct_routes
+    return manifest
 
 
 def main() -> int:

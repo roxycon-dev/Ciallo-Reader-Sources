@@ -1,7 +1,7 @@
 {
   "schema": "ciallo-source-repo/v6",
   "minEngine": 6,
-  "revision": 17,
+  "revision": 18,
   "sources": [
     {
       "id": "alicesw",
@@ -728,5 +728,11 @@
       "supportsDownload": true,
       "minEngine": 6
     }
-  ]
+  ],
+  "directRoutes": {
+    "path": "direct-routes.json",
+    "revision": 1,
+    "sha256": "6fc715466cffcc4fee585744f32f2360b4ae5328e7c835248e3b950a038e1cc8",
+    "size": 1015
+  }
 }
