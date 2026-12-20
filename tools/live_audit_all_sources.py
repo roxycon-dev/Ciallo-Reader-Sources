@@ -1,25 +1,29 @@
 #!/usr/bin/env python3
-"""End-to-end live test of EVERY v6 novel and comic source across:
-  1. Search -> non-empty results with valid id & title
-  2. Online Read -> chapters + chapter text / chapter images
-  3. Download -> pack valid EPUB / direct EPUB HTTP 200 OR download valid image bytes
-"""
+"""Run bounded live checks for every source with an executable v6 adapter."""
 
 from __future__ import annotations
 
+import argparse
 import json
+import os
+import re
 import subprocess
 import sys
-import urllib.request
-import zipfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from io import BytesIO
+from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 V6_SOURCES = ROOT / "v6" / "sources"
+V5_SOURCES = ROOT / "runtime-v5" / "sources"
 RUNNER = ROOT / "tools" / "venera_node_runner.mjs"
+DEFAULT_ASSETS = Path(os.environ.get("VENERA_APP_ASSETS", ROOT / "tools" / "app-assets"))
+MAX_WORKERS = 1
+SOURCE_TIMEOUT_SECONDS = 120
 
+# These are search terms, not expected titles. New source IDs are discovered
+# from the tree automatically and use the per-kind fallback below.
 SEARCH_KEYWORDS = {
     "alicesw": "魅魔",
     "auto_novel": "魔法",
@@ -61,148 +65,444 @@ SEARCH_KEYWORDS = {
     "js_xipi": "魔女",
 }
 
-
-def validate_magic(data: bytes) -> str | None:
-    if len(data) < 8:
-        return None
-    if data[:3] == b"\xff\xd8\xff":
-        return "jpeg"
-    if data[:8] == b"\x89PNG\r\n\x1a\n":
-        return "png"
-    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
-        return "webp"
-    if data[:6] in (b"GIF87a", b"GIF89a"):
-        return "gif"
-    if b"ftypavif" in data[:16] or b"ftypheic" in data[:16]:
-        return "avif"
-    return None
+FALLBACK_KEYWORDS = {
+    "novel": "斗破苍穹",
+    "comic": "one piece",
+    "ebook": "Harry Potter",
+}
 
 
-def verify_epub_pack(title: str, chapters: list[tuple[str, str]]) -> tuple[bool, int]:
-    buf = BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr("mimetype", "application/epub+zip", compress_type=zipfile.ZIP_STORED)
-        zf.writestr(
-            "META-INF/container.xml",
-            '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
+def _redact_urls(text: str) -> str:
+    def replace(match: re.Match[str]) -> str:
+        raw = match.group(0)
+        parts = urlsplit(raw)
+        netloc = parts.netloc.rsplit("@", 1)[-1]
+        path = "/".join(
+            "[redacted]" if len(segment) > 32 or re.fullmatch(r"[a-fA-F0-9]{24,}", segment) else segment
+            for segment in parts.path.split("/")
         )
-        manifest_items = "".join(
-            f'<item id="c{i}" href="chapter{i}.xhtml" media-type="application/xhtml+xml"/>'
-            for i in range(len(chapters))
-        )
-        spine_items = "".join(f'<itemref idref="c{i}"/>' for i in range(len(chapters)))
-        zf.writestr(
-            "OEBPS/content.opf",
-            f'<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>{title}</dc:title></metadata><manifest>{manifest_items}</manifest><spine>{spine_items}</spine></package>',
-        )
-        for i, (ctitle, ctext) in enumerate(chapters):
-            zf.writestr(
-                f"OEBPS/chapter{i}.xhtml",
-                f'<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>{ctitle}</title></head><body><h1>{ctitle}</h1><p>{ctext}</p></body></html>',
-            )
-    buf.seek(0)
-    with zipfile.ZipFile(buf, "r") as zf:
-        names = set(zf.namelist())
-        ok = "mimetype" in names and "OEBPS/content.opf" in names and "OEBPS/chapter0.xhtml" in names
-        return ok, len(buf.getvalue())
+        if not parts.query:
+            return urlunsplit((parts.scheme, netloc, path, "", parts.fragment))
+        query = "&".join(f"{item.split('=', 1)[0]}=[redacted]" for item in parts.query.split("&"))
+        return urlunsplit((parts.scheme, netloc, path, query, parts.fragment))
+
+    return re.sub(r"https?://[^\s\"'<>]+", replace, text)
 
 
-def audit_one(src_id: str) -> dict:
-    folder = V6_SOURCES / src_id
-    meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
-    if meta["runtime"] != "js":
-        return {"id": src_id, "kind": meta["kind"], "status": "native", "search": "N/A", "read": "N/A", "download": "N/A"}
-
-    kw = SEARCH_KEYWORDS.get(src_id, "魔女")
-    script_path = folder / "script.js"
-    try:
-        proc = subprocess.run(
-            ["node", str(RUNNER), str(script_path), "e2e", kw, meta["kind"]],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            timeout=45,
-        )
-    except subprocess.TimeoutExpired:
-        return {"id": src_id, "kind": meta["kind"], "error": "timeout (45s)"}
-
-    if proc.returncode != 0:
-        return {"id": src_id, "kind": meta["kind"], "error": proc.stderr.strip()[:240] or f"exit {proc.returncode}"}
-
-    try:
-        data = json.loads(proc.stdout)
-    except Exception as exc:
-        return {"id": src_id, "kind": meta["kind"], "error": f"bad runner json: {exc}; stdout={proc.stdout[:200]}"}
-
-    result = {
-        "id": src_id,
-        "kind": meta["kind"],
-        "loginRequired": bool(meta.get("loginRequired")),
-        "search": data.get("search"),
-        "detail": data.get("detail"),
-        "read": data.get("read"),
-        "download": data.get("download"),
-        "error": data.get("error"),
-    }
-
-    if meta["kind"] == "novel":
-        dl = data.get("download") or {}
-        if dl.get("mode") == "direct" and dl.get("url"):
+def discover_sources() -> list[dict]:
+    """Discover the canonical v6 set plus any legacy-only source IDs."""
+    inventory: dict[str, dict] = {}
+    if V6_SOURCES.is_dir():
+        for folder in sorted(V6_SOURCES.iterdir()):
+            if not folder.is_dir():
+                continue
+            meta_path = folder / "meta.json"
+            if not meta_path.is_file():
+                inventory[folder.name] = {
+                    "id": folder.name,
+                    "kind": "unknown",
+                    "runtime": "unknown",
+                    "status": "invalid",
+                    "metadata_error": f"missing {meta_path.relative_to(ROOT)}",
+                }
+                continue
             try:
-                req = urllib.request.Request(dl["url"], headers={"User-Agent": "Mozilla/5.0"})
-                with urllib.request.urlopen(req, timeout=20) as resp:
-                    head = resp.read(4)
-                    result["download"]["httpStatus"] = resp.status
-                    result["download"]["validZip"] = head[:2] == b"PK"
-            except Exception as exc:
-                result["download"]["directError"] = str(exc)
-        elif (data.get("read") or {}).get("ok"):
-            detail = data.get("detail") or {}
-            first_ch = detail.get("firstChapter") or {}
-            ok, epub_bytes = verify_epub_pack(
-                detail.get("title") or src_id,
-                [(first_ch.get("title") or "Chapter 1", (data["read"].get("sample") or "Text"))],
-            )
-            result["download"]["epubValid"] = ok
-            result["download"]["epubBytes"] = epub_bytes
-    else:
-        dl = data.get("download") or {}
-        if dl.get("magic"):
-            raw = bytes.fromhex(dl["magic"])
-            # Note: runner only printed 4 hex bytes, check first 3/4
-            sig = dl["magic"]
-            result["download"]["validImage"] = (
-                sig.startswith("ffd8ff") or sig.startswith("89504e47") or
-                sig.startswith("52494646") or sig.startswith("47494638") or
-                (dl.get("status") == 200 and (dl.get("bytes") or 0) > 100 and "image" in str(dl.get("contentType", "")).lower())
-            )
+                meta = json.loads(meta_path.read_text(encoding="utf-8"))
+                if not isinstance(meta, dict) or meta.get("id") != folder.name:
+                    raise ValueError("metadata ID does not match directory")
+                inventory[folder.name] = {
+                    "id": folder.name,
+                    "kind": meta.get("kind", "unknown"),
+                    "runtime": meta.get("runtime", "unknown"),
+                    "status": meta.get("status", "active"),
+                    "loginRequired": bool(meta.get("loginRequired", False)),
+                    "supportsDownload": bool(meta.get("supportsDownload", True)),
+                    "supportsInlineArtwork": bool(meta.get("supportsInlineArtwork", False)),
+                    "supportsWholeBookEpub": bool(meta.get("supportsWholeBookEpub", meta.get("kind") == "novel")),
+                    "version": meta.get("version"),
+                }
+            except (OSError, ValueError, json.JSONDecodeError) as exc:
+                inventory[folder.name] = {
+                    "id": folder.name,
+                    "kind": "unknown",
+                    "runtime": "unknown",
+                    "status": "invalid",
+                    "metadata_error": str(exc),
+                }
+
+    if V5_SOURCES.is_dir():
+        for folder in sorted(V5_SOURCES.iterdir()):
+            if folder.is_dir() and folder.name not in inventory:
+                inventory[folder.name] = {
+                    "id": folder.name,
+                    "kind": "unknown",
+                    "runtime": "runtime-v5-only",
+                    "status": "blocked",
+                    "blocker": "legacy-only source has no v6 live adapter",
+                }
+    return [inventory[source_id] for source_id in sorted(inventory)]
+
+
+def _required_assets_available(assets_dir: Path) -> bool:
+    return all((assets_dir / name).is_file() for name in (
+        "_venera_.js",
+        "source_responses.js",
+        "comic_metadata.js",
+    ))
+
+
+def _check(ok: bool, evidence: dict | None = None, reason: str | None = None) -> dict:
+    result = {"status": "passed" if ok else "failed"}
+    if evidence:
+        result["evidence"] = evidence
+    if reason:
+        result["reason"] = reason
     return result
 
 
-def main() -> int:
-    only = set(sys.argv[1:])
-    ids = sorted(p.name for p in V6_SOURCES.iterdir() if p.is_dir())
-    if only:
-        ids = [i for i in ids if i in only]
+def _summarize_result(meta: dict, data: dict) -> dict:
+    source_id = meta["id"]
+    kind = meta["kind"]
+    checks: dict[str, dict] = {}
+    search = data.get("search") or {}
+    detail = data.get("detail") or {}
+    read = data.get("read") or {}
+    download = data.get("download") or {}
+    trace = data.get("requestTrace", [])[:40]
+    challenge_page = bool(read.get("challengePage"))
+    blocker_evidence = []
+    for request in trace:
+        status = request.get("status")
+        preview = str(request.get("preview") or "")
+        error = str(request.get("error") or "")
+        if status in {401, 403, 429} or isinstance(status, int) and status >= 500:
+            blocker_evidence.append({
+                "statusCode": status,
+                "url": request.get("url"),
+                "reason": "Authentication, access restriction, rate limit, or upstream server error",
+            })
+        elif re.search(r"captcha|verify you are human|sign[ -]?in|required login|login required|验证码|安全验证|请先登录|登录后阅读", preview, re.I):
+            blocker_evidence.append({
+                "statusCode": status,
+                "url": request.get("url"),
+                "reason": "Response appears to be a login, verification, or CAPTCHA page",
+            })
+        elif re.search(r"ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|fetch failed|socket hang up", error, re.I):
+            blocker_evidence.append({
+                "url": request.get("url"),
+                "reason": "Network transport failed",
+            })
 
-    results = []
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        futs = {pool.submit(audit_one, i): i for i in ids}
-        for fut in as_completed(futs):
-            res = fut.result()
-            results.append(res)
-            s_ok = isinstance(res.get("search"), dict) and (res["search"].get("count") or 0) > 0
-            r_ok = isinstance(res.get("read"), dict) and bool(res["read"].get("ok") or (res["read"].get("images") or 0) > 0)
-            dl = res.get("download") if isinstance(res.get("download"), dict) else {}
-            d_ok = bool(dl.get("validZip") or dl.get("epubValid") or dl.get("validImage"))
-            print(f"[{res['kind']:5}] {res['id']:30} | S={s_ok} R={r_ok} D={d_ok} | err={str(res.get('error') or '')[:90]}")
+    checks["search"] = _check(
+        isinstance(search.get("count"), int)
+        and search["count"] > 0
+        and bool(search.get("firstId"))
+        and bool(search.get("firstTitle")),
+        {"resultCount": search.get("count", 0), "page": 1},
+        "No non-empty, identified search result",
+    )
+    checks["detail_and_catalog"] = _check(
+        bool(detail.get("title")) and int(detail.get("chapters") or 0) > 0,
+        {
+            "titlePresent": bool(detail.get("title")),
+            "chapterCount": detail.get("chapters", 0),
+            "volumeCount": detail.get("chapterGroups", 0),
+        },
+        "Detail title or chapter catalog is empty",
+    )
 
-    results.sort(key=lambda x: (x["kind"], x["id"]))
-    out_file = Path(r"C:\Users\GuanXingRen\.gemini\antigravity\brain\f14f075b-f29b-496c-b321-1da49912b77d\scratch\live_audit_results.json")
-    out_file.parent.mkdir(parents=True, exist_ok=True)
-    out_file.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("Saved detailed results to", out_file)
-    return 0
+    if kind == "novel":
+        if read.get("challengePage"):
+            checks["online_read"] = {
+                "status": "blocked",
+                "reason": "Reader returned a login, verification, or CAPTCHA page",
+            }
+        else:
+            checks["online_read"] = _check(
+                bool(read.get("ok")) and int(read.get("length") or 0) > 20 and bool(read.get("sha256")),
+                {"characterCount": read.get("length", 0), "sha256": read.get("sha256")},
+                "Reader returned no verifiable text",
+            )
+        if challenge_page:
+            checks["original_download"] = {
+                "status": "blocked",
+                "reason": "Reader returned a login, verification, or CAPTCHA page",
+            }
+        elif meta.get("supportsDownload", True):
+            valid_download = (
+                download.get("mode") == "direct"
+                and download.get("status") == 200
+                and int(download.get("bytes") or 0) > 0
+                and bool(download.get("validEpub"))
+            )
+            checks["original_download"] = _check(
+                valid_download,
+                {
+                    "statusCode": download.get("status"),
+                    "bytes": download.get("bytes", 0),
+                    "format": download.get("format"),
+                    "containerValid": bool(download.get("validEpub")),
+                    "sha256": download.get("sha256"),
+                },
+                "No valid source-provided EPUB was downloaded",
+            )
+        else:
+            checks["original_download"] = {
+                "status": "not_supported",
+                "reason": "Source metadata declares download unsupported",
+            }
+    elif kind == "comic":
+        images = int(read.get("images") or 0)
+        checks["online_read"] = _check(
+            images > 0,
+            {"pageCount": images},
+            "Chapter returned no image pages",
+        )
+        image_info = download.get("imageInfo") or {}
+        checks["original_image_download"] = _check(
+            images > 0
+            and download.get("status") == 200
+            and bool(download.get("validImage"))
+            and int(download.get("bytes") or 0) >= 512,
+            {
+                "statusCode": download.get("status"),
+                "bytes": download.get("bytes", 0),
+                "imageFormat": image_info.get("format"),
+                "dimensions": [image_info.get("width"), image_info.get("height")] if image_info.get("width") else None,
+                "sha256": download.get("sha256"),
+            },
+            "Downloaded page is not a complete, non-empty image response",
+        )
+        checks["original_image_quality"] = {
+            "status": "blocked",
+            "reason": "A generic image fetch cannot prove the source returned the original rather than a high-resolution thumbnail",
+        }
+    else:
+        checks["online_read_or_file"] = {
+            "status": "blocked",
+            "reason": f"No live adapter for source kind {kind!r}",
+        }
+
+    optional = data.get("optionalFeatures") or {}
+    if optional.get("discovery") or optional.get("pagination") or meta.get("supportsInlineArtwork"):
+        checks["optional_features"] = {
+            "status": "blocked",
+            "reason": "Source advertises or implements optional features not exercised by this runner",
+            "evidence": {
+                "discovery": bool(optional.get("discovery")),
+                "pagination": bool(optional.get("pagination")),
+                "inlineArtwork": bool(meta.get("supportsInlineArtwork")),
+            },
+        }
+
+    if data.get("error"):
+        checks["runtime"] = {
+            "status": "failed",
+            "reason": _redact_urls(str(data["error"]))[:500],
+        }
+    if blocker_evidence:
+        checks["access_or_upstream"] = {
+            "status": "blocked",
+            "reason": "Do not attempt an automated repair for an access or upstream blocker",
+            "evidence": blocker_evidence[:8],
+        }
+
+    statuses = {check["status"] for check in checks.values()}
+    if blocker_evidence or challenge_page:
+        overall = "blocked"
+    elif statuses & {"failed"}:
+        overall = "failed"
+    elif statuses & {"blocked"}:
+        overall = "blocked"
+    else:
+        overall = "passed"
+    return {
+        "id": source_id,
+        "kind": kind,
+        "version": meta.get("version"),
+        "runtime": meta.get("runtime"),
+        "status": overall,
+        "checks": checks,
+        "requestTrace": trace,
+    }
+
+
+def audit_one(meta: dict, assets_dir: Path, timeout: int) -> dict:
+    source_id = meta["id"]
+    status = meta.get("status", "active")
+    if status == "removed":
+        return {"id": source_id, "kind": meta["kind"], "status": "not_applicable", "reason": "Source is removed"}
+    if status != "active":
+        return {"id": source_id, "kind": meta["kind"], "status": "blocked", "reason": f"Source status is {status!r}"}
+    if meta.get("runtime") != "js":
+        return {
+            "id": source_id,
+            "kind": meta["kind"],
+            "runtime": meta.get("runtime"),
+            "status": "blocked",
+            "reason": "Native adapter cannot be executed outside the Android app runtime",
+        }
+    if meta.get("loginRequired"):
+        return {
+            "id": source_id,
+            "kind": meta["kind"],
+            "runtime": meta.get("runtime"),
+            "status": "blocked",
+            "reason": "Source requires user authentication; automated checks will not bypass login",
+        }
+    if not _required_assets_available(assets_dir):
+        return {
+            "id": source_id,
+            "kind": meta["kind"],
+            "runtime": meta.get("runtime"),
+            "status": "blocked",
+            "reason": "Venera runtime assets are unavailable; set VENERA_APP_ASSETS",
+        }
+
+    keyword = SEARCH_KEYWORDS.get(source_id, FALLBACK_KEYWORDS.get(meta["kind"], ""))
+    if not keyword:
+        return {"id": source_id, "kind": meta["kind"], "runtime": meta.get("runtime"), "status": "blocked", "reason": "No generic search term for source kind"}
+    try:
+        proc = subprocess.run(
+            ["node", str(RUNNER), str(V6_SOURCES / source_id / "script.js"), "e2e", keyword, meta["kind"]],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=timeout,
+            env={**os.environ, "VENERA_APP_ASSETS": str(assets_dir)},
+        )
+    except subprocess.TimeoutExpired:
+        return {"id": source_id, "kind": meta["kind"], "runtime": meta.get("runtime"), "status": "failed", "reason": f"Source run timed out after {timeout}s"}
+
+    if proc.returncode != 0:
+        error = proc.stderr.strip() or f"runner exited {proc.returncode}"
+        return {
+            "id": source_id,
+            "kind": meta["kind"],
+            "runtime": meta.get("runtime"),
+            "status": "failed",
+            "reason": _redact_urls(error)[:500],
+        }
+    try:
+        data = json.loads(proc.stdout)
+    except json.JSONDecodeError as exc:
+        return {
+            "id": source_id,
+            "kind": meta["kind"],
+            "runtime": meta.get("runtime"),
+            "status": "failed",
+            "reason": f"Runner returned invalid JSON: {exc}",
+        }
+    return _summarize_result(meta, data)
+
+
+def _write_step_summary(report: dict, output: Path) -> None:
+    def cell(value: str) -> str:
+        return value.replace("|", "\\|").replace("\r", " ").replace("\n", " ").replace("`", "'")
+
+    lines = [
+        "## Book-source health check",
+        "",
+        f"- Sources: **{report['summary']['total']}**",
+        f"- Passed: **{report['summary']['passed']}**",
+        f"- Failed: **{report['summary']['failed']}**",
+        f"- Blocked: **{report['summary']['blocked']}**",
+        f"- Not applicable: **{report['summary']['not_applicable']}**",
+        "",
+        "| Source | Kind | Status | Checks / reason |",
+        "| --- | --- | --- | --- |",
+    ]
+    for source in report["sources"]:
+        if source.get("reason"):
+            details = source["reason"]
+        else:
+            parts = []
+            for name, check in source.get("checks", {}).items():
+                part = f"{name}: {check['status']}"
+                if check.get("evidence"):
+                    part += " " + json.dumps(check["evidence"], ensure_ascii=False, separators=(",", ":"))
+                if check.get("reason"):
+                    part += f" ({check['reason']})"
+                parts.append(part)
+            details = "; ".join(parts)
+        lines.append(
+            f"| `{cell(source['id'])}` | {cell(str(source.get('kind', 'unknown')))} "
+            f"| {cell(source['status'])} | {cell(details)} |"
+        )
+    with output.open("a", encoding="utf-8") as file:
+        file.write("\n".join(lines) + "\n")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", action="append", default=[], help="Run one source ID (repeatable); default is every discovered source")
+    parser.add_argument("--output", type=Path, default=Path("source-health-results.json"))
+    parser.add_argument("--assets-dir", type=Path, default=DEFAULT_ASSETS)
+    parser.add_argument("--workers", type=int, default=MAX_WORKERS)
+    parser.add_argument("--timeout", type=int, default=SOURCE_TIMEOUT_SECONDS)
+    args = parser.parse_args(argv)
+    if args.workers < 1 or args.workers > 2:
+        parser.error("--workers must be between 1 and 2 to limit upstream load")
+    if args.timeout < 10 or args.timeout > 180:
+        parser.error("--timeout must be between 10 and 180 seconds")
+
+    inventory = discover_sources()
+    if args.source:
+        wanted = set(args.source)
+        known = {item["id"] for item in inventory}
+        unknown = wanted - known
+        if unknown:
+            parser.error(f"unknown source ID(s): {', '.join(sorted(unknown))}")
+        inventory = [item for item in inventory if item["id"] in wanted]
+
+    sources: list[dict] = []
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        futures = {
+            pool.submit(audit_one, meta, args.assets_dir, args.timeout): meta
+            for meta in inventory
+            if "blocker" not in meta and "metadata_error" not in meta
+        }
+        sources.extend(
+            {
+                "id": meta["id"],
+                "kind": meta.get("kind", "unknown"),
+                "status": "blocked",
+                "reason": meta.get("blocker") or meta.get("metadata_error"),
+            }
+            for meta in inventory
+            if "blocker" in meta or "metadata_error" in meta
+        )
+        for future in as_completed(futures):
+            sources.append(future.result())
+
+    sources.sort(key=lambda result: result["id"])
+    summary = {
+        "total": len(sources),
+        "passed": sum(result["status"] == "passed" for result in sources),
+        "failed": sum(result["status"] == "failed" for result in sources),
+        "blocked": sum(result["status"] == "blocked" for result in sources),
+        "not_applicable": sum(result["status"] == "not_applicable" for result in sources),
+    }
+    report = {
+        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "sourceInventory": "v6/sources + runtime-v5/sources",
+        "summary": summary,
+        "sources": sources,
+    }
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(
+        "Source health:",
+        f"total={summary['total']}",
+        f"passed={summary['passed']}",
+        f"failed={summary['failed']}",
+        f"blocked={summary['blocked']}",
+        f"not_applicable={summary['not_applicable']}",
+    )
+    step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if step_summary:
+        _write_step_summary(report, Path(step_summary))
+    return 0 if summary["failed"] == 0 and summary["blocked"] == 0 else 1
 
 
 if __name__ == "__main__":

@@ -1,0 +1,217 @@
+name: Book source health and repair
+
+on:
+  schedule:
+    - cron: "0 0,12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: source-health-main
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    outputs:
+      repairable: ${{ steps.repair-gate.outputs.repairable }}
+      source_id: ${{ steps.repair-gate.outputs.source_id }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install locked Node.js dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Fetch hash-pinned Venera runtime
+        continue-on-error: true
+        env:
+          VENERA_APP_ASSETS: ${{ runner.temp }}/venera-app-assets
+          VENERA_APP_ASSETS_URL: ${{ secrets.VENERA_APP_ASSETS_URL }}
+          VENERA_APP_ASSETS_SHA256: ${{ secrets.VENERA_APP_ASSETS_SHA256 }}
+          VENERA_APP_ASSETS_TOKEN: ${{ secrets.VENERA_APP_ASSETS_TOKEN }}
+        run: python3 -B tools/fetch_venera_assets.py
+
+      - name: Validate source catalogs and repository tests
+        run: |
+          python3 -B tools/build_v6.py --check
+          python3 -B tools/runtime_v5.py --check
+          python3 -B -m unittest discover -s tests -p "test_*.py"
+          node --check tools/venera_node_runner.mjs
+
+      - name: Run live source checks
+        id: live
+        continue-on-error: true
+        env:
+          VENERA_APP_ASSETS: ${{ runner.temp }}/venera-app-assets
+        run: python3 -B tools/live_audit_all_sources.py --assets-dir "$VENERA_APP_ASSETS" --output source-health-results.json
+
+      - name: Select a repairable source
+        id: repair-gate
+        if: always() && steps.live.outcome != 'skipped'
+        run: python3 -B tools/source_repair.py select --report source-health-results.json --output "$GITHUB_OUTPUT"
+
+      - name: Report repair decision
+        if: always() && steps.live.outcome != 'skipped'
+        env:
+          REPAIRABLE: ${{ steps.repair-gate.outputs.repairable }}
+          SOURCE_ID: ${{ steps.repair-gate.outputs.source_id }}
+        run: |
+          if [ "$REPAIRABLE" = "true" ]; then
+            echo "## AI repair" >> "$GITHUB_STEP_SUMMARY"
+            echo "One eligible source selected: \`$SOURCE_ID\`. Maximum two source-only attempts; PR requires all regression checks to pass." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## AI repair" >> "$GITHUB_STEP_SUMMARY"
+            echo "No automated repair started. Failures with access/runtime/optional-feature blockers require manual resolution." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Fail the audit when sources remain failed or blocked
+        if: always() && steps.live.outcome != 'skipped' && steps.live.outcome != 'success'
+        run: exit 1
+
+  repair:
+    needs: audit
+    if: >-
+      always() &&
+      needs.audit.outputs.repairable == 'true' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      pull-requests: write
+      copilot-requests: write
+    steps:
+      - name: Check out main
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install locked Node.js dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Fetch hash-pinned Venera runtime
+        env:
+          VENERA_APP_ASSETS: ${{ runner.temp }}/venera-app-assets
+          VENERA_APP_ASSETS_URL: ${{ secrets.VENERA_APP_ASSETS_URL }}
+          VENERA_APP_ASSETS_SHA256: ${{ secrets.VENERA_APP_ASSETS_SHA256 }}
+          VENERA_APP_ASSETS_TOKEN: ${{ secrets.VENERA_APP_ASSETS_TOKEN }}
+        run: python3 -B tools/fetch_venera_assets.py
+
+      - name: Refresh live evidence
+        id: live
+        continue-on-error: true
+        env:
+          VENERA_APP_ASSETS: ${{ runner.temp }}/venera-app-assets
+        run: python3 -B tools/live_audit_all_sources.py --assets-dir "$VENERA_APP_ASSETS" --output source-health-results.json
+
+      - name: Confirm the source is still repairable
+        id: repair-gate
+        run: |
+          python3 -B tools/source_repair.py select \
+            --report source-health-results.json \
+            --output "$GITHUB_OUTPUT" \
+            --expect "${{ needs.audit.outputs.source_id }}"
+
+      - name: Install Copilot CLI
+        run: npm install --global --no-audit --no-fund @github/copilot@1.0.129
+
+      - name: Ask Copilot for a source-only repair
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN || github.token }}
+          SOURCE_ID: ${{ needs.audit.outputs.source_id }}
+        run: |
+          prompt="$(python3 -B tools/source_repair.py prompt --source-id "$SOURCE_ID" --report source-health-results.json)"
+          copilot -p "$prompt" --allow-tool=write --no-ask-user -s > "$RUNNER_TEMP/copilot-attempt-1.txt" 2>&1
+
+      - name: Enforce repair write boundary
+        env:
+          SOURCE_ID: ${{ needs.audit.outputs.source_id }}
+        run: python3 -B tools/source_repair.py validate --source-id "$SOURCE_ID" --base-ref origin/main
+
+      - name: Run static and live regression checks
+        id: regression
+        continue-on-error: true
+        env:
+          VENERA_APP_ASSETS: ${{ runner.temp }}/venera-app-assets
+        run: |
+          set +e
+          {
+            set -e
+            python3 -B tools/build_v6.py --check
+            python3 -B tools/runtime_v5.py --check
+            python3 -B -m unittest discover -s tests -p "test_*.py"
+            node --check tools/venera_node_runner.mjs
+            python3 -B tools/live_audit_all_sources.py --assets-dir "$VENERA_APP_ASSETS" --output source-health-recheck.json
+          } > "$RUNNER_TEMP/regression-attempt-1.txt" 2>&1
+          result=$?
+          cat "$RUNNER_TEMP/regression-attempt-1.txt"
+          exit "$result"
+
+      - name: Ask Copilot to address regression evidence (final attempt)
+        if: steps.regression.outcome == 'failure'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN || github.token }}
+          SOURCE_ID: ${{ needs.audit.outputs.source_id }}
+        run: |
+          prompt="$(python3 -B tools/source_repair.py prompt --source-id "$SOURCE_ID" --report source-health-results.json --feedback "$RUNNER_TEMP/regression-attempt-1.txt")"
+          copilot -p "$prompt" --allow-tool=write --no-ask-user -s > "$RUNNER_TEMP/copilot-attempt-2.txt" 2>&1
+
+      - name: Validate the final repair and all regressions
+        if: steps.regression.outcome == 'failure'
+        env:
+          SOURCE_ID: ${{ needs.audit.outputs.source_id }}
+          VENERA_APP_ASSETS: ${{ runner.temp }}/venera-app-assets
+        run: |
+          python3 -B tools/source_repair.py validate --source-id "$SOURCE_ID" --base-ref origin/main
+          python3 -B tools/build_v6.py --check
+          python3 -B tools/runtime_v5.py --check
+          python3 -B -m unittest discover -s tests -p "test_*.py"
+          node --check tools/venera_node_runner.mjs
+          python3 -B tools/live_audit_all_sources.py --assets-dir "$VENERA_APP_ASSETS" --output source-health-recheck.json
+
+      - name: Create a repair pull request
+        if: steps.regression.outcome == 'success' || steps.regression.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_ID: ${{ needs.audit.outputs.source_id }}
+        run: |
+          set -euo pipefail
+          python3 -B tools/source_repair.py validate --source-id "$SOURCE_ID" --base-ref origin/main
+          branch="source-health/${SOURCE_ID}-$(git rev-parse --short origin/main)"
+          existing_pr="$(gh pr list --state open --head "$branch" --json url --jq '.[0].url // empty')"
+          if [ -n "$existing_pr" ]; then
+            echo "An open repair PR already exists for $SOURCE_ID: $existing_pr"
+            {
+              echo "## AI repair"
+              echo "Existing PR reused: [$existing_pr]($existing_pr)"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git switch -c "$branch" origin/main
+          git add "v6/sources/$SOURCE_ID/script.js"
+          git diff --cached --quiet && { echo "No source change to publish."; exit 1; }
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Repair $SOURCE_ID source rule"
+          gh auth setup-git
+          git push --set-upstream origin "$branch"
+          pr_url="$(gh pr create \
+            --base main \
+            --head "$branch" \
+            --title "Repair $SOURCE_ID source rule" \
+            --body "Automated live-check repair for \`$SOURCE_ID\`. Static and live regression evidence is in [Actions run](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}). This PR is not auto-merged; review is required.")"
+          {
+            echo "## AI repair"
+            echo "Successful automated repair PR: [$pr_url]($pr_url)"
+          } >> "$GITHUB_STEP_SUMMARY"

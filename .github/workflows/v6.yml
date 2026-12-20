@@ -2,9 +2,9 @@ name: Build unified v6 source repository
 on:
   push:
     branches: [main]
-    paths: ["v6/sources/**", "tools/build_v6.py", "tools/v6_scan_baseline.json", "tests/test_v6.py", ".github/workflows/v6.yml"]
+    paths: ["v6/sources/**", "tools/build_v6.py", "tools/v6_scan_baseline.json", "tools/live_audit_all_sources.py", "tools/source_repair.py", "tools/fetch_venera_assets.py", "tools/validate_epub.py", "tools/venera_node_runner.mjs", "tests/test_v6.py", "tests/test_live_audit.py", "package.json", "package-lock.json", ".github/workflows/source-health.yml", ".github/workflows/v6.yml"]
   pull_request:
-    paths: ["v6/**", "tools/build_v6.py", "tools/v6_scan_baseline.json", "tests/test_v6.py"]
+    paths: ["v6/**", "tools/build_v6.py", "tools/v6_scan_baseline.json", "tools/live_audit_all_sources.py", "tools/source_repair.py", "tools/fetch_venera_assets.py", "tools/validate_epub.py", "tools/venera_node_runner.mjs", "tests/test_v6.py", "tests/test_live_audit.py", "package.json", "package-lock.json", ".github/workflows/source-health.yml", ".github/workflows/v6.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,6 +20,8 @@ jobs:
           persist-credentials: false
       - run: python3 -B tools/build_v6.py --check
       - run: python3 -B -m unittest discover -s tests -p "test_*.py"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --check tools/venera_node_runner.mjs
   publish:
     needs: validate
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
