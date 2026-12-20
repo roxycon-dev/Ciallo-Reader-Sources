@@ -1,7 +1,7 @@
 class Comick extends ComicSource {
     name = "comick"
     key = "comick"
-    version = "1.3.1"
+    version = "1.3.2"
     minAppVersion = "1.4.0"
     // update url
     url = "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/comick.js"
@@ -336,6 +336,7 @@ class Comick extends ComicSource {
             "User-Agent": userAgents[Math.floor(Math.random() * userAgents.length)],
             "Accept": "application/json, text/plain, */*",
             "Accept-Language": "en-US,en;q=0.9",
+            "X-Requested-With": "XMLHttpRequest",
             "Connection": "keep-alive",
             'referer': 'https://comick.art/'
         };
@@ -423,19 +424,49 @@ class Comick extends ComicSource {
     /// search related
     search = {
         load: async (keyword, options, page) => {
+            const q = String(keyword || "").trim();
+            if (!q) return { comics: [], maxPage: 1 };
             let headers = Comick.getRandomHeaders();
-            let url = `https://comick.art/api/search?q=${keyword}&page=${page}`;
+            if (q.length < 3) {
+                const lower = q.toLowerCase();
+                const [followRes, latestRes] = await Promise.all([
+                    Network.get("https://comick.art/api/search?order_by=user_follow_count&page=1", headers).catch(() => null),
+                    Network.get("https://comick.art/api/search?order_by=uploaded&page=1", headers).catch(() => null),
+                ]);
+                const seen = new Set();
+                const matched = [];
+                for (const res of [followRes, latestRes]) {
+                    if (!res || res.status !== 200) continue;
+                    let json;
+                    try { json = JSON.parse(res.body); } catch (_) { continue; }
+                    const list = Array.isArray(json?.data) ? json.data : [];
+                    for (const m of list) {
+                        if (!m?.slug || seen.has(m.slug)) continue;
+                        const title = String(m.title || "").toLowerCase();
+                        const desc = String(m.description || "").toLowerCase();
+                        if (title.includes(lower) || desc.includes(lower)) {
+                            seen.add(m.slug);
+                            matched.push(m);
+                        }
+                    }
+                }
+                return { comics: matched.map(this.getFormattedManga), maxPage: 1 };
+            }
+            let url = `https://comick.art/api/search?q=${encodeURIComponent(q)}&page=${page}`;
             let res = await Network.get(url=url, headers=headers);
+            if (res.status === 422) {
+                return { comics: [], maxPage: 1 };
+            }
             if (res.status !== 200) {
                 throw `Invalid status code: ${res.status}`;
             }
             let jsonData = JSON.parse(res.body);
             let mangaList = jsonData.data;
             if (!Array.isArray(mangaList)) throw "Invalid data format";
-            let maxpage = mangaList.total/mangaList.per_page
+            const maxPage = jsonData.next_cursor ? page + 1 : page;
             return {
                 comics: mangaList.map(this.getFormattedManga),
-                maxPage: Math.ceil(maxpage)
+                maxPage: maxPage
             };
         },
         optionList: []

@@ -1,6 +1,6 @@
 {
   "schema": "ciallo-direct-routes/v1",
-  "revision": 1,
+  "revision": 2,
   "routes": [
     {
       "id": "pixiv",
@@ -27,6 +27,231 @@
         "s.pximg.net",
         "www.pixiv.net",
         "pixiv.net"
+      ],
+      "mode": "replace",
+      "quicEnabled": true,
+      "verifyCertificates": true
+    },
+    {
+      "id": "picacg",
+      "hosts": [
+        "picaapi.picacomic.com",
+        "manhuabika.com",
+        "storage1.picacomic.com",
+        "storage-b.picacomic.com",
+        "s3.picacomic.com"
+      ],
+      "edgeIps": [
+        "104.18.10.118",
+        "104.18.11.118",
+        "104.18.42.239",
+        "172.64.145.1"
+      ],
+      "quicHints": [
+        "picaapi.picacomic.com",
+        "manhuabika.com",
+        "storage1.picacomic.com",
+        "storage-b.picacomic.com",
+        "s3.picacomic.com"
+      ],
+      "mode": "replace",
+      "quicEnabled": true,
+      "verifyCertificates": true
+    },
+    {
+      "id": "ehentai",
+      "hosts": [
+        "e-hentai.org",
+        "exhentai.org",
+        "forums.e-hentai.org",
+        "ehgt.org",
+        "s.exhentai.org"
+      ],
+      "edgeIps": [
+        "104.18.10.118",
+        "104.18.11.118",
+        "104.18.42.239",
+        "172.64.145.1"
+      ],
+      "quicHints": [
+        "e-hentai.org",
+        "exhentai.org",
+        "forums.e-hentai.org",
+        "ehgt.org",
+        "s.exhentai.org"
+      ],
+      "mode": "replace",
+      "quicEnabled": true,
+      "verifyCertificates": true
+    },
+    {
+      "id": "ehentai_api",
+      "hosts": [
+        "api.e-hentai.org"
+      ],
+      "edgeIps": [
+        "212.7.200.104",
+        "212.7.202.51",
+        "37.48.81.204"
+      ],
+      "quicHints": [],
+      "mode": "fallback",
+      "quicEnabled": false,
+      "verifyCertificates": true
+    },
+    {
+      "id": "nhentai",
+      "hosts": [
+        "nhentai.net",
+        "i3.nhentai.net",
+        "t3.nhentai.net"
+      ],
+      "edgeIps": [
+        "104.18.10.118",
+        "104.18.11.118",
+        "104.18.42.239",
+        "172.64.145.1"
+      ],
+      "quicHints": [
+        "nhentai.net",
+        "i3.nhentai.net",
+        "t3.nhentai.net"
+      ],
+      "mode": "replace",
+      "quicEnabled": true,
+      "verifyCertificates": true
+    },
+    {
+      "id": "mxs",
+      "hosts": [
+        "www.mxshm.top",
+        "www.jjmhw1.top",
+        "www.jjmh.top",
+        "www.jjmh.cc",
+        "www.wzd1.cc",
+        "www.wzdhm1.cc",
+        "www.ikanwzd.cc",
+        "www.jjmhw13.one"
+      ],
+      "edgeIps": [
+        "104.18.10.118",
+        "104.18.11.118",
+        "104.18.42.239",
+        "172.64.145.1"
+      ],
+      "quicHints": [
+        "www.mxshm.top",
+        "www.jjmhw1.top",
+        "www.jjmh.top",
+        "www.jjmh.cc",
+        "www.wzd1.cc",
+        "www.wzdhm1.cc",
+        "www.ikanwzd.cc",
+        "www.jjmhw13.one"
+      ],
+      "mode": "replace",
+      "quicEnabled": true,
+      "verifyCertificates": true
+    },
+    {
+      "id": "comick",
+      "hosts": [
+        "comick.art",
+        "cdn1.comicknew.pictures",
+        "meo.comick.pictures"
+      ],
+      "edgeIps": [
+        "104.18.10.118",
+        "104.18.11.118",
+        "104.18.42.239",
+        "172.64.145.1"
+      ],
+      "quicHints": [
+        "comick.art",
+        "cdn1.comicknew.pictures",
+        "meo.comick.pictures"
+      ],
+      "mode": "replace",
+      "quicEnabled": true,
+      "verifyCertificates": true
+    },
+    {
+      "id": "hcomic",
+      "hosts": [
+        "h-comic.com",
+        "h-comic.link",
+        "api.h-comic.com"
+      ],
+      "edgeIps": [
+        "104.18.10.118",
+        "104.18.11.118",
+        "104.18.42.239",
+        "172.64.145.1"
+      ],
+      "quicHints": [
+        "h-comic.com",
+        "h-comic.link",
+        "api.h-comic.com"
+      ],
+      "mode": "replace",
+      "quicEnabled": true,
+      "verifyCertificates": true
+    },
+    {
+      "id": "nineteen",
+      "hosts": [
+        "www.19manhua.com",
+        "19manhua.com",
+        "p4p.18rouman.vip"
+      ],
+      "edgeIps": [
+        "104.18.10.118",
+        "104.18.11.118",
+        "104.18.42.239",
+        "172.64.145.1"
+      ],
+      "quicHints": [
+        "www.19manhua.com",
+        "19manhua.com",
+        "p4p.18rouman.vip"
+      ],
+      "mode": "replace",
+      "quicEnabled": true,
+      "verifyCertificates": true
+    },
+    {
+      "id": "mycomic",
+      "hosts": [
+        "mycomic.com",
+        "biccam.com"
+      ],
+      "edgeIps": [
+        "104.18.10.118",
+        "104.18.11.118",
+        "104.18.42.239",
+        "172.64.145.1"
+      ],
+      "quicHints": [
+        "mycomic.com",
+        "biccam.com"
+      ],
+      "mode": "replace",
+      "quicEnabled": true,
+      "verifyCertificates": true
+    },
+    {
+      "id": "pufei",
+      "hosts": [
+        "www.pufeimanhua.com"
+      ],
+      "edgeIps": [
+        "104.18.10.118",
+        "104.18.11.118",
+        "104.18.42.239",
+        "172.64.145.1"
+      ],
+      "quicHints": [
+        "www.pufeimanhua.com"
       ],
       "mode": "replace",
       "quicEnabled": true,

@@ -1,7 +1,7 @@
 {
   "schema": "ciallo-source-repo/v6",
   "minEngine": 6,
-  "revision": 18,
+  "revision": 19,
   "sources": [
     {
       "id": "alicesw",
@@ -183,7 +183,7 @@
       "kind": "comic",
       "runtime": "js",
       "status": "active",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "adult": false,
       "loginRequired": false,
       "insecureTls": false,
@@ -193,8 +193,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_comick/script.js",
-      "sha256": "b231ddaf485282b89c40bc0d2f0b0aebce7decdf53167f4c4325d08236f5f0ae",
-      "size": 27756
+      "sha256": "9e112ad2c34cc0fa205014738267f5813ea725bc5aae54d74e31834e0c7dc46a",
+      "size": 29422
     },
     {
       "id": "js_copy_manga",
@@ -731,8 +731,8 @@
   ],
   "directRoutes": {
     "path": "direct-routes.json",
-    "revision": 1,
-    "sha256": "6fc715466cffcc4fee585744f32f2360b4ae5328e7c835248e3b950a038e1cc8",
-    "size": 1015
+    "revision": 2,
+    "sha256": "571a6fbf02a0f0c9e6dee002805d8fa245ae4bba249f7d3c7c2283851f7a569d",
+    "size": 5765
   }
 }
