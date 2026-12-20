@@ -15,7 +15,7 @@ if (fs.existsSync(SCRATCH_DOM)) {
     ({ parseHTML } = require('linkedom'));
 }
 
-const APP_ASSETS = 'D:/Ciallo-Feedback-App-20261219/app/src/main/assets/venera';
+const APP_ASSETS = 'D:/Ciallo-Reader/android/app/src/main/assets/venera';
 
 function toBytes(v) {
     if (v instanceof ArrayBuffer) return Buffer.from(v);
