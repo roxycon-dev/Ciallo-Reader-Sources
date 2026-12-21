@@ -540,7 +540,7 @@ def main(argv: list[str] | None = None) -> int:
     step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if step_summary:
         _write_step_summary(report, Path(step_summary))
-    return 0 if summary["failed"] == 0 and summary["blocked"] == 0 else 1
+    return 0 if summary["failed"] == 0 else 1
 
 
 if __name__ == "__main__":

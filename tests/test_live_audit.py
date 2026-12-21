@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from tools import fetch_venera_assets, live_audit_all_sources, source_repair, validate_epub
+from tools import fetch_venera_assets, live_audit_all_sources, package_venera_assets, source_repair, validate_epub
 
 
 class TestSourceDiscovery(unittest.TestCase):
@@ -106,6 +106,22 @@ class TestSourceChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             result = live_audit_all_sources.audit_one(meta, Path(temp), 30)
         self.assertEqual("blocked", result["status"])
+        self.assertIn("Venera runtime assets are unavailable", result["reason"])
+
+    def test_environment_blockers_do_not_fail_the_source_audit(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "report.json"
+            with mock.patch.object(live_audit_all_sources, "discover_sources", return_value=[
+                self.novel_meta(),
+            ]):
+                result = live_audit_all_sources.main([
+                    "--output", str(output),
+                    "--assets-dir", str(Path(temp) / "missing-assets"),
+                ])
+            report = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(0, result)
+        self.assertEqual({"total": 1, "passed": 0, "failed": 0, "blocked": 1, "not_applicable": 0}, report["summary"])
+        self.assertEqual("blocked", report["sources"][0]["status"])
 
     def test_comic_requires_a_valid_downloaded_page_image(self):
         meta = {**self.novel_meta(), "kind": "comic", "supportsDownload": False}
@@ -368,14 +384,83 @@ class TestRepairRegressionGate(unittest.TestCase):
         result = source_repair.compare_health_reports("demo_novel", before, after)
         self.assertTrue(any("stable_source: passed source regressed" in issue for issue in result["issues"]))
 
-    def test_pr_workflow_requires_the_final_regression_gate(self):
+    def test_source_health_workflow_is_read_only_and_has_manual_and_scheduled_entrypoints(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/source-health.yml").read_text(
             encoding="utf-8"
         )
-        self.assertIn(
-            "if: steps.regression.outcome == 'success' || steps.final-regression.outputs.passed == 'true'",
-            workflow,
-        )
+        self.assertIn('cron: "0 0,12 * * *"', workflow)
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("permissions:\n  contents: read", workflow)
+        self.assertNotIn("copilot-requests:", workflow)
+        self.assertNotIn("pull-requests: write", workflow)
+        self.assertNotIn("contents: write", workflow)
+        self.assertNotIn("jobs:\n  repair:", workflow)
+        self.assertNotIn("source_repair.py", workflow)
+        self.assertIn("roxycon-dev/Ciallo-Reader", workflow)
+        self.assertIn(package_venera_assets.APP_COMMIT, workflow)
+
+
+class TestAuthorizedRuntimePackaging(unittest.TestCase):
+    def test_archive_is_deterministic_and_contains_only_verified_app_assets(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            app = root / "app"
+            subprocess.run(["git", "init", "-b", "main", str(app)], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(app), "config", "user.email", "test@example.invalid"], check=True)
+            subprocess.run(["git", "-C", str(app), "config", "user.name", "Test"], check=True)
+            blobs = {}
+            for name in package_venera_assets.ASSET_BLOBS:
+                path = app / package_venera_assets.ASSET_DIRECTORY / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(f"authorized app asset: {name}\n".encode())
+            subprocess.run(["git", "-C", str(app), "add", "."], check=True)
+            subprocess.run(
+                ["git", "-C", str(app), "-c", "commit.gpgsign=false", "commit", "-m", "fixture"],
+                check=True,
+                capture_output=True,
+            )
+            commit = subprocess.run(
+                ["git", "-C", str(app), "rev-parse", "HEAD"],
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            blobs = {
+                name: subprocess.run(
+                    ["git", "-C", str(app), "rev-parse", f"HEAD:{(package_venera_assets.ASSET_DIRECTORY / name).as_posix()}"],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                ).stdout.strip()
+                for name in package_venera_assets.ASSET_BLOBS
+            }
+            with (
+                mock.patch.object(package_venera_assets, "APP_COMMIT", commit),
+                mock.patch.object(package_venera_assets, "ASSET_BLOBS", blobs),
+            ):
+                first = root / "first.zip"
+                second = root / "second.zip"
+                first_assets = root / "first-assets"
+                second_assets = root / "second-assets"
+                first_report = package_venera_assets.create_archive(app, first, first_assets)
+                second_report = package_venera_assets.create_archive(app, second, second_assets)
+            self.assertEqual(first.read_bytes(), second.read_bytes())
+            self.assertEqual(first_report["archiveSha256"], second_report["archiveSha256"])
+            with zipfile.ZipFile(first) as archive:
+                self.assertEqual(set(package_venera_assets.ASSET_BLOBS), set(archive.namelist()))
+            self.assertEqual(
+                set(package_venera_assets.ASSET_BLOBS),
+                {path.name for path in first_assets.iterdir()},
+            )
+
+    def test_archive_rejects_an_unpinned_app_checkout(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            with (
+                mock.patch.object(package_venera_assets, "_git", return_value="0" * 40),
+                self.assertRaisesRegex(ValueError, "must be pinned"),
+            ):
+                package_venera_assets.create_archive(root, root / "assets.zip", root / "assets")
 
 
 class TestEpubValidation(unittest.TestCase):
