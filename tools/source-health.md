@@ -9,13 +9,13 @@ source ID; leaving it blank checks the full inventory. It discovers IDs from
 the report. Requests are serialized with a one-second minimum interval, with
 bounded runtime and response sizes.
 
-The report appears in the Actions run summary and as a retained artifact. A
-source is marked passed only when the supported checks return real content:
-search, detail/catalog, novel reading and a valid direct EPUB, or comic reading
-and a downloaded image with a recognized format and non-placeholder
-dimensions. Response status, content type, size, hash, and a short sanitized
-text preview are kept in the audit report artifact; response bodies, cookies,
-and request headers are not printed to public workflow logs.
+The report appears in the Actions run summary and as a retained artifact. It
+contains source IDs, overall/check statuses, and status counts only. Raw
+responses, previews, URLs, request headers, cookies, hashes, and diagnostic
+traces are not included in the report artifact. A source is marked passed only
+when the supported checks return real content: search, detail/catalog, novel
+reading and a valid direct EPUB, or comic reading and a downloaded image with a
+recognized format and non-placeholder dimensions.
 
 Blocked checks mean the environment or capability is unavailable, not that the
 source is broken. In particular, absence of runtime files yields blocked
@@ -36,9 +36,8 @@ published Venera upstream version (the bundled README names an upstream
 The workflow checks out that immutable App commit, verifies the Git object ID
 of each required file, and runs `tools/package_venera_assets.py` to generate a
 local deterministic ZIP and an extracted runtime directory under the runner's
-temporary directory. The archive is not uploaded or committed. Its SHA-256 and
-the individual asset hashes are included in the workflow log for reproducible
-comparison. Required files and pinned Git object IDs:
+temporary directory. The archive and asset hashes are not included in the
+report or workflow summary. Required files and pinned Git object IDs:
 
 | App path suffix | Git object ID |
 | --- | --- |
@@ -60,9 +59,8 @@ python3 -B tools/package_venera_assets.py \
   --assets-dir /tmp/venera-app-assets
 ```
 
-The current local audit environment has no App checkout or runtime assets. If
-the pinned source checkout cannot be obtained, the missing files are exactly
-those in the table above; the authorized source path is
+For local runs, if the pinned App checkout cannot be obtained, the missing
+files are exactly those in the table above; the authorized source path is
 `Ciallo-Reader/app/src/main/assets/venera/` at the pinned commit. The audit
 reports affected JavaScript checks as environment-blocked rather than source
 failures.

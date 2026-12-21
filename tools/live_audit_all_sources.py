@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import re
@@ -22,14 +21,6 @@ RUNNER = ROOT / "tools" / "venera_node_runner.mjs"
 DEFAULT_ASSETS = Path(os.environ.get("VENERA_APP_ASSETS", ROOT / "tools" / "app-assets"))
 MAX_WORKERS = 1
 SOURCE_TIMEOUT_SECONDS = 120
-RUNTIME_ASSETS = (
-    "_venera_.js",
-    "source_responses.js",
-    "comic_metadata.js",
-    "wnacg_info.js",
-    "jm_response.js",
-)
-
 # These are search terms, not expected titles. New source IDs are discovered
 # from the tree automatically and use the per-kind fallback below.
 SEARCH_KEYWORDS = {
@@ -78,33 +69,6 @@ FALLBACK_KEYWORDS = {
     "comic": "one piece",
     "ebook": "Harry Potter",
 }
-
-
-def _sha256_file(path: Path) -> str | None:
-    if not path.is_file():
-        return None
-    digest = hashlib.sha256()
-    with path.open("rb") as file:
-        for chunk in iter(lambda: file.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def _audit_profile(inventory: list[dict], assets_dir: Path) -> dict:
-    """Fingerprint the samples, runner, validator, dependencies, and runtime used."""
-    return {
-        "sampleKeywords": {
-            meta["id"]: SEARCH_KEYWORDS.get(meta["id"], FALLBACK_KEYWORDS.get(meta.get("kind"), ""))
-            for meta in inventory
-        },
-        "runnerSha256": _sha256_file(RUNNER),
-        "epubValidatorSha256": _sha256_file(ROOT / "tools" / "validate_epub.py"),
-        "packageLockSha256": _sha256_file(ROOT / "package-lock.json"),
-        "runtimeAssetsSha256": {
-            name: _sha256_file(assets_dir / name)
-            for name in RUNTIME_ASSETS
-        },
-    }
 
 
 def _redact_urls(text: str) -> str:
@@ -341,6 +305,10 @@ def _summarize_result(meta: dict, data: dict) -> dict:
             "reason": "Do not attempt an automated repair for an access or upstream blocker",
             "evidence": blocker_evidence[:8],
         }
+        for check in checks.values():
+            if check["status"] == "failed":
+                check["status"] = "blocked"
+                check["reason"] = "Access or upstream availability prevented this check"
 
     statuses = {check["status"] for check in checks.values()}
     if blocker_evidence or challenge_page:
@@ -362,6 +330,44 @@ def _summarize_result(meta: dict, data: dict) -> dict:
         "checks": checks,
         "requestTrace": trace,
     }
+
+
+def _report_source(source: dict) -> dict:
+    checks = {
+        name: check.get("status", "blocked")
+        for name, check in sorted((source.get("checks") or {}).items())
+        if isinstance(check, dict)
+    }
+    report = {
+        "id": source["id"],
+        "kind": source.get("kind", "unknown"),
+        "runtime": source.get("runtime", "unknown"),
+        "status": source["status"],
+        "checks": checks,
+    }
+    reason = str(source.get("reason") or "")
+    if "Venera runtime assets are unavailable" in reason:
+        report["blocker"] = "runtime_assets_unavailable"
+    elif "Native adapter cannot be executed" in reason:
+        report["blocker"] = "native_runtime_unavailable"
+    elif "requires user authentication" in reason:
+        report["blocker"] = "authentication_required"
+    elif "legacy-only source" in reason:
+        report["blocker"] = "legacy_adapter_unavailable"
+    elif "missing" in reason and "meta.json" in reason:
+        report["blocker"] = "invalid_metadata"
+    elif source["status"] == "blocked" and reason:
+        report["blocker"] = "environment_or_capability_blocked"
+    return report
+
+
+def _check_status_counts(sources: list[dict]) -> dict:
+    counts: dict[str, dict[str, int]] = {}
+    for source in sources:
+        for name, status in source.get("checks", {}).items():
+            by_status = counts.setdefault(name, {})
+            by_status[status] = by_status.get(status, 0) + 1
+    return {name: counts[name] for name in sorted(counts)}
 
 
 def audit_one(meta: dict, assets_dir: Path, timeout: int) -> dict:
@@ -438,7 +444,7 @@ def _write_step_summary(report: dict, output: Path) -> None:
         return value.replace("|", "\\|").replace("\r", " ").replace("\n", " ").replace("`", "'")
 
     lines = [
-        "## Book-source health check",
+        "## Read-only source health",
         "",
         f"- Sources: **{report['summary']['total']}**",
         f"- Passed: **{report['summary']['passed']}**",
@@ -446,25 +452,28 @@ def _write_step_summary(report: dict, output: Path) -> None:
         f"- Blocked: **{report['summary']['blocked']}**",
         f"- Not applicable: **{report['summary']['not_applicable']}**",
         "",
-        "| Source | Kind | Status | Checks / reason |",
-        "| --- | --- | --- | --- |",
+        "### Check status counts",
+        "",
+        "| Check | Passed | Failed | Blocked | Not supported |",
+        "| --- | ---: | ---: | ---: | ---: |",
     ]
-    for source in report["sources"]:
-        if source.get("reason"):
-            details = source["reason"]
-        else:
-            parts = []
-            for name, check in source.get("checks", {}).items():
-                part = f"{name}: {check['status']}"
-                if check.get("evidence"):
-                    part += " " + json.dumps(check["evidence"], ensure_ascii=False, separators=(",", ":"))
-                if check.get("reason"):
-                    part += f" ({check['reason']})"
-                parts.append(part)
-            details = "; ".join(parts)
+    for name, counts in report.get("check_status_counts", {}).items():
         lines.append(
-            f"| `{cell(source['id'])}` | {cell(str(source.get('kind', 'unknown')))} "
-            f"| {cell(source['status'])} | {cell(details)} |"
+            f"| {name} | {counts.get('passed', 0)} | {counts.get('failed', 0)} "
+            f"| {counts.get('blocked', 0)} | {counts.get('not_supported', 0)} |"
+        )
+    lines.extend([
+        "",
+        "| Source | Kind | Status | Check statuses |",
+        "| --- | --- | --- | --- |",
+    ])
+    for source in report["sources"]:
+        details = "; ".join(f"{name}: {status}" for name, status in source.get("checks", {}).items())
+        if source.get("blocker"):
+            details = source["blocker"]
+        lines.append(
+            f"| `{cell(str(source['id']))}` | {cell(str(source.get('kind', 'unknown')))} "
+            f"| {source['status']} | {cell(details)} |"
         )
     with output.open("a", encoding="utf-8") as file:
         file.write("\n".join(lines) + "\n")
@@ -520,12 +529,12 @@ def main(argv: list[str] | None = None) -> int:
         "blocked": sum(result["status"] == "blocked" for result in sources),
         "not_applicable": sum(result["status"] == "not_applicable" for result in sources),
     }
+    report_sources = [_report_source(source) for source in sources]
     report = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
-        "sourceInventory": "v6/sources + runtime-v5/sources",
-        "auditProfile": _audit_profile(inventory, args.assets_dir),
         "summary": summary,
-        "sources": sources,
+        "check_status_counts": _check_status_counts(report_sources),
+        "sources": report_sources,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

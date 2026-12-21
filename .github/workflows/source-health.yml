@@ -53,9 +53,7 @@ jobs:
             --app-checkout ciallo-reader-app \
             --archive "$RUNNER_TEMP/ciallo-reader-v1.9.14.2-venera.zip" \
             --assets-dir "$RUNNER_TEMP/venera-app-assets" \
-            | tee "$RUNNER_TEMP/venera-assets-evidence.json"
-          archive_sha="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["archiveSha256"])' "$RUNNER_TEMP/venera-assets-evidence.json")"
-          echo "archive_sha256=$archive_sha" >> "$GITHUB_OUTPUT"
+            > /dev/null
 
       - name: Install locked Node.js dependencies
         id: dependencies
@@ -84,7 +82,6 @@ jobs:
       - name: Report runtime provenance and environment status
         if: always()
         env:
-          ARCHIVE_SHA256: ${{ steps.runtime.outputs.archive_sha256 }}
           RUNTIME_OUTCOME: ${{ steps.runtime.outcome }}
           DEPENDENCY_OUTCOME: ${{ steps.dependencies.outcome }}
           APP_COMMIT: 9ee115980d4551b0dd868fa67342ae111aa04547
@@ -94,7 +91,7 @@ jobs:
             echo "- Ciallo Reader: v1.9.14.2 (versionCode 319), commit \`$APP_COMMIT\`"
             echo "- Venera runtime source: this pinned app's \`app/src/main/assets/venera\`; no third-party archive or secrets"
             if [ "$RUNTIME_OUTCOME" = "success" ] && [ "$DEPENDENCY_OUTCOME" = "success" ]; then
-              echo "- Deterministic local archive SHA-256: \`$ARCHIVE_SHA256\`"
+              echo "- Runtime assets and locked dependencies: **ready**"
             else
               echo "- Runtime/dependency preparation: **environment blocked** (runtime: \`$RUNTIME_OUTCOME\`, dependencies: \`$DEPENDENCY_OUTCOME\`); live JavaScript sources are not reported as broken"
             fi

@@ -101,6 +101,21 @@ class TestSourceChecks(unittest.TestCase):
         self.assertEqual("blocked", result["status"])
         self.assertEqual("blocked", result["checks"]["access_or_upstream"]["status"])
 
+    def test_network_failure_blocks_unreached_stages_instead_of_marking_them_broken(self):
+        data = {
+            "requestTrace": [{
+                "url": "https://example.test/search",
+                "error": "getaddrinfo ENOTFOUND example.test",
+            }],
+            "error": "TypeError: fetch failed",
+        }
+        result = live_audit_all_sources._summarize_result(self.novel_meta(), data)
+        self.assertEqual("blocked", result["status"])
+        self.assertEqual("blocked", result["checks"]["search"]["status"])
+        self.assertEqual("blocked", result["checks"]["detail_and_catalog"]["status"])
+        self.assertEqual("blocked", result["checks"]["online_read"]["status"])
+        self.assertEqual("blocked", result["checks"]["original_download"]["status"])
+
     def test_missing_engine_assets_are_explicitly_blocked(self):
         meta = {**self.novel_meta(), "loginRequired": False}
         with tempfile.TemporaryDirectory() as temp:
@@ -122,6 +137,49 @@ class TestSourceChecks(unittest.TestCase):
         self.assertEqual(0, result)
         self.assertEqual({"total": 1, "passed": 0, "failed": 0, "blocked": 1, "not_applicable": 0}, report["summary"])
         self.assertEqual("blocked", report["sources"][0]["status"])
+        self.assertEqual("runtime_assets_unavailable", report["sources"][0]["blocker"])
+
+    def test_published_report_contains_only_source_and_check_statuses(self):
+        source = {
+            "id": "public_source",
+            "kind": "comic",
+            "runtime": "js",
+            "status": "blocked",
+            "reason": "access challenge at https://example.test/private?token=secret",
+            "requestTrace": [{"url": "https://example.test/private?token=secret", "preview": "private body"}],
+            "checks": {
+                "search": {
+                    "status": "passed",
+                    "evidence": {"resultCount": 3},
+                    "reason": "details",
+                },
+                "original_image_quality": {
+                    "status": "blocked",
+                    "reason": "quality cannot be proven",
+                },
+            },
+        }
+        report_source = live_audit_all_sources._report_source(source)
+        report_text = json.dumps(report_source)
+        self.assertEqual(
+            {
+                "id": "public_source",
+                "kind": "comic",
+                "runtime": "js",
+                "status": "blocked",
+                "checks": {"original_image_quality": "blocked", "search": "passed"},
+                "blocker": "environment_or_capability_blocked",
+            },
+            report_source,
+        )
+        self.assertNotIn("requestTrace", report_text)
+        self.assertNotIn("example.test", report_text)
+        self.assertNotIn("private body", report_text)
+        self.assertNotIn("evidence", report_text)
+        self.assertEqual(
+            {"original_image_quality": {"blocked": 1}, "search": {"passed": 1}},
+            live_audit_all_sources._check_status_counts([report_source]),
+        )
 
     def test_comic_requires_a_valid_downloaded_page_image(self):
         meta = {**self.novel_meta(), "kind": "comic", "supportsDownload": False}
@@ -394,10 +452,20 @@ class TestRepairRegressionGate(unittest.TestCase):
         self.assertNotIn("copilot-requests:", workflow)
         self.assertNotIn("pull-requests: write", workflow)
         self.assertNotIn("contents: write", workflow)
+        self.assertNotIn("secrets.", workflow)
         self.assertNotIn("jobs:\n  repair:", workflow)
         self.assertNotIn("source_repair.py", workflow)
         self.assertIn("roxycon-dev/Ciallo-Reader", workflow)
         self.assertIn(package_venera_assets.APP_COMMIT, workflow)
+        self.assertNotIn("tee ", workflow)
+        self.assertNotIn("archive_sha256", workflow)
+
+        build_workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/v6.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn(".github/workflows/source-health.yml", build_workflow)
+        self.assertNotIn("tools/live_audit_all_sources.py", build_workflow)
+        self.assertNotIn("tools/source_repair.py", build_workflow)
 
 
 class TestAuthorizedRuntimePackaging(unittest.TestCase):
