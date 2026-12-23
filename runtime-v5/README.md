@@ -51,3 +51,7 @@ python -B -m unittest discover -s tests
 38 个既有 ID 沿用原来的用户数据。nativeNovel、nativeComic 与 comicSearch 控制对应解析器已支持的字段。scoped 表示沿用受限请求和账户策略。comicPayload 控制 JS 接口返回后的搜索列表、标题、章节、图集模式、图片数组与发现分页映射。它不能改变旧 JS 内部的请求、签名或解密。旧 Venera 源仍依赖设备已有的适配器，规则同步不会自动执行仓库脚本。录入映射不能证明上游可访问。
 
 可把适配公开网页的旧源整行替换成同 ID、同类型的 publicAdapter。先验证旧书架里的作品和章节路径与新规则一致。仅新增发现时优先使用 directory。通用规则没有覆盖登录、收费内容或专有解码。不要把仓库的源数当成全站实测通过的数量。
+
+## 爱丽丝书屋线路
+
+`alicesw` 的 `nativeNovel.hosts` 是逗号分隔的线路域名列表（App 线路池优先读取它），`nativeNovel.publish` 是逗号分隔的 https 发布页列表（App 会自动从这些页面发现新线路）。修改 `sources/alicesw/rule.json` 后运行 `python -B tools/runtime_v5.py`，App 同步目录即可生效，无需更新 App。App 同时支持用户在书源管理的「节点」中选择线路或添加自定义线路。

@@ -1,16 +1,22 @@
 class AliceSwSource extends NovelSource {
     name = "爱丽丝书屋"
     key = "alicesw"
-    version = "2.0.0"
-    url = "https://alicesw4.homes"
+    version = "2.1.0"
+    url = "https://www.alicesw.homes"
 
     _hosts = [
-        "https://alicesw4.homes",
+        "https://www.alicesw.homes",
+        "https://www.alicesw5.homes",
+        "https://alicesw.homes",
         "https://alicesw5.homes",
         "https://alicesw2.homes",
-        "https://alicesw6.homes",
-        "https://www.alicesw.tw",
+        "https://www.alicesw2.homes",
+        "https://alicesw3.homes",
+        "https://www.alicesw1.homes",
         "https://alicesw1.homes",
+        "https://alicesw4.homes",
+        "https://www.alicesw.tw",
+        "https://www.alicesw8.homes",
         "https://www.alicesw.com"
     ]
     _tickets = {}
@@ -95,7 +101,7 @@ class AliceSwSource extends NovelSource {
         let lastErr = null;
         const startHost = this.loadData("active_host");
         const list = startHost ? [startHost, ...this._hosts.filter(h => h !== startHost)] : this._hosts;
-        for (const base of list.slice(0, 5)) {
+        for (const base of list) {
             try {
                 const res = await Network.get(base + pathAndQuery, this._headers(base));
                 if (res.status === 200) {
@@ -165,7 +171,7 @@ class AliceSwSource extends NovelSource {
             let lastErr = null;
             const startHost = this.loadData("active_host");
             const list = startHost ? [startHost, ...this._hosts.filter(h => h !== startHost)] : this._hosts;
-            for (const base of list.slice(0, 4)) {
+            for (const base of list) {
                 try {
                     let token = await this._ensureTicket(base, false);
                     for (let attempt = 0; attempt < 2; attempt++) {

@@ -9,6 +9,8 @@
     "discoverCategoryListKey": "data",
     "discoverTitleKey": "title",
     "discoverHeatCardClass": "book-feature",
-    "discoverHeatIdKey": "id"
+    "discoverHeatIdKey": "id",
+    "hosts": "www.alicesw.homes,www.alicesw5.homes,alicesw.homes,alicesw5.homes,alicesw2.homes,www.alicesw2.homes,alicesw3.homes,www.alicesw1.homes,alicesw1.homes,alicesw4.homes,www.alicesw.tw,www.alicesw8.homes,www.alicesw.com",
+    "publish": "https://alicesw.net/,https://alicesw.click/,https://www.alicesw.quest/,https://alicesw.club/,https://alicesw.me/"
   }
 }
