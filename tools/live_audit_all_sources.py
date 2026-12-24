@@ -16,8 +16,10 @@ from urllib.parse import urlsplit, urlunsplit
 
 try:
     from .native_source_contract import audit_native_contract, PINNED_APP_COMMIT
+    from .source_connectivity import audit_source_connectivity
 except ImportError:
     from native_source_contract import audit_native_contract, PINNED_APP_COMMIT
+    from source_connectivity import audit_source_connectivity
 
 ROOT = Path(__file__).resolve().parent.parent
 V6_SOURCES = ROOT / "v6" / "sources"
@@ -393,6 +395,15 @@ def _report_source(source: dict) -> dict:
         "status": source["status"],
         "checks": checks,
     }
+    connection = (source.get("checks") or {}).get("connectivity")
+    if isinstance(connection, dict):
+        evidence = connection.get("evidence") or {}
+        report["connectivity"] = {
+            "status": connection["status"],
+            "reason": connection.get("reason", "connectivity_probe_error"),
+            "endpointMapped": bool(evidence.get("endpointMapped")),
+            "attempted": bool(evidence.get("endpointMapped")),
+        }
     reason = str(source.get("reason") or "")
     if source["status"] == "blocked" and not checks:
         report["checks"] = {name: "blocked" for name in ("search", "detail_and_catalog", "online_read_or_file", "download", "discovery")}
@@ -565,6 +576,38 @@ def audit_one(meta: dict, assets_dir: Path, timeout: int, native_observations: d
     return _summarize_result(meta, data)
 
 
+def audit_with_connectivity(meta: dict, assets_dir: Path, timeout: int,
+                            native_observations: dict | None = None) -> dict:
+    """Daily coverage: every ID has an explicit endpoint check, even gated sources."""
+    app_checkout = os.environ.get("CIALLO_APP_CHECKOUT")
+    try:
+        connection = audit_source_connectivity(
+            meta, V6_SOURCES, Path(app_checkout) if app_checkout else None,
+        )
+    except Exception:
+        connection = {"status": "blocked", "reason": "connectivity_probe_error",
+                      "evidence": {"endpointMapped": False}}
+    if "blocker" in meta or "metadata_error" in meta:
+        result = {"id": meta["id"], "kind": meta.get("kind", "unknown"),
+                  "runtime": meta.get("runtime", "unknown"), "status": "blocked",
+                  "reason": meta.get("blocker") or meta.get("metadata_error")}
+    else:
+        try:
+            result = audit_one(meta, assets_dir, timeout, native_observations)
+        except Exception:
+            result = {"id": meta["id"], "kind": meta.get("kind", "unknown"),
+                      "runtime": meta.get("runtime", "unknown"), "status": "blocked",
+                      "reason": "Audit runtime exception; other sources were still checked"}
+    checks = dict(result.get("checks") or {})
+    if result["status"] == "blocked" and not checks:
+        checks.update({name: {"status": "blocked"} for name in
+                       ("search", "detail_and_catalog", "online_read_or_file", "download", "discovery")})
+    checks["connectivity"] = connection
+    # A root HEAD restriction cannot prove a parser is broken. Keep genuine
+    # full-path results independent, and report connection status separately.
+    return {**result, "checks": checks}
+
+
 def _write_step_summary(report: dict, output: Path) -> None:
     def cell(value: str) -> str:
         return value.replace("|", "\\|").replace("\r", " ").replace("\n", " ").replace("`", "'")
@@ -577,6 +620,7 @@ def _write_step_summary(report: dict, output: Path) -> None:
         f"- Failed: **{report['summary']['failed']}**",
         f"- Blocked: **{report['summary']['blocked']}**",
         f"- Not applicable: **{report['summary']['not_applicable']}**",
+        f"- Source entry connectivity attempts: **{report.get('connectivity_coverage', {}).get('attempted', 0)}** / **{report.get('connectivity_coverage', {}).get('active', 0)}** active source IDs",
         "",
         "### Check status counts",
         "",
@@ -596,7 +640,9 @@ def _write_step_summary(report: dict, output: Path) -> None:
     for source in report["sources"]:
         details = "; ".join(f"{name}: {status}" for name, status in source.get("checks", {}).items())
         if source.get("blocker"):
-            details = source["blocker"]
+            details = f"{source['blocker']}; {details}"
+        if source.get("connectivity"):
+            details += f"; connection reason: {source['connectivity']['reason']}"
         lines.append(
             f"| `{cell(str(source['id']))}` | {cell(str(source.get('kind', 'unknown')))} "
             f"| {source['status']} | {cell(details)} |"
@@ -632,20 +678,9 @@ def main(argv: list[str] | None = None) -> int:
     sources: list[dict] = []
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         futures = {
-            pool.submit(audit_one, meta, args.assets_dir, args.timeout, native_rows.get(meta["id"])): meta
+            pool.submit(audit_with_connectivity, meta, args.assets_dir, args.timeout, native_rows.get(meta["id"])): meta
             for meta in inventory
-            if "blocker" not in meta and "metadata_error" not in meta
         }
-        sources.extend(
-            {
-                "id": meta["id"],
-                "kind": meta.get("kind", "unknown"),
-                "status": "blocked",
-                "reason": meta.get("blocker") or meta.get("metadata_error"),
-            }
-            for meta in inventory
-            if "blocker" in meta or "metadata_error" in meta
-        )
         for future in as_completed(futures):
             sources.append(future.result())
 
@@ -662,6 +697,10 @@ def main(argv: list[str] | None = None) -> int:
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "summary": summary,
         "check_status_counts": _check_status_counts(report_sources),
+        "connectivity_coverage": {
+            "active": sum(meta.get("status", "active") == "active" for meta in inventory),
+            "attempted": sum(bool((row.get("connectivity") or {}).get("attempted")) for row in report_sources),
+        },
         "sources": report_sources,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)

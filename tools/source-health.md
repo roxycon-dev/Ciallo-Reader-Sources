@@ -30,9 +30,9 @@ source check failures remain visible as failures.
 The App bundles the runtime under `app/src/main/assets/venera/`. Its
 `README.txt` identifies `_venera_.js` as the unmodified Venera JS library from
 `venera-app/venera-configs` and retains its GPL-3.0 notice. This audit uses the
-authorized Ciallo Reader **v1.9.14.2 (versionCode 319)** snapshot at commit
-`9ee115980d4551b0dd868fa67342ae111aa04547`; it does not fetch a third-party
-archive or use secrets. This is an exact App snapshot, not a separately
+authorized Ciallo Reader **v1.9.15-based, unreleased PR #19 parser-fix candidate (versionCode 320)** snapshot at commit
+`e4f98f19c466584eb886e45e58c826d1d449ced1`; it does not fetch a third-party
+archive or use secrets. The published v1.9.15 parser rejects the current AliceSw route list; this exact candidate fixes that decoder without changing source scripts. Keep this candidate status visible until App PR #19 is merged/released. The Venera assets are byte-identical to released v1.9.15. This is an exact App snapshot, not a separately
 published Venera upstream version (the bundled README names an upstream
 `@main` URL rather than an immutable upstream tag).
 
@@ -56,10 +56,10 @@ from this source repository:
 
 ```sh
 git clone --filter=blob:none https://github.com/roxycon-dev/Ciallo-Reader.git /tmp/ciallo-reader-app
-git -C /tmp/ciallo-reader-app checkout --detach 9ee115980d4551b0dd868fa67342ae111aa04547
+git -C /tmp/ciallo-reader-app checkout --detach e4f98f19c466584eb886e45e58c826d1d449ced1
 python3 -B tools/package_venera_assets.py \
   --app-checkout /tmp/ciallo-reader-app \
-  --archive /tmp/ciallo-reader-v1.9.14.2-venera.zip \
+  --archive /tmp/ciallo-reader-v1.9.15-venera.zip \
   --assets-dir /tmp/venera-app-assets
 ```
 
@@ -71,11 +71,24 @@ failures.
 
 ## Coverage and sample selection
 
-The audit enumerates all v6 IDs and legacy-only IDs. Registry entries with
+The audit enumerates all v6 IDs and legacy-only IDs. Every currently active
+source ID receives a separate anonymous HTTPS entry connectivity result (even
+when its content operations require login or age verification). The current
+inventory has 40 IDs: 39 active mapped origins and one removed. Shared service
+origins reuse a single bounded HEAD request; removed sources are explicitly
+not applicable. The probe verifies public DNS/TLS, sends HEAD to the configured
+origin, and reads only the HTTP status line. It does not follow redirects,
+retrieve page bodies, supply credentials, or work around verification. New
+IDs enter the inventory automatically; an unrecognized endpoint is explicitly
+blocked with a reason rather than omitted. The daily summary shows active
+IDs and the count for which a connection was attempted. This is independent
+of actual search, reading and download results.
+
+Registry entries with
 `runtime: native` are checked against the v6 manifest and pinned App's
 registration/materializer files. Matching the App's native routing is a static
 contract check, not a live pass. Native companion scripts are not installed
-as JavaScript by App v1.9.14.2. The separate GitHub JVM job uses the actual App
+as JavaScript by App v1.9.15. The separate GitHub JVM job uses the actual App
 constructors, SourceManager, v6 manifest and verified runtime-v5 catalog. On PRs
 it runs offline registration/classification tests only; on main it executes
 permitted public native metadata probes, emits a status-only report, and the

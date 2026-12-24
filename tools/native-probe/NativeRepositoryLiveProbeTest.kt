@@ -472,7 +472,7 @@ class NativeRepositoryLiveProbeTest {
             }
             output.parentFile?.mkdirs()
             output.writeText(JSONObject().put("schemaVersion", 1)
-                .put("nativeAppCommit", "9ee115980d4551b0dd868fa67342ae111aa04547")
+                .put("nativeAppCommit", "e4f98f19c466584eb886e45e58c826d1d449ced1")
                 .put("setupStatus", setupStatus.label).put("complete", complete).put("sources", reports).toString())
         }
 

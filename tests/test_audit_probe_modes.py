@@ -101,6 +101,31 @@ class AuditProbeModeTests(unittest.TestCase):
         result = audit.combine_native_result(contract, {"search": "passed"})
         self.assertEqual("failed", result["status"])
 
+    def test_default_daily_inventory_visits_every_active_and_removed_id(self):
+        inventory = audit.discover_sources()
+        active = [row for row in inventory if row.get("status") == "active"]
+        self.assertTrue(active)
+        self.assertTrue(any(row.get("adult") for row in active))
+        self.assertTrue(any(row.get("loginRequired") for row in active))
+        output = self.root / "all.json"
+        def connection(meta, *_args):
+            on = meta.get("status") == "active"
+            return {"status": "passed" if on else "not_applicable",
+                    "reason": "anonymous_head_succeeded" if on else "source_removed",
+                    "evidence": {"endpointMapped": on}}
+        def operations(meta, *_args):
+            return {"id": meta["id"], "kind": meta["kind"], "runtime": meta["runtime"],
+                    "status": "blocked" if meta.get("status") == "active" else "not_applicable"}
+        with mock.patch.object(audit, "audit_source_connectivity", side_effect=connection) as head, \
+             mock.patch.object(audit, "audit_one", side_effect=operations):
+            self.assertEqual(0, audit.main(["--assets-dir", str(self.assets), "--output", str(output)]))
+        report = json.loads(output.read_text())
+        self.assertEqual(len(inventory), head.call_count)
+        self.assertEqual({row["id"] for row in inventory}, {row["id"] for row in report["sources"]})
+        self.assertEqual({"active": len(active), "attempted": len(active)}, report["connectivity_coverage"])
+        self.assertTrue(all("connectivity" in row["checks"] for row in report["sources"]))
+        self.assertEqual(0, report["summary"]["passed"])
+
     def test_native_workflow_requires_main_for_live_and_keeps_read_only_permissions(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/source-health.yml").read_text()
         self.assertIn("NativeRepositoryLiveProbeTest", workflow)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit the v6 native-source ownership boundary without making site requests.
 
-The v1.9.14.2 App fetches/materializes JS entries only; a companion script next
+The v1.9.15-based App candidate fetches/materializes JS entries only; a companion script next
 to a native meta.json is therefore not the installed adapter. Exact, reviewed
 Git blob identities for that App's native registration code are checked before
 reporting a static contract pass. This cannot prove Android execution, search,
@@ -15,14 +15,15 @@ import hashlib
 import json
 from pathlib import Path
 
-PINNED_APP_COMMIT = "9ee115980d4551b0dd868fa67342ae111aa04547"
+PINNED_APP_COMMIT = "e4f98f19c466584eb886e45e58c826d1d449ced1"
 JAVA = "app/src/main/java/com/example/"
 APP_BLOBS = {
     "library/LibraryViewModel.kt": "039eea598324590cdf74adf18cd59bf7deab6a29",
     "source/SourceManager.kt": "f51eb9205dad31aac706050593a0d1d02ae4ce8a",
     "source/sync/UnifiedSourceRepoFetcher.kt": "9ae4170803a1f97e063999b647d6602edabf986a",
     "source/sync/UnifiedSourceRepoRegistry.kt": "09e4664c56edbf989c336a99c1604a5e56a5a27f",
-    "source/impl/AliceSwSource.kt": "8076183cd8a792cf30548e24912a175e1b990aea",
+    "source/sync/ManagedSourceCatalog.kt": "906a26ed2c3ace562dd726bb75e5d9711fedcf76",
+    "source/impl/AliceSwSource.kt": "f7a1f4fa6629b8a7fc9ece7426eccd09e4f8eb3a",
     "source/impl/AutoNovelSource.kt": "2334033bdc68227654aedc252bf6b1106128efa0",
     "source/impl/IxdzsSource.kt": "942797994e714b1345b1a5a51430aa866fdef73c",
     "source/impl/MangaDexSource.kt": "a3bf820be2268fa9e226119a13e27421524ba720",
@@ -38,6 +39,7 @@ COMMON = (
     "source/SourceManager.kt",
     "source/sync/UnifiedSourceRepoFetcher.kt",
     "source/sync/UnifiedSourceRepoRegistry.kt",
+    "source/sync/ManagedSourceCatalog.kt",
 )
 # Reviewed against the exact blobs above: LibraryViewModel registers direct
 # native classes plus PublicNovelSources.all and additionalNovelSources;

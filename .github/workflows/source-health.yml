@@ -36,7 +36,7 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           repository: roxycon-dev/Ciallo-Reader
-          ref: 9ee115980d4551b0dd868fa67342ae111aa04547
+          ref: e4f98f19c466584eb886e45e58c826d1d449ced1
           path: ciallo-native-app
           persist-credentials: false
       - name: Set up JDK
@@ -65,7 +65,7 @@ jobs:
           JAVA_TOOL_OPTIONS: -Drobolectric.conscryptMode=OFF
         run: |
           set -euo pipefail
-          test "$(git -C ciallo-native-app rev-parse HEAD)" = 9ee115980d4551b0dd868fa67342ae111aa04547
+          test "$(git -C ciallo-native-app rev-parse HEAD)" = e4f98f19c466584eb886e45e58c826d1d449ced1
           cp tools/native-probe/NativeRepositoryRegistrationProbeTest.kt tools/native-probe/NativeRepositoryLiveProbeTest.kt \
             ciallo-native-app/app/src/test/java/com/example/source/sync/
           cd ciallo-native-app
@@ -81,7 +81,22 @@ jobs:
             fi
             if [ "$delay" -eq 0 ] || ! grep -Eqi 'Received status code (429|5[0-9][0-9])|Read timed out|Connect timed out|Connection reset' "$log"; then
               # On a live run never print response bodies or source URLs from raw logs.
-              if [ "$CIALLO_NATIVE_LIVE" = 0 ]; then tail -150 "$log"; fi
+              if [ "$CIALLO_NATIVE_LIVE" = 0 ]; then
+                # Print the actual failing tests, not merely Gradle's final stack trace.
+                # This branch is offline; no real site response or user data exists.
+                grep -E '(^e: | > .* FAILED|tests completed|^FAILURE:|^\* What went wrong:)' "$log" | tail -100 || true
+                python3 - <<'PYCODE'
+          import pathlib
+          import xml.etree.ElementTree as ET
+          reports = pathlib.Path("app/build/test-results/testDebugUnitTest")
+          for path in sorted(reports.glob("TEST-*.xml")):
+              for case in ET.parse(path).getroot().iter("testcase"):
+                  for failure in list(case.findall("failure")) + list(case.findall("error")):
+                      print(f"{case.get('classname')}.{case.get('name')}: {failure.get('type', '')}: {str(failure.get('message', ''))[:450]}")
+                      for line in (failure.text or "").splitlines()[:12]:
+                          print(line[:450])
+          PYCODE
+              fi
               echo "::error::Pinned App JVM probe failed. The source report, if generated, is uploaded separately."
               exit 1
             fi
@@ -115,7 +130,7 @@ jobs:
         continue-on-error: true
         with:
           repository: roxycon-dev/Ciallo-Reader
-          ref: 9ee115980d4551b0dd868fa67342ae111aa04547
+          ref: e4f98f19c466584eb886e45e58c826d1d449ced1
           path: ciallo-reader-app
           sparse-checkout: |
             app/src/main/assets/venera
@@ -134,7 +149,7 @@ jobs:
           set -euo pipefail
           python3 -B tools/package_venera_assets.py \
             --app-checkout ciallo-reader-app \
-            --archive "$RUNNER_TEMP/ciallo-reader-v1.9.14.2-venera.zip" \
+            --archive "$RUNNER_TEMP/ciallo-reader-v1.9.15-venera.zip" \
             --assets-dir "$RUNNER_TEMP/venera-app-assets" \
             > /dev/null
 
@@ -186,11 +201,11 @@ jobs:
         env:
           RUNTIME_OUTCOME: ${{ steps.runtime.outcome }}
           DEPENDENCY_OUTCOME: ${{ steps.dependencies.outcome }}
-          APP_COMMIT: 9ee115980d4551b0dd868fa67342ae111aa04547
+          APP_COMMIT: e4f98f19c466584eb886e45e58c826d1d449ced1
         run: |
           {
             echo "## Read-only runtime provenance"
-            echo "- Ciallo Reader: v1.9.14.2 (versionCode 319), commit \`$APP_COMMIT\`"
+            echo "- Ciallo Reader: v1.9.15-based unreleased PR #19 candidate (versionCode 320), commit \`$APP_COMMIT\`"
             echo "- Venera runtime source: this pinned app's \`app/src/main/assets/venera\`; no third-party archive or secrets"
             if [ "$RUNTIME_OUTCOME" = "success" ] && [ "$DEPENDENCY_OUTCOME" = "success" ]; then
               echo "- Runtime assets and locked dependencies: **ready**"

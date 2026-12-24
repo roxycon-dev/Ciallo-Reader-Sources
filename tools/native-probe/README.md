@@ -12,7 +12,7 @@ It never calls source methods that retrieve books, login, browse, or download.
 It is **not** a live test; no live health check should turn green as a result.
 
 Run from a disposable checkout of Ciallo-Reader at commit
-`9ee115980d4551b0dd868fa67342ae111aa04547` (App v1.9.14.2).
+`e4f98f19c466584eb886e45e58c826d1d449ced1` (unreleased App v1.9.15-based PR #19 parser-fix candidate).
 A full Android checkout, JDK 21, and SDK/Gradle build dependencies are required;
 the lightweight Venera asset checkout used by the daily workflow cannot run
 this test. Use a fresh runner without source/user credentials. Example:
@@ -21,7 +21,7 @@ this test. Use a fresh runner without source/user credentials. Example:
 # In the source catalog checkout:
 CATALOG_ROOT="$PWD"
 # APP_CHECKOUT must point to a separate, disposable checkout of the pinned App.
-test "$(git -C "$APP_CHECKOUT" rev-parse HEAD)" = 9ee115980d4551b0dd868fa67342ae111aa04547
+test "$(git -C "$APP_CHECKOUT" rev-parse HEAD)" = e4f98f19c466584eb886e45e58c826d1d449ced1
 cp tools/native-probe/NativeRepositoryRegistrationProbeTest.kt \
   "$APP_CHECKOUT/app/src/test/java/com/example/source/sync/"
 (
@@ -84,7 +84,7 @@ into the disposable pinned App checkout and running:
 
 ```sh
 CATALOG_ROOT="$PWD"
-test "$(git -C "$APP_CHECKOUT" rev-parse HEAD)" = 9ee115980d4551b0dd868fa67342ae111aa04547
+test "$(git -C "$APP_CHECKOUT" rev-parse HEAD)" = e4f98f19c466584eb886e45e58c826d1d449ced1
 for probe in NativeRepositoryRegistrationProbeTest NativeRepositoryLiveProbeTest; do
   cp "tools/native-probe/$probe.kt" "$APP_CHECKOUT/app/src/test/java/com/example/source/sync/"
 done
@@ -102,29 +102,12 @@ done
 The live method is skipped in PR mode; the classifier/identity test and
 registration test and exact local v5 verification/v6 store-materialization test still run.
 The latter uses a transport that throws on any attempted request. This requires the same Android SDK/JDK as the
-App's JVM tests, not an emulator. Run actual live checks only from the
-reviewed default branch scheduled/manual job. For a one-source diagnostic,
-set `CIALLO_NATIVE_SOURCE` to the source ID; omit it to audit eligible native
-entries:
+App's JVM tests, not an emulator.
 
-```sh
-(
-  cd "$APP_CHECKOUT"
-  export CIALLO_NATIVE_LIVE=1
-  export CIALLO_NATIVE_MANIFEST="$CATALOG_ROOT/v6/manifest.json"
-  export CIALLO_NATIVE_RUNTIME_V5="$CATALOG_ROOT/runtime-v5/catalog.json"
-  export CIALLO_NATIVE_SAMPLES="$CATALOG_ROOT/tools/live_probe_samples.json"
-  export CIALLO_NATIVE_OUTPUT="$RUNNER_TEMP/native-source-health.json"
-  # Optional: export CIALLO_NATIVE_SOURCE=mangadex
-  bash gradlew :app:testDebugUnitTest \
-    --tests com.example.source.sync.NativeRepositoryLiveProbeTest \
-    --no-daemon
-)
-```
-
-Status-only JSON uses schemaVersion 1, pinned nativeAppCommit, setupStatus,
-complete, and sources, each with an ID, kind, runtime, overall status and
-stage-status map. Partial output is refreshed after each source. A report
-with complete=false or setupStatus other than passed is an infrastructure
-failure, not a completed source audit. Passing a metadata stage never
-makes a blocked/full untested native source pass.
+**Current-release compatibility finding:** released v1.9.15
+(`f939bd3aa5f031400e5dd33af0e2c14c3e676937`) rejects the current AliceSw
+host list in the generic 120-character field reader. App PR #19 fixes the
+bounded reader while retaining downstream validation. The native probe is
+pinned to that exact **unreleased candidate**; the offline catalog test must
+pass against the current repository before claiming native runtime readiness.
+This does not certify the older released APK.
