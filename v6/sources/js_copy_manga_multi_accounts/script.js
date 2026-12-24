@@ -346,7 +346,7 @@ class CopyManga extends ComicSource {
 
         this._clearMergeState();
 
-        this.refreshSearchApi()
+        this.refreshSearchApi().catch(() => {})
 
         this.refreshAppApi().catch(() => {})
 

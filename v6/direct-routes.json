@@ -1,6 +1,6 @@
 {
   "schema": "ciallo-direct-routes/v1",
-  "revision": 2,
+  "revision": 3,
   "routes": [
     {
       "id": "pixiv",
@@ -64,7 +64,6 @@
         "e-hentai.org",
         "exhentai.org",
         "forums.e-hentai.org",
-        "ehgt.org",
         "s.exhentai.org"
       ],
       "edgeIps": [
@@ -77,7 +76,6 @@
         "e-hentai.org",
         "exhentai.org",
         "forums.e-hentai.org",
-        "ehgt.org",
         "s.exhentai.org"
       ],
       "mode": "replace",
@@ -103,8 +101,18 @@
       "id": "nhentai",
       "hosts": [
         "nhentai.net",
+        "i.nhentai.net",
+        "i2.nhentai.net",
         "i3.nhentai.net",
-        "t3.nhentai.net"
+        "i4.nhentai.net",
+        "i5.nhentai.net",
+        "i7.nhentai.net",
+        "t.nhentai.net",
+        "t2.nhentai.net",
+        "t3.nhentai.net",
+        "t4.nhentai.net",
+        "t5.nhentai.net",
+        "t7.nhentai.net"
       ],
       "edgeIps": [
         "104.18.10.118",
@@ -114,8 +122,219 @@
       ],
       "quicHints": [
         "nhentai.net",
+        "i.nhentai.net",
+        "i2.nhentai.net",
         "i3.nhentai.net",
-        "t3.nhentai.net"
+        "i4.nhentai.net",
+        "i5.nhentai.net",
+        "i7.nhentai.net",
+        "t.nhentai.net",
+        "t2.nhentai.net",
+        "t3.nhentai.net",
+        "t4.nhentai.net",
+        "t5.nhentai.net",
+        "t7.nhentai.net"
+      ],
+      "mode": "replace",
+      "quicEnabled": true,
+      "verifyCertificates": true
+    },
+    {
+      "id": "copy_manga",
+      "hosts": [
+        "api.copy202601.com",
+        "www.mangacopy.com",
+        "mangacopy.com"
+      ],
+      "edgeIps": [
+        "104.18.10.118",
+        "104.18.11.118",
+        "104.18.42.239",
+        "172.64.145.1"
+      ],
+      "quicHints": [
+        "api.copy202601.com",
+        "www.mangacopy.com",
+        "mangacopy.com"
+      ],
+      "mode": "replace",
+      "quicEnabled": true,
+      "verifyCertificates": true
+    },
+    {
+      "id": "wnacg",
+      "hosts": [
+        "www.wnacg.com",
+        "wnacg.com",
+        "wn01.link",
+        "www.wn01.link",
+        "*.qy0.ru",
+        "t1.qy0.ru",
+        "t2.qy0.ru",
+        "t3.qy0.ru",
+        "t4.qy0.ru",
+        "img1.qy0.ru",
+        "img2.qy0.ru",
+        "img3.qy0.ru",
+        "img4.qy0.ru",
+        "img5.qy0.ru"
+      ],
+      "edgeIps": [
+        "104.18.10.118",
+        "104.18.11.118",
+        "104.18.42.239",
+        "172.64.145.1"
+      ],
+      "quicHints": [
+        "www.wnacg.com",
+        "wnacg.com",
+        "wn01.link",
+        "www.wn01.link",
+        "t1.qy0.ru",
+        "t2.qy0.ru",
+        "t3.qy0.ru",
+        "t4.qy0.ru",
+        "img1.qy0.ru",
+        "img2.qy0.ru",
+        "img3.qy0.ru",
+        "img4.qy0.ru",
+        "img5.qy0.ru"
+      ],
+      "mode": "replace",
+      "quicEnabled": true,
+      "verifyCertificates": true
+    },
+    {
+      "id": "manwaba",
+      "hosts": [
+        "www.manwacs.cc",
+        "manwacs.cc",
+        "tu.mhttu.cc"
+      ],
+      "edgeIps": [
+        "104.18.10.118",
+        "104.18.11.118",
+        "104.18.42.239",
+        "172.64.145.1"
+      ],
+      "quicHints": [
+        "www.manwacs.cc",
+        "manwacs.cc",
+        "tu.mhttu.cc"
+      ],
+      "mode": "replace",
+      "quicEnabled": true,
+      "verifyCertificates": true
+    },
+    {
+      "id": "hot_manga",
+      "hosts": [
+        "mapi.hotmangasd.com",
+        "api.manga2026.com",
+        "www.manga2026.com",
+        "manga2026.com"
+      ],
+      "edgeIps": [
+        "104.18.10.118",
+        "104.18.11.118",
+        "104.18.42.239",
+        "172.64.145.1"
+      ],
+      "quicHints": [
+        "mapi.hotmangasd.com",
+        "api.manga2026.com",
+        "www.manga2026.com",
+        "manga2026.com"
+      ],
+      "mode": "replace",
+      "quicEnabled": true,
+      "verifyCertificates": true
+    },
+    {
+      "id": "goda",
+      "hosts": [
+        "baozimh.org",
+        "www.baozimh.org",
+        "m.g-mh.org",
+        "api-get-v3.mgsearcher.com",
+        "godamh.com"
+      ],
+      "edgeIps": [
+        "104.18.10.118",
+        "104.18.11.118",
+        "104.18.42.239",
+        "172.64.145.1"
+      ],
+      "quicHints": [
+        "baozimh.org",
+        "www.baozimh.org",
+        "m.g-mh.org",
+        "api-get-v3.mgsearcher.com",
+        "godamh.com"
+      ],
+      "mode": "replace",
+      "quicEnabled": true,
+      "verifyCertificates": true
+    },
+    {
+      "id": "xipi",
+      "hosts": [
+        "m.hipmh.com",
+        "cover.s3imgs.top",
+        "hip-tx-1.s3imgs.top",
+        "hip-tx-s1.s3imgs.top",
+        "hipapi1.s3file.top",
+        "reader.hipmh.top"
+      ],
+      "edgeIps": [
+        "104.18.10.118",
+        "104.18.11.118",
+        "104.18.42.239",
+        "172.64.145.1"
+      ],
+      "quicHints": [
+        "m.hipmh.com",
+        "cover.s3imgs.top",
+        "hip-tx-1.s3imgs.top",
+        "hip-tx-s1.s3imgs.top",
+        "hipapi1.s3file.top",
+        "reader.hipmh.top"
+      ],
+      "mode": "replace",
+      "quicEnabled": true,
+      "verifyCertificates": true
+    },
+    {
+      "id": "bilimanga",
+      "hosts": [
+        "www.bilimanga.net"
+      ],
+      "edgeIps": [
+        "104.18.10.118",
+        "104.18.11.118",
+        "104.18.42.239",
+        "172.64.145.1"
+      ],
+      "quicHints": [
+        "www.bilimanga.net"
+      ],
+      "mode": "replace",
+      "quicEnabled": true,
+      "verifyCertificates": true
+    },
+    {
+      "id": "jm",
+      "hosts": [
+        "cdn-msp.jmapinodeudzn.net"
+      ],
+      "edgeIps": [
+        "104.18.10.118",
+        "104.18.11.118",
+        "104.18.42.239",
+        "172.64.145.1"
+      ],
+      "quicHints": [
+        "cdn-msp.jmapinodeudzn.net"
       ],
       "mode": "replace",
       "quicEnabled": true,
@@ -178,9 +397,7 @@
     {
       "id": "hcomic",
       "hosts": [
-        "h-comic.com",
-        "h-comic.link",
-        "api.h-comic.com"
+        "h-comic.link"
       ],
       "edgeIps": [
         "104.18.10.118",
@@ -189,9 +406,7 @@
         "172.64.145.1"
       ],
       "quicHints": [
-        "h-comic.com",
-        "h-comic.link",
-        "api.h-comic.com"
+        "h-comic.link"
       ],
       "mode": "replace",
       "quicEnabled": true,
@@ -202,7 +417,8 @@
       "hosts": [
         "www.19manhua.com",
         "19manhua.com",
-        "p4p.18rouman.vip"
+        "p4p.18rouman.vip",
+        "p6.18rouman.vip"
       ],
       "edgeIps": [
         "104.18.10.118",
@@ -213,7 +429,8 @@
       "quicHints": [
         "www.19manhua.com",
         "19manhua.com",
-        "p4p.18rouman.vip"
+        "p4p.18rouman.vip",
+        "p6.18rouman.vip"
       ],
       "mode": "replace",
       "quicEnabled": true,

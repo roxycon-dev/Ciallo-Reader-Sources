@@ -18,7 +18,7 @@ class HotManga extends ComicSource {
 
     static defaultImageQuality = "1500"
 
-    static defaultApiUrl = 'api.2024manga.com'
+    static defaultApiUrl = 'mapi.hotmangasd.com'
 
     get headers() {
         return {

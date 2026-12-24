@@ -848,13 +848,11 @@ class JM extends ComicSource {
          */
         onImageLoad: (url, comicId, epId) => {
             const scrambleId = 220980
-            let pictureName = "";
-            for (let i = url.length - 1; i >= 0; i--) {
-                if (url[i] === '/') {
-                    pictureName = url.substring(i + 1, url.length - 5);
-                    break;
-                }
-            }
+            const cleanUrl = String(url || '').split('?')[0].split('#')[0];
+            const slashIdx = cleanUrl.lastIndexOf('/');
+            const fileName = slashIdx >= 0 ? cleanUrl.substring(slashIdx + 1) : cleanUrl;
+            const dotIdx = fileName.lastIndexOf('.');
+            let pictureName = dotIdx > 0 ? fileName.substring(0, dotIdx) : fileName;
             epId = Number(epId);
             let num = 0
             if(epId < scrambleId) {
