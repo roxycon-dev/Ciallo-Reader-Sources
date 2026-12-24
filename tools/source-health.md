@@ -75,11 +75,15 @@ The audit enumerates all v6 IDs and legacy-only IDs. Registry entries with
 `runtime: native` are checked against the v6 manifest and pinned App's
 registration/materializer files. Matching the App's native routing is a static
 contract check, not a live pass. Native companion scripts are not installed
-as JavaScript by App v1.9.14.2. The optional App JVM registration fixture in
-[native-probe/README.md](native-probe/README.md) uses the actual constructors
-and registry, but requires the Android SDK and remains separate from live
-checks. Native online search, catalog, reading, download and discovery remain
-blocked without a real native runtime probe.
+as JavaScript by App v1.9.14.2. The separate GitHub JVM job uses the actual App
+constructors, SourceManager, v6 manifest and verified runtime-v5 catalog. On PRs
+it runs offline registration/classification tests only; on main it executes
+permitted public native metadata probes, emits a status-only report, and the
+main audit combines these observations with JavaScript checks. See
+[native-probe/README.md](native-probe/README.md). If the native JVM fails to
+start, static routing is still reported and live native stages remain blocked.
+Native content still needs reviewed exact sample coverage; registration or
+metadata alone never certifies reading or download.
 
 For non-authenticated, non-adult JavaScript sources the default run probes
 public search, detail/catalog metadata, one representative public discovery
@@ -115,7 +119,7 @@ sample or a missing exact search hit is blocked; the runner never silently
 substitutes a different title. The initial registry is empty pending review
 of real per-source samples. It can be extended in a normal PR without
 changing the App or workflow. The local synthetic integration tests exercise
-actual bridge calls, pagination and image bytes without contacting real sites.
+actual bridge calls, pagination, image bytes, and complete/missing-chapter EPUBs without contacting real sites.
 
 This is a bounded health check, not exhaustive verification of every book,
 all categories, all pages, inline artwork, login paths or every download.

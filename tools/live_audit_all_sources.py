@@ -15,9 +15,9 @@ from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
 try:
-    from .native_source_contract import audit_native_contract
+    from .native_source_contract import audit_native_contract, PINNED_APP_COMMIT
 except ImportError:
-    from native_source_contract import audit_native_contract
+    from native_source_contract import audit_native_contract, PINNED_APP_COMMIT
 
 ROOT = Path(__file__).resolve().parent.parent
 V6_SOURCES = ROOT / "v6" / "sources"
@@ -422,7 +422,71 @@ def _check_status_counts(sources: list[dict]) -> dict:
     return {name: counts[name] for name in sorted(counts)}
 
 
-def audit_one(meta: dict, assets_dir: Path, timeout: int) -> dict:
+NATIVE_LIVE_CHECKS = {
+    "native_app_registration", "search", "detail", "chapter_catalog",
+    "detail_and_catalog", "discovery_catalog", "discovery", "discovery_pagination",
+    "online_read_or_file", "download", "download_descriptor", "original_image_quality", "inline_artwork",
+}
+NATIVE_LIVE_STATUSES = {"passed", "failed", "blocked", "not_supported"}
+
+
+def load_native_report(path: Path | None, inventory: list[dict], selected: set[str] | None = None) -> dict[str, dict]:
+    """Consume only exact pinned-App, unique native IDs and status-only observations."""
+    if path is None or not path.is_file():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or data.get("schemaVersion") != 1 or data.get("nativeAppCommit") != PINNED_APP_COMMIT:
+        raise ValueError("Native audit report has wrong schema or App provenance")
+    if data.get("setupStatus") != "passed" or data.get("complete") is not True:
+        raise ValueError("Native audit report is incomplete or runtime preparation failed")
+    if not isinstance(data.get("sources"), list):
+        raise ValueError("Native audit report has no source array")
+    expected = {m["id"]: m["kind"] for m in inventory if m.get("runtime") == "native"
+                and (not selected or m["id"] in selected)}
+    rows = {}
+    for row in data["sources"]:
+        if not isinstance(row, dict):
+            raise ValueError("Native audit row must be an object")
+        source_id = row.get("id")
+        if source_id not in expected or source_id in rows or row.get("runtime") != "native" or row.get("kind") != expected[source_id]:
+            raise ValueError("Native audit report has duplicate, unknown or mismatched source identity")
+        checks = row.get("checks")
+        if not isinstance(checks, dict) or set(checks) - NATIVE_LIVE_CHECKS or any(
+            not isinstance(value, str) or value not in NATIVE_LIVE_STATUSES for value in checks.values()
+        ):
+            raise ValueError("Native audit report has an unrecognized stage or status")
+        rows[source_id] = checks
+    if rows.keys() != expected.keys():
+        raise ValueError("Native audit report did not account for every requested native ID")
+    return rows
+
+
+def combine_native_result(contract: dict, observations: dict | None) -> dict:
+    if observations is None or contract["status"] == "not_applicable":
+        return contract
+    checks = dict(contract.get("checks") or {})
+    for name, state in observations.items():
+        # Preserve any explicit static route failure. An actual runtime observation
+        # replaces the placeholder for that same live stage, not other stages.
+        if checks.get(name, {}).get("status") != "failed":
+            checks[name] = {"status": state}
+    status_set = {check["status"] for check in checks.values()}
+    required = {"search", "detail_and_catalog", "online_read_or_file", "download", "discovery"}
+    full = required <= checks.keys() and all(checks[key]["status"] in {"passed", "not_supported"} for key in required)
+    if "failed" in status_set:
+        status = "failed"
+    elif "blocked" in status_set or not full:
+        status = "blocked"
+    else:
+        status = "passed"
+    result = {**contract, "status": status, "checks": checks}
+    # Do not retain a misleading whole-native-runtime-unavailable blocker for
+    # a row which actually entered the App runtime.
+    result.pop("reason", None)
+    return result
+
+
+def audit_one(meta: dict, assets_dir: Path, timeout: int, native_observations: dict | None = None) -> dict:
     source_id = meta["id"]
     status = meta.get("status", "active")
     if status == "removed":
@@ -431,7 +495,7 @@ def audit_one(meta: dict, assets_dir: Path, timeout: int) -> dict:
         return {"id": source_id, "kind": meta["kind"], "status": "blocked", "reason": f"Source status is {status!r}"}
     if meta.get("runtime") == "native":
         app_checkout = os.environ.get("CIALLO_APP_CHECKOUT")
-        return audit_native_contract(meta, V6_SOURCES.parent / "manifest.json", Path(app_checkout) if app_checkout else None)
+        return combine_native_result(audit_native_contract(meta, V6_SOURCES.parent / "manifest.json", Path(app_checkout) if app_checkout else None), native_observations)
     if meta.get("runtime") != "js":
         return {
             "id": source_id,
@@ -546,6 +610,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--source", action="append", default=[], help="Run one source ID (repeatable); default is every discovered source")
     parser.add_argument("--output", type=Path, default=Path("source-health-results.json"))
     parser.add_argument("--assets-dir", type=Path, default=DEFAULT_ASSETS)
+    parser.add_argument("--native-report", type=Path, default=None, help="Optional status-only report from the pinned native App runner")
     parser.add_argument("--workers", type=int, default=MAX_WORKERS)
     parser.add_argument("--timeout", type=int, default=SOURCE_TIMEOUT_SECONDS)
     args = parser.parse_args(argv)
@@ -555,6 +620,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--timeout must be between 10 and 180 seconds")
 
     inventory = discover_sources()
+    native_rows = load_native_report(args.native_report, inventory, set(args.source))
     if args.source:
         wanted = set(args.source)
         known = {item["id"] for item in inventory}
@@ -566,7 +632,7 @@ def main(argv: list[str] | None = None) -> int:
     sources: list[dict] = []
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         futures = {
-            pool.submit(audit_one, meta, args.assets_dir, args.timeout): meta
+            pool.submit(audit_one, meta, args.assets_dir, args.timeout, native_rows.get(meta["id"])): meta
             for meta in inventory
             if "blocker" not in meta and "metadata_error" not in meta
         }

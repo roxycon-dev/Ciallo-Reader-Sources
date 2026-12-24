@@ -65,6 +65,52 @@ class AuditProbeModeTests(unittest.TestCase):
             outcome = audit.audit_one(self.source, self.assets, 30)
         self.assertEqual("blocked", outcome["status"])
 
+    def test_native_report_requires_pinned_provenance_and_status_only_checks(self):
+        native = {"id": "mangadex", "kind": "comic", "runtime": "native"}
+        path = self.root / "native.json"
+        report = {"schemaVersion": 1, "nativeAppCommit": audit.PINNED_APP_COMMIT,
+                  "setupStatus": "passed", "complete": True,
+                  "sources": [{**native, "status": "blocked", "checks": {"search": "passed",
+                  "detail_and_catalog": "passed", "online_read_or_file": "blocked", "download": "blocked"}}]}
+        path.write_text(json.dumps(report))
+        checks = audit.load_native_report(path, [native])["mangadex"]
+        self.assertEqual("passed", checks["search"])
+        report["nativeAppCommit"] = "wrong"
+        path.write_text(json.dumps(report))
+        with self.assertRaises(ValueError):
+            audit.load_native_report(path, [native])
+        report["nativeAppCommit"] = audit.PINNED_APP_COMMIT
+        report["sources"][0]["checks"]["search"] = {"status": "passed", "raw": "private"}
+        path.write_text(json.dumps(report))
+        with self.assertRaises(ValueError):
+            audit.load_native_report(path, [native])
+
+    def test_native_real_metadata_does_not_mask_untested_read_or_static_failure(self):
+        contract = {"id": "mangadex", "runtime": "native", "status": "blocked",
+                    "reason": "Native adapter cannot be executed", "checks": {
+                        "native_manifest_route": {"status": "passed"},
+                        "search": {"status": "blocked"},
+                        "online_read_or_file": {"status": "blocked"},
+                        "download": {"status": "blocked"},
+                    }}
+        result = audit.combine_native_result(contract, {"search": "passed", "detail_and_catalog": "passed"})
+        self.assertEqual("passed", result["checks"]["search"]["status"])
+        self.assertEqual("blocked", result["status"])
+        self.assertNotIn("reason", result)
+        contract["checks"]["native_manifest_route"]["status"] = "failed"
+        result = audit.combine_native_result(contract, {"search": "passed"})
+        self.assertEqual("failed", result["status"])
+
+    def test_native_workflow_requires_main_for_live_and_keeps_read_only_permissions(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/source-health.yml").read_text()
+        self.assertIn("NativeRepositoryLiveProbeTest", workflow)
+        self.assertIn("github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && '1' || '0'", workflow)
+        self.assertIn("needs: native-runtime", workflow)
+        self.assertIn("--native-report", workflow)
+        self.assertNotIn("contents: write", workflow)
+        self.assertNotIn("pull-requests: write", workflow)
+        self.assertNotIn("secrets.", workflow)
+
     def test_markdown_json_status_no_detail_content(self):
         result = audit._summarize_result(self.source, {**self.payload, "metadataOnly": True})
         text = json.dumps(audit._report_source(result))
