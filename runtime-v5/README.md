@@ -2,6 +2,10 @@
 
 新版在启动时和书源管理的「立即同步」读取 [catalog.json](catalog.json)。它由本目录的 [sources](sources) 生成。请只编辑各源目录，保留生成文件。旧版通道独立。
 
+## 日期版本
+
+[`version.json`](version.json) 提供当前原生规则目录的日期版本号 `YYYY.MM.DD.NN`，按北京时间自动编号。它还包含对应 `catalog.json` 的 revision 与完整文件 SHA-256；App 仅在两者与已验收目录一致时展示该日期版本。目录原来的整数 revision 和严格格式不变，旧版 App 可继续同步。生成目录时同时提交 `catalog.json` 与 `version.json`，不要手改日期版本。
+
 ## 日常操作
 
 - 新增公开网页源时，在 `sources/repo_新标识/rule.json` 写入规则。标识必须以 `repo_` 开头，后接小写英文字母、数字、下划线或短横线。使用稳定的 ASCII 标识。目录名与 id 必须相同。

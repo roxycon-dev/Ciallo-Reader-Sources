@@ -10,6 +10,12 @@ import json
 import re
 import sys
 from pathlib import Path
+from datetime import date
+
+try:
+    from .source_release_version import publication_label
+except ImportError:  # Invoked directly as python tools/build_v6.py.
+    from source_release_version import publication_label
 
 ROOT = Path(__file__).resolve().parent.parent
 V6_DIR = ROOT / "v6"
@@ -413,7 +419,9 @@ def build_direct_routes_ref(normalize: bool = True, previous: dict | None = None
     return validate_direct_routes_bytes(raw, previous_ref=prev_ref)
 
 
-def build_manifest(bump: bool = False, normalize: bool = True) -> dict:
+def build_manifest(
+    bump: bool = False, normalize: bool = True, *, publication_date: date | None = None,
+) -> dict:
     sources = build_sources_payload(normalize=normalize)
     previous = {}
     if MANIFEST_PATH.is_file():
@@ -424,15 +432,23 @@ def build_manifest(bump: bool = False, normalize: bool = True) -> dict:
     prev_revision = int(previous.get("revision", 0) or 0)
     prev_sources = previous.get("sources")
     prev_routes = previous.get("directRoutes")
-    if prev_revision >= 1 and prev_sources == sources and prev_routes == direct_routes and not bump:
-        revision = prev_revision
-    else:
-        revision = max(1, prev_revision + 1)
+    previous_label = previous.get("displayVersion")
+    # Adding a label changes exact manifest bytes. Advance the numeric
+    # revision during migration as older clients reject equivocation.
+    unchanged = (prev_revision >= 1 and prev_sources == sources and
+                 prev_routes == direct_routes and previous_label is not None and
+                 previous.get("schema") == SCHEMA_V6 and
+                 previous.get("minEngine") == CURRENT_MIN_ENGINE and not bump)
+    revision = prev_revision if unchanged else max(1, prev_revision + 1)
+    display_version = publication_label(
+        previous_label, changed=not unchanged, today=publication_date,
+    )
 
     manifest = {
         "schema": SCHEMA_V6,
         "minEngine": CURRENT_MIN_ENGINE,
         "revision": revision,
+        "displayVersion": display_version,
         "sources": sources,
     }
     if direct_routes is not None:
@@ -457,12 +473,21 @@ def main() -> int:
             raise SystemExit("v6/manifest.json contains CR bytes; run tools/build_v6.py")
         if current_bytes != encoded_bytes:
             raise SystemExit("v6/manifest.json is out of date; run tools/build_v6.py")
-        print(f"OK: {MANIFEST_PATH} matches {len(manifest['sources'])} sources (rev {manifest['revision']})")
+        print(f"OK: {MANIFEST_PATH} matches {len(manifest['sources'])} sources (version {manifest['displayVersion']}, rev {manifest['revision']})")
         return 0
+
+    # A noncanonical rewrite also changes the digest seen by installed
+    # clients. Never rewrite a manifest under an already published revision.
+    if MANIFEST_PATH.is_file():
+        current_bytes = MANIFEST_PATH.read_bytes()
+        current_revision = json.loads(current_bytes.decode("utf-8")).get("revision")
+        if current_bytes != encoded_bytes and current_revision == manifest["revision"]:
+            manifest = build_manifest(bump=True)
+            encoded_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
     V6_DIR.mkdir(parents=True, exist_ok=True)
     MANIFEST_PATH.write_bytes(encoded_bytes)
-    print(f"Wrote {MANIFEST_PATH} with {len(manifest['sources'])} sources (rev {manifest['revision']})")
+    print(f"Wrote {MANIFEST_PATH} with {len(manifest['sources'])} sources (version {manifest['displayVersion']}, rev {manifest['revision']})")
     return 0
 
 

@@ -2,9 +2,9 @@ name: Build unified v6 source repository
 on:
   push:
     branches: [main]
-    paths: ["v6/sources/**", "tools/build_v6.py", "tools/v6_scan_baseline.json", "tests/test_v6.py", ".github/workflows/v6.yml"]
+    paths: ["v6/sources/**", "tools/build_v6.py", "tools/source_release_version.py", "tools/v6_scan_baseline.json", "tests/test_v6.py", "tests/test_source_release_version.py", ".github/workflows/v6.yml"]
   pull_request:
-    paths: ["v6/**", "tools/build_v6.py", "tools/v6_scan_baseline.json", "tests/test_v6.py"]
+    paths: ["v6/**", "tools/build_v6.py", "tools/source_release_version.py", "tools/v6_scan_baseline.json", "tests/test_v6.py", "tests/test_source_release_version.py"]
   workflow_dispatch:
 permissions:
   contents: read

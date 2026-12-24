@@ -1,12 +1,20 @@
 """Compile one immutable, bounded release. Removed IDs remain reserved and paused."""
 import argparse
+import hashlib
 import json
 import re
 from pathlib import Path
+from datetime import date
+
+try:
+    from .source_release_version import VERSION_SCHEMA, parse_display_version, publication_label
+except ImportError:  # Invoked directly as python tools/runtime_v5.py.
+    from source_release_version import VERSION_SCHEMA, parse_display_version, publication_label
 
 ROOT = Path(__file__).resolve().parents[1]
 LIVE = ROOT / "runtime-v5"
 OUT = LIVE / "catalog.json"
+VERSION_OUT = LIVE / "version.json"
 
 
 def unique(pairs):
@@ -134,19 +142,63 @@ def compile_rules(directory, baseline, previous):
     return result
 
 
+def encode_catalog(result):
+    return (json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":"))+"\n").encode()
+
+
+def compile_version_metadata(catalog, raw, previous, *, publication_date: date | None = None):
+    # The installed v5 verifier has exact top-level keys. Publish the date
+    # label out of band, bound to the exact catalog bytes rather than adding
+    # a field that would invalidate older apps' schema.
+    revision = catalog["revision"]
+    check(type(revision) is int and revision >= 1, "invalid catalog revision")
+    check(raw == encode_catalog(catalog), "version metadata requires canonical catalog bytes")
+    digest = hashlib.sha256(raw).hexdigest()
+    label = None
+    changed = True
+    if previous is not None:
+        check(set(previous) == {"schema", "revision", "displayVersion", "sha256"} and
+              previous["schema"] == VERSION_SCHEMA and
+              type(previous["revision"]) is int and previous["revision"] >= 1 and
+              isinstance(previous["sha256"], str) and
+              re.fullmatch(r"[a-f0-9]{64}", previous["sha256"]) is not None,
+              "invalid runtime-v5 version metadata")
+        label = previous["displayVersion"]
+        parse_display_version(label)
+        check(revision >= previous["revision"], "runtime-v5 version metadata would roll back")
+        if revision == previous["revision"]:
+            check(digest == previous["sha256"],
+                  "runtime-v5 same revision has different catalog bytes")
+            changed = False
+
+    return dict(schema=VERSION_SCHEMA, revision=revision, sha256=digest,
+                displayVersion=publication_label(label, changed=changed, today=publication_date))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     previous = load(OUT) if OUT.exists() else None
     result = compile_rules(LIVE / "sources", load(ROOT / "catalog/source.json"), previous)
-    raw = (json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":"))+"\n").encode()
+    raw = encode_catalog(result)
+    if previous and result["revision"] == previous["revision"] and OUT.read_bytes() != raw:
+        # Normalizing legacy JSON also changes its installed digest.
+        result["revision"] += 1
+        raw = encode_catalog(result)
     check(len(raw) <= 262144, "catalog too large")
+    previous_version = load(VERSION_OUT) if VERSION_OUT.exists() else None
+    version = compile_version_metadata(result, raw, previous_version)
+    version_raw = (json.dumps(version, ensure_ascii=False, sort_keys=True, indent=2)+"\n").encode()
     if args.check:
         check(OUT.read_bytes() == raw, "regenerate with python tools/runtime_v5.py")
+        check(VERSION_OUT.is_file() and VERSION_OUT.read_bytes() == version_raw,
+              "regenerate runtime-v5/version.json with python tools/runtime_v5.py")
     else:
         OUT.write_bytes(raw)
-    print("revision", result["revision"], "sources", len(result["sources"]), "bytes", len(raw))
+        VERSION_OUT.write_bytes(version_raw)
+    print("version", version["displayVersion"], "revision", result["revision"],
+          "sources", len(result["sources"]), "bytes", len(raw))
 
 
 if __name__ == "__main__":
