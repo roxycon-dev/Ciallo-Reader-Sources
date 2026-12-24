@@ -45,6 +45,32 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.compile(restored)
 
+
+    def test_alicesw_hosts_and_publish_lists(self):
+        path = self.directory / "alicesw" / "rule.json"
+        original = load(path)
+        for key, value in (
+            ("hosts", "https://alicesw.homes"),
+            ("hosts", "alicesw.homes,"),
+            ("hosts", "www.alicesw.homes,www.alicesw.homes"),
+            ("publish", "http://alicesw.net/"),
+            ("publish", "https://alicesw.net"),
+            ("publish", "https://alicesw.net/path/"),
+        ):
+            broken = json.loads(json.dumps(original))
+            broken["nativeNovel"][key] = value
+            path.write_text(json.dumps(broken), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                self.compile()
+        path.write_text(json.dumps(original), encoding="utf-8")
+        extended = json.loads(json.dumps(original))
+        extended["nativeNovel"]["hosts"] = "www.alicesw.homes,www.alicesw5.homes"
+        extended["nativeNovel"]["publish"] = "https://alicesw.net/,https://alicesw.click/"
+        path.write_text(json.dumps(extended), encoding="utf-8")
+        compiled = self.compile()
+        row = next(item for item in compiled["sources"] if item["id"] == "alicesw")
+        self.assertEqual(row["nativeNovel"]["hosts"], "www.alicesw.homes,www.alicesw5.homes")
+
     def test_bad_identity(self):
         key = next(self.directory.iterdir()).name
         path = self.directory / key / "rule.json"

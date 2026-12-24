@@ -19,6 +19,7 @@ REQUIRED_ASSETS = (
     "_venera_.js",
     "source_responses.js",
     "comic_metadata.js",
+    "discover_bridge.js",
     "wnacg_info.js",
     "jm_response.js",
 )

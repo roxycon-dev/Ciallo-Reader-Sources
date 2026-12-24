@@ -1,7 +1,7 @@
 {
   "schema": "ciallo-source-repo/v6",
   "minEngine": 6,
-  "revision": 19,
+  "revision": 20,
   "sources": [
     {
       "id": "alicesw",
@@ -9,7 +9,7 @@
       "kind": "novel",
       "runtime": "native",
       "status": "active",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "adult": true,
       "loginRequired": false,
       "insecureTls": false,

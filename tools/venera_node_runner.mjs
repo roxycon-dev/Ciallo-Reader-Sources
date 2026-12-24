@@ -187,10 +187,8 @@ function inspectImage(bytes, contentType) {
         }
         return width && height && width * height >= 4096 ? { format: 'webp', width, height } : null;
     }
-    if (bytes.subarray(4, 8).toString() === 'ftyp' &&
-        ['avif', 'avis', 'heic', 'heix'].includes(bytes.subarray(8, 12).toString())) {
-        return { format: 'avif' };
-    }
+    // BMFF signatures alone cannot establish AVIF/HEIC dimensions or completeness;
+    // readers needing these encodings require a real decoder to pass.
     return null;
 }
 
@@ -265,6 +263,8 @@ function createRuntime(sourceJs, settingsOverrides = {}) {
     const __veneraRuntime = fs.readFileSync(path.join(APP_ASSETS, '_venera_.js'), 'utf8');
     const __sourceResponses = fs.readFileSync(path.join(APP_ASSETS, 'source_responses.js'), 'utf8');
     const __comicMetadata = fs.readFileSync(path.join(APP_ASSETS, 'comic_metadata.js'), 'utf8');
+    // The deployed App's complete discovery adapter is pinned with the runtime assets.
+    const discoverBridgePath = path.join(APP_ASSETS, 'discover_bridge.js');
 
     const sendMessageBridge = (msg) => {
         if (msg.method === 'http' || msg.method === 'delay') return sendMessageSync(msg);
@@ -461,6 +461,9 @@ function createRuntime(sourceJs, settingsOverrides = {}) {
     `, ctx);
     vm.runInContext(__sourceResponses, ctx);
     vm.runInContext(__comicMetadata, ctx);
+    if (fs.existsSync(discoverBridgePath)) {
+        vm.runInContext(fs.readFileSync(discoverBridgePath, 'utf8'), ctx);
+    }
     ctx.__NodeHtmlDocument = NodeHtmlDocument;
     vm.runInContext(`HtmlDocument = __NodeHtmlDocument;`, ctx);
     vm.runInContext(`
@@ -551,6 +554,154 @@ function createRuntime(sourceJs, settingsOverrides = {}) {
     return { ctx, src: ctx.__src };
 }
 
+// Probe the actual App discovery bridge. A representative route is bounded to
+// its first page, one detail lookup and a claimed continuation, not every feed.
+const accessPattern = /captcha|verify you are human|sign[ -]?in required|login required|access denied|验证码|安全验证|验证或拦截|请先登录|登录后阅读|需要登录|年龄验证/i;
+
+function discoveryBlocker(trace = [], error = '') {
+    if (accessPattern.test(String(error))) return true;
+    return trace.some(row =>
+        [401, 403, 429].includes(row.status) || Number(row.status) >= 500 ||
+        accessPattern.test(String(row.preview || '')) ||
+        /ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|fetch failed|socket hang up/i.test(String(row.error || '')));
+}
+
+function validDiscoveryRows(page) {
+    const raw = page?.entries ?? page?.comics;
+    // Match JsDiscoverAdapter.page's rows and nested-book handling.
+    return Array.isArray(raw)
+        ? raw.map(row => row?.book ?? row).filter(row => row && row.id != null &&
+            String(row.id).trim() && String(row.id) !== 'null' &&
+            !String(row.id).startsWith('__') && row.title != null &&
+            String(row.title).trim() && String(row.title) !== 'null')
+        : [];
+}
+
+function chooseDiscoveryRoute(catalog) {
+    const feeds = (Array.isArray(catalog?.feeds) ? catalog.feeds : []).filter(
+        row => row && typeof row.id === 'string' && row.id && row.kind !== 'personal');
+    const categories = (Array.isArray(catalog?.categories) ? catalog.categories : []).filter(
+        row => row && typeof row.id === 'string' && row.id &&
+            (row.itemType === 'search' || catalog.hasCategoryLoader));
+    const advertised = catalog?.capabilities || {};
+    if (catalog?.explicit) {
+        for (const [dimension, defaults] of Object.entries({
+            updates: ['最新'], ranking: ['热门'], discussion: ['24h'], clicks: ['总'],
+        })) {
+            const ranges = advertised[dimension];
+            if (Array.isArray(ranges) && ranges.length) {
+                return { dimension, range: ranges[0] || defaults[0] };
+            }
+        }
+    }
+    const base = { dimension: 'ranking', range: '热门' };
+    // Prefer a known pageable public feed, allowing a meaningful second-page test.
+    const paged = feeds.find(row => /multiPage|mixed|ranking|categoryFeed/i.test(row.type || ''));
+    const feed = paged || feeds[0];
+    if (feed) return { ...base, feedId: feed.id };
+    if (categories.length) return { ...base, categoryId: categories[0].id };
+    if (catalog?.explicit) return base;
+    return null;
+}
+
+const discoveryResult = (status, fields = {}) => ({ status, ...fields });
+
+async function probeDiscovery({ discover, detail, trace = [], bridgeAvailable = true, sourceAdvertises = false }) {
+    const scope = 'representative-route';
+    let discovery = discoveryResult('blocked', { scope, reason: 'discovery_runtime_unavailable' });
+    let discoveryPagination = discoveryResult('blocked', { scope, reason: 'discovery_runtime_unavailable' });
+    if (!bridgeAvailable) return { discovery, discoveryPagination };
+    if (discoveryBlocker(trace)) {
+        return {
+            discovery: discoveryResult('blocked', { scope, reason: 'access_or_upstream' }),
+            discoveryPagination: discoveryResult('blocked', { scope, reason: 'access_or_upstream' }),
+        };
+    }
+    let routeCount = 0;
+    let first;
+    let rows;
+    let q;
+    try {
+        // Dynamic categories are resolved only if there is no usable static route.
+        let catalog = await discover({ catalogOnly: true, resolveDynamic: false });
+        if (!catalog || typeof catalog !== 'object') throw new Error('Missing discovery catalog');
+        let route = chooseDiscoveryRoute(catalog);
+        if (!route && catalog.dynamicCategories) {
+            catalog = await discover({ catalogOnly: true, resolveDynamic: true });
+            route = chooseDiscoveryRoute(catalog);
+        }
+        routeCount = (Array.isArray(catalog.feeds) ? catalog.feeds.filter(f => f?.kind !== 'personal').length : 0) +
+            (Array.isArray(catalog.categories) ? catalog.categories.length : 0);
+        if (!route) {
+            const status = discoveryBlocker(trace) ? 'blocked'
+                : sourceAdvertises || catalog.dynamicCategories || routeCount ? 'blocked' : 'not_supported';
+            const reason = status === 'not_supported' ? 'no_discovery_route_declared' : 'no_public_discovery_route';
+            return {
+                discovery: discoveryResult(status, { scope, routeCount, reason }),
+                discoveryPagination: discoveryResult(status, { scope, reason }),
+            };
+        }
+        q = {
+            page: 1, cursor: null, offset: 0, includeAdult: false, categoryIds: [], status: null, ...route,
+        };
+        first = await discover(q);
+        rows = validDiscoveryRows(first);
+        if (first?.supported === false || !rows.length) {
+            const blocked = discoveryBlocker(trace, first?.notice);
+            discovery = discoveryResult(blocked ? 'blocked' : 'failed', {
+                scope, routeCount, entryCount: rows.length, detailResolved: false,
+                reason: blocked ? 'access_or_upstream' : 'empty_or_unsupported_declared_route',
+            });
+            return { discovery, discoveryPagination: discoveryResult('blocked', { scope, reason: 'first_page_unavailable' }) };
+        }
+        const metadata = await detail(rows[0].id);
+        const detailResolved = Boolean(metadata && typeof metadata.title === 'string' && metadata.title.trim());
+        discovery = discoveryResult(detailResolved ? 'passed' : discoveryBlocker(trace) ? 'blocked' : 'failed', {
+            scope, routeCount, entryCount: rows.length, detailResolved,
+            ...(!detailResolved ? { reason: 'discovered_entry_detail_unavailable' } : {}),
+        });
+    } catch (error) {
+        const blocked = discoveryBlocker(trace, error);
+        discovery = discoveryResult(blocked ? 'blocked' : 'failed', {
+            scope, routeCount, detailResolved: false, reason: blocked ? 'access_or_upstream' : 'discovery_call_failed',
+        });
+        return { discovery, discoveryPagination: discoveryResult('blocked', { scope, reason: 'first_page_unavailable' }) };
+    }
+    if (discovery.status !== 'passed') {
+        return { discovery, discoveryPagination: discoveryResult('blocked', { scope, reason: 'first_page_detail_unavailable' }) };
+    }
+    if (first.hasMore !== true) {
+        const status = first.hasMore === false ? 'not_supported' : 'blocked';
+        return { discovery, discoveryPagination: discoveryResult(status, {
+            scope, firstCount: rows.length, reason: status === 'not_supported'
+                ? 'selected_route_does_not_advertise_more' : 'missing_pagination_contract',
+        }) };
+    }
+    try {
+        // A numeric route receives page=2; a cursor route gets the unmodified
+        // cursor from App bridge plus offset for a stable native list order.
+        const second = await discover({
+            ...q, page: 2, offset: rows.length, cursor: first.nextCursor ?? null,
+        });
+        const nextRows = validDiscoveryRows(second);
+        const oldIds = new Set(rows.map(r => String(r.id)));
+        const newCount = new Set(nextRows.filter(r => !oldIds.has(String(r.id))).map(r => String(r.id))).size;
+        const blocked = discoveryBlocker(trace, second?.notice);
+        const passed = second?.supported !== false && nextRows.length > 0 && newCount > 0 &&
+            (first.nextCursor == null || second.hasMore !== true || second.nextCursor !== first.nextCursor);
+        discoveryPagination = discoveryResult(passed ? 'passed' : blocked ? 'blocked' : 'failed', {
+            scope, firstCount: rows.length, secondCount: nextRows.length, newCount,
+            ...(!passed ? { reason: blocked ? 'access_or_upstream' : 'continuation_empty_repeated_or_unsupported' } : {}),
+        });
+    } catch (error) {
+        const blocked = discoveryBlocker(trace, error);
+        discoveryPagination = discoveryResult(blocked ? 'blocked' : 'failed', {
+            scope, firstCount: rows.length, reason: blocked ? 'access_or_upstream' : 'continuation_call_failed',
+        });
+    }
+    return { discovery, discoveryPagination };
+}
+
 async function runCli() {
     const [, , scriptPath, action, ...args] = process.argv;
     const script = fs.readFileSync(scriptPath, 'utf8');
@@ -581,15 +732,25 @@ async function runCli() {
     } else if (action === 'e2e') {
         const keyword = args[0] || '斗罗';
         const kind = args[1] || (src instanceof ctx.NovelSource ? 'novel' : 'comic');
+        const sampleIndex = args.indexOf('--sample-id');
+        const sampleId = sampleIndex >= 0 ? args[sampleIndex + 1] : null;
+        if (sampleIndex >= 0 && (!sampleId || sampleId.startsWith('--') || args.includes('--metadata-only'))) {
+            throw new Error('Expected --sample-id <id> without --metadata-only');
+        }
+        // Full reading/download is opt-in for an explicitly vetted work, never the
+        // first arbitrary search result. Metadata-only is the safe default.
+        const metadataOnly = sampleId == null;
         const res = {
             kind,
+            metadataOnly,
+            sampleUnavailable: false,
             search: null,
             detail: null,
             read: null,
             download: null,
             optionalFeatures: {
-                discovery: typeof src.comic?.loadDiscover === 'function' || typeof src.novel?.loadDiscover === 'function',
-                pagination: typeof src.comic?.loadDiscover === 'function' || typeof src.novel?.loadDiscover === 'function',
+                discovery: Boolean(src.discover || src.explore?.length || src.category?.parts?.length || src.categoryComics?.ranking),
+                pagination: false,
                 inlineArtwork: Boolean(src.supportsInlineArtwork),
             },
         };
@@ -597,8 +758,11 @@ async function runCli() {
             const s = await vm.runInContext(`CialloSourceResponse.search(__src, ${JSON.stringify(keyword)}, null, null, 1)`, ctx);
             const comics = s?.comics || [];
             res.search = { count: comics.length, firstId: comics[0]?.id, firstTitle: comics[0]?.title, maxPage: s?.maxPage };
-            if (comics.length > 0) {
-                const bookId = comics[0].id;
+            const candidate = metadataOnly ? comics[0]
+                : comics.find(row => row?.id != null && String(row.id) === sampleId);
+            if (!metadataOnly && !candidate) res.sampleUnavailable = true;
+            if (candidate) {
+                const bookId = candidate.id;
                 const d = await Promise.resolve((src.comic?.loadInfo || src.novel?.loadInfo).call(src, bookId));
                 let chaptersList = [];
                 if (Array.isArray(d?.chapters)) {
@@ -624,7 +788,9 @@ async function runCli() {
                     firstChapterId: chaptersList[0]?.id,
                 };
                 const chId = chaptersList[0]?.id ?? '';
-                if (kind === 'novel') {
+                if (metadataOnly || discoveryBlocker(requestTrace)) {
+                    // Metadata-only runs never load a chapter or retrieve media/files.
+                } else if (kind === 'novel') {
                     const fn = src.novel?.loadChapter || src.comic?.loadChapter || src.comic?.loadEp;
                     if (typeof fn === 'function' && chaptersList.length > 0) {
                         const ch = await Promise.resolve(fn.call(src, bookId, chId));
@@ -638,13 +804,17 @@ async function runCli() {
                         };
                     }
                     const dlFn = src.novel?.loadDownload || src.comic?.loadDownload;
-                    if (typeof dlFn === 'function' && !res.read?.challengePage) {
+                    if (typeof dlFn === 'function' && !res.read?.challengePage && !discoveryBlocker(requestTrace)) {
                         const dl = await Promise.resolve(dlFn.call(src, bookId, 'epub'));
                         if (dl?.url) {
                             const controller = new AbortController();
                             const timer = setTimeout(() => controller.abort(), 20000);
                             try {
-                                const response = await trackedFetch(dl.url, { signal: controller.signal });
+                                const headers = { ...(dl.headers || {}) };
+                                if (dl.referer && !Object.keys(headers).some(k => k.toLowerCase() === 'referer')) {
+                                    headers.Referer = dl.referer;
+                                }
+                                const response = await trackedFetch(dl.url, { headers, signal: controller.signal });
                                 const bytes = await readLimitedResponse(response, 64 * 1024 * 1024);
                                 res.download = {
                                     mode: 'direct',
@@ -663,13 +833,19 @@ async function runCli() {
                     const ep = await Promise.resolve(src.comic.loadEp(bookId, chId));
                     const images = ep?.images || [];
                     res.read = { images: images.length, firstImage: images[0] || null };
-                    if (images.length > 0) {
+                    if (images.length > 0 && !discoveryBlocker(requestTrace)) {
                         let resolvedUrl = images[0];
                         let imgHeaders = {};
                         if (typeof src.comic.onImageLoad === 'function') {
                             const cfg = await Promise.resolve(src.comic.onImageLoad(images[0], bookId, chId));
                             if (cfg?.url) resolvedUrl = cfg.url;
-                            if (cfg?.headers) imgHeaders = cfg.headers;
+                            if (cfg?.headers) imgHeaders = { ...cfg.headers };
+                            if (cfg?.referer && !Object.keys(imgHeaders).some(k => k.toLowerCase() === 'referer')) {
+                                imgHeaders.Referer = cfg.referer;
+                            }
+                            // A source-specific image modifier runs in Android, not this
+                            // Node runner. Never claim decoded reader pixels in this case.
+                            if (cfg?.modifyImage) res.read.imageTransformRequired = true;
                         }
                         if (!Object.keys(imgHeaders).some(k => k.toLowerCase() === 'user-agent')) {
                             imgHeaders['User-Agent'] = 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36';
@@ -684,7 +860,8 @@ async function runCli() {
                                 status: imgRes.status,
                                 bytes: buf.length,
                                 contentType: imgRes.headers.get('content-type'),
-                                validImage: Boolean(imgRes.ok && imageInfo),
+                                validImage: Boolean(imgRes.ok && imageInfo && !res.read.imageTransformRequired),
+                                imageTransformRequired: Boolean(res.read.imageTransformRequired),
                                 imageInfo,
                                 sha256: crypto.createHash('sha256').update(buf).digest('hex'),
                             };
@@ -697,13 +874,32 @@ async function runCli() {
         } catch (err) {
             res.error = String(err?.stack || err?.message || err);
         }
+        const probe = await probeDiscovery({
+            discover: q => vm.runInContext(`__cialloDiscover(__src, ${JSON.stringify(q)})`, ctx),
+            detail: id => {
+                if (typeof src.discoverMetadata === 'function') return src.discoverMetadata(id);
+                const fn = src.comic?.loadInfo || src.novel?.loadInfo;
+                if (typeof fn !== 'function') throw new Error('No metadata loader');
+                return fn.call(src, id);
+            },
+            trace: requestTrace,
+            bridgeAvailable: vm.runInContext("typeof __cialloDiscover === 'function'", ctx),
+            sourceAdvertises: res.optionalFeatures.discovery,
+        });
+        Object.assign(res, probe);
+        res.optionalFeatures.discovery = probe.discovery.status !== 'not_supported';
+        res.optionalFeatures.pagination = probe.discoveryPagination.status !== 'not_supported';
         res.requestTrace = requestTrace;
         out = res;
     }
     console.log(JSON.stringify(out, (_, v) => (v instanceof Map ? Object.fromEntries(v) : v), 2));
 }
 
-runCli().catch(err => {
-    console.error(err?.stack || err);
-    process.exit(1);
-});
+export { probeDiscovery, chooseDiscoveryRoute, inspectImage };
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+    runCli().catch(err => {
+        console.error(err?.stack || err);
+        process.exit(1);
+    });
+}

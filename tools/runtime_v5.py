@@ -53,6 +53,23 @@ def validate_directory(config, key):
         check(("link" in mapping) != ("path" in mapping) and ("id" in mapping) == ("path" in mapping), key)
 
 
+HOST_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$")
+TLD_RE = re.compile(r"^[a-z][a-z0-9-]{1,23}$")
+BLOCKED_TLDS = {"local", "localhost", "internal", "lan", "home", "onion", "test", "invalid", "example"}
+
+
+def validate_alicesw_list(name, value, key):
+    items = value.split(",")
+    check(1 <= len(items) <= (32 if name == "hosts" else 8), key)
+    check(len(items) == len(set(items)), key)
+    for item in items:
+        host = item if name == "hosts" else item.removeprefix("https://").removesuffix("/")
+        check(bool(HOST_RE.fullmatch(host)) and bool(TLD_RE.fullmatch(host.rsplit(".", 1)[1]))
+            and host.rsplit(".", 1)[1] not in BLOCKED_TLDS, key)
+        if name == "publish":
+            check(item.startswith("https://") and item.endswith("/"), key)
+
+
 def compile_rules(directory, baseline, previous):
     old = {x["id"]: x for x in baseline["sources"]}
     builtins = set(old)
@@ -97,7 +114,12 @@ def compile_rules(directory, baseline, previous):
                     "catalogMode","images","discoverRows","discoverMore"}, key)
             for field in ("nativeNovel","nativeComic","comicPayload","legacyDefaults"):
                 values = row.get(field, {})
-                check(len(values) <= 24 and all(isinstance(v,str) and 1 <= len(v) <= 120 for v in values.values()), key)
+                check(len(values) <= 24 and all(isinstance(v,str) for v in values.values()), key)
+                for name, value in values.items():
+                    long_list = key == "alicesw" and field == "nativeNovel" and name in ("hosts","publish")
+                    check(1 <= len(value) <= (600 if long_list else 120), key)
+                    if long_list:
+                        validate_alicesw_list(name, value, key)
         rows[key] = row
     check(rows, "refusing an empty source tree")
     for key, row in old.items():

@@ -4,18 +4,21 @@
 20:00 China Standard Time) and supports `workflow_dispatch`. It is read-only:
 the workflow grants only `contents: read`, has no repair job, and never invokes
 Copilot or creates branches or pull requests. The manual form can check one
-source ID; leaving it blank checks the full inventory. It discovers IDs from
+source ID; leaving it blank checks the full inventory. On pull requests the
+workflow runs repository and local synthetic fixture tests only. Actual network
+probes run from the reviewed default branch on schedule or manual dispatch. It discovers IDs from
 `v6/sources/` every run; legacy-only IDs under `runtime-v5/sources/` remain in
 the report. Requests are serialized with a one-second minimum interval, with
 bounded runtime and response sizes.
 
-The report appears in the Actions run summary and as a retained artifact. It
+The scheduled/manual report appears in the Actions run summary and as a retained artifact. It
 contains source IDs, overall/check statuses, and status counts only. Raw
 responses, previews, URLs, request headers, cookies, hashes, and diagnostic
 traces are not included in the report artifact. A source is marked passed only
-when the supported checks return real content: search, detail/catalog, novel
-reading and a valid direct EPUB, or comic reading and a downloaded image with a
-recognized format and non-placeholder dimensions.
+when all required supported checks have evidence. Metadata, representative
+discovery, pagination, actual content, direct EPUB, image transport, and original
+quality are separate checks. A valid image download does not prove original
+quality; an image transform required by the App is not silently skipped.
 
 Blocked checks mean the environment or capability is unavailable, not that the
 source is broken. In particular, absence of runtime files yields blocked
@@ -44,6 +47,7 @@ report or workflow summary. Required files and pinned Git object IDs:
 | `_venera_.js` | `004fcd1d947e91bdc75bb5ade318040c33944018` |
 | `source_responses.js` | `d62443b17ccbd6f25711eb753622d515a98614be` |
 | `comic_metadata.js` | `d8be42387161a108684d0fa195bdf578f9abd28f` |
+| `discover_bridge.js` | `d0851a4b01ebc514d870619fa8c77a750a469726` |
 | `wnacg_info.js` | `2a3b19ffbd57a14c38675e99c65be16ad2d1bb74` |
 | `jm_response.js` | `8097c264928e049ff5e4f18392c1c33104f2ee87` |
 
@@ -65,21 +69,59 @@ files are exactly those in the table above; the authorized source path is
 reports affected JavaScript checks as environment-blocked rather than source
 failures.
 
-## Current coverage
+## Coverage and sample selection
 
-Native adapters cannot be executed by the repository's Node runner, and the
-current runner has no native Android or ebook adapter. These sources are
-reported as **blocked**, never passed. Discovery feeds, all pagination paths,
-inline artwork, and proof that a chapter image is the site's original rather
-than a high-resolution derivative are not yet comprehensively exercised.
-Consequently, a fully green all-source report is not possible until those
-runtime adapters and checks are supplied. Authentication/CAPTCHA blocks are
-reported without attempting to bypass them.
+The audit enumerates all v6 IDs and legacy-only IDs. Registry entries with
+`runtime: native` are checked against the v6 manifest and pinned App's
+registration/materializer files. Matching the App's native routing is a static
+contract check, not a live pass. Native companion scripts are not installed
+as JavaScript by App v1.9.14.2. The optional App JVM registration fixture in
+[native-probe/README.md](native-probe/README.md) uses the actual constructors
+and registry, but requires the Android SDK and remains separate from live
+checks. Native online search, catalog, reading, download and discovery remain
+blocked without a real native runtime probe.
 
-Explicitly uncovered live paths are discovery feeds and their pagination,
-native Android adapters, ebook execution, and proof that a comic page is the
-site's original image. Direct EPUB validation is implemented for supported
-JavaScript novel sources, but was not exercised in this environment.
+For non-authenticated, non-adult JavaScript sources the default run probes
+public search, detail/catalog metadata, one representative public discovery
+route using the pinned App discovery bridge, and page 2 where advertised.
+No chapter text, image or download is fetched from an arbitrary search result.
+Login-required and age-restricted sources report blocked instead of trying
+to bypass verification. Public metadata can still be blocked by the upstream
+network or a challenge, and another site's successful result does not
+establish this source's health.
 
-Automatic repair remains disabled. Its permissions and trust boundary require
-a separate review before any repair-capable workflow is reintroduced.
+Content probes require a reviewed fixed sample in
+`tools/live_probe_samples.json`. Add an entry keyed by source ID only after
+confirming that the exact public or expressly authorized work is non-adult,
+that its original-site reading and download are permitted, and that the ID
+and search term refer to the same work. For example, the following is a
+**synthetic illustration, not a real source or sample**:
+
+```json
+{
+  "schemaVersion": 1,
+  "samples": {
+    "demo": {
+      "keyword": "Fixture story",
+      "id": "fixture-book-id",
+      "permission": "Owner-authorized synthetic fixture; reading and download permitted"
+    }
+  }
+}
+```
+
+Do not enter accounts, tokens, cookies, or personal data. An absent reviewed
+sample or a missing exact search hit is blocked; the runner never silently
+substitutes a different title. The initial registry is empty pending review
+of real per-source samples. It can be extended in a normal PR without
+changing the App or workflow. The local synthetic integration tests exercise
+actual bridge calls, pagination and image bytes without contacting real sites.
+
+This is a bounded health check, not exhaustive verification of every book,
+all categories, all pages, inline artwork, login paths or every download.
+Where a claimed capability is not exercised it is blocked, rather than
+reported passed. Actual environment preparation/fixture failures fail the
+workflow instead of presenting an all-blocked audit as a working runtime.
+No credentials, secrets, source modifications or automatic merges occur.
+Automatic AI repair remains disabled until a separate reviewed repair path
+can reliably distinguish source defects from environment and access blocks.

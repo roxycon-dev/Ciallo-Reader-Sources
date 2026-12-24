@@ -18,6 +18,7 @@ ASSET_BLOBS = {
     "_venera_.js": "004fcd1d947e91bdc75bb5ade318040c33944018",
     "source_responses.js": "d62443b17ccbd6f25711eb753622d515a98614be",
     "comic_metadata.js": "d8be42387161a108684d0fa195bdf578f9abd28f",
+    "discover_bridge.js": "d0851a4b01ebc514d870619fa8c77a750a469726",
     "wnacg_info.js": "2a3b19ffbd57a14c38675e99c65be16ad2d1bb74",
     "jm_response.js": "8097c264928e049ff5e4f18392c1c33104f2ee87",
 }

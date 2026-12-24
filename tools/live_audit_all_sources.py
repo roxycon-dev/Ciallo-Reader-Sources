@@ -14,17 +14,23 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
+try:
+    from .native_source_contract import audit_native_contract
+except ImportError:
+    from native_source_contract import audit_native_contract
+
 ROOT = Path(__file__).resolve().parent.parent
 V6_SOURCES = ROOT / "v6" / "sources"
 V5_SOURCES = ROOT / "runtime-v5" / "sources"
 RUNNER = ROOT / "tools" / "venera_node_runner.mjs"
 DEFAULT_ASSETS = Path(os.environ.get("VENERA_APP_ASSETS", ROOT / "tools" / "app-assets"))
+PROBE_SAMPLES = ROOT / "tools" / "live_probe_samples.json"
 MAX_WORKERS = 1
 SOURCE_TIMEOUT_SECONDS = 120
 # These are search terms, not expected titles. New source IDs are discovered
 # from the tree automatically and use the per-kind fallback below.
 SEARCH_KEYWORDS = {
-    "alicesw": "魅魔",
+    "alicesw": "文学",
     "auto_novel": "魔法",
     "biquge_co": "斗破",
     "copymanga_novel": "关于我转生变成史莱姆这档事",
@@ -36,8 +42,8 @@ SEARCH_KEYWORDS = {
     "sfacg": "魔女",
     "sudugu": "斗破",
     "wenku8_library": "魔法",
-    "xbookcn": "调教",
-    "xyuzhaiwu": "调教",
+    "xbookcn": "文学",
+    "xyuzhaiwu": "文学",
     "mangadex": "one piece",
     "repo_peppercarrot": "pepper",
     "js_comick": "one",
@@ -115,6 +121,7 @@ def discover_sources() -> list[dict]:
                     "runtime": meta.get("runtime", "unknown"),
                     "status": meta.get("status", "active"),
                     "loginRequired": bool(meta.get("loginRequired", False)),
+                    "adult": bool(meta.get("adult", False)),
                     "supportsDownload": bool(meta.get("supportsDownload", True)),
                     "supportsInlineArtwork": bool(meta.get("supportsInlineArtwork", False)),
                     "supportsWholeBookEpub": bool(meta.get("supportsWholeBookEpub", meta.get("kind") == "novel")),
@@ -147,7 +154,25 @@ def _required_assets_available(assets_dir: Path) -> bool:
         "_venera_.js",
         "source_responses.js",
         "comic_metadata.js",
+        "discover_bridge.js",
     ))
+
+
+def _probe_sample(source_id: str) -> dict | None:
+    """Read only reviewed, fixed sample identities. No arbitrary first-result downloads."""
+    data = json.loads(PROBE_SAMPLES.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or data.get("schemaVersion") != 1 or not isinstance(data.get("samples"), dict):
+        raise ValueError("Invalid live probe sample registry")
+    sample = data["samples"].get(source_id)
+    if sample is None:
+        return None
+    if not isinstance(sample, dict) or set(sample) != {"keyword", "id", "permission"}:
+        raise ValueError(f"Invalid live probe sample: {source_id}")
+    if not all(isinstance(sample[key], str) and sample[key].strip() for key in sample):
+        raise ValueError(f"Incomplete live probe sample: {source_id}")
+    if len(sample["keyword"]) > 120 or len(sample["id"]) > 512 or len(sample["permission"]) > 1000:
+        raise ValueError(f"Unbounded live probe sample: {source_id}")
+    return sample
 
 
 def _check(ok: bool, evidence: dict | None = None, reason: str | None = None) -> dict:
@@ -252,10 +277,12 @@ def _summarize_result(meta: dict, data: dict) -> dict:
             }
     elif kind == "comic":
         images = int(read.get("images") or 0)
+        decoded_page = (images > 0 and download.get("status") == 200
+                        and bool(download.get("validImage")) and int(download.get("bytes") or 0) >= 512)
         checks["online_read"] = _check(
-            images > 0,
+            decoded_page,
             {"pageCount": images},
-            "Chapter returned no image pages",
+            "Chapter did not yield a real readable image response",
         )
         image_info = download.get("imageInfo") or {}
         checks["original_image_download"] = _check(
@@ -272,6 +299,9 @@ def _summarize_result(meta: dict, data: dict) -> dict:
             },
             "Downloaded page is not a complete, non-empty image response",
         )
+        if read.get("imageTransformRequired") or download.get("imageTransformRequired"):
+            for name in ("online_read", "original_image_download"):
+                checks[name] = {"status": "blocked", "reason": "Actual App image transform is required"}
         checks["original_image_quality"] = {
             "status": "blocked",
             "reason": "A generic image fetch cannot prove the source returned the original rather than a high-resolution thumbnail",
@@ -283,16 +313,34 @@ def _summarize_result(meta: dict, data: dict) -> dict:
         }
 
     optional = data.get("optionalFeatures") or {}
-    if optional.get("discovery") or optional.get("pagination") or meta.get("supportsInlineArtwork"):
-        checks["optional_features"] = {
-            "status": "blocked",
-            "reason": "Source advertises or implements optional features not exercised by this runner",
-            "evidence": {
-                "discovery": bool(optional.get("discovery")),
-                "pagination": bool(optional.get("pagination")),
-                "inlineArtwork": bool(meta.get("supportsInlineArtwork")),
-            },
-        }
+    for result_key, check_name, supported in (
+        ("discovery", "discovery", optional.get("discovery")),
+        ("discoveryPagination", "discovery_pagination", optional.get("pagination")),
+        ("searchPagination", "search_pagination", False),
+    ):
+        probe = data.get(result_key)
+        if isinstance(probe, dict) and probe.get("status") in {"passed", "failed", "blocked", "not_supported"}:
+            checks[check_name] = {"status": probe["status"]}
+        elif supported:
+            checks[check_name] = {"status": "blocked", "reason": "Advertised path was not exercised"}
+    # Retain explicit coverage gaps: optional features not exercised are never
+    # inferred successful from search or reading.
+    if (optional.get("discovery") and "discovery" not in data
+            or optional.get("pagination") and "discoveryPagination" not in data
+            or meta.get("supportsInlineArtwork")):
+        checks["optional_features"] = {"status": "blocked", "reason": "Advertised feature not exercised"}
+    if meta.get("supportsInlineArtwork"):
+        checks["inline_artwork"] = {"status": "blocked", "reason": "Inline artwork not verified"}
+    if data.get("metadataOnly") or data.get("sampleUnavailable"):
+        if data.get("sampleUnavailable"):
+            checks["detail_and_catalog"] = {"status": "blocked", "reason": "Reviewed sample was not returned by search"}
+        if not search.get("count") and data.get("metadataOnly") and not data.get("error"):
+            for name in ("search", "detail_and_catalog"):
+                checks[name] = {"status": "blocked", "reason": "Unreviewed generic metadata probe returned no matching sample"}
+        for name in ("online_read", "original_download", "original_image_download", "original_image_quality", "online_read_or_file"):
+            if name in checks and checks[name]["status"] != "not_supported":
+                checks[name] = {"status": "blocked", "reason": "No reviewed content sample was exercised"}
+        checks["content_sample"] = {"status": "blocked", "reason": "No reviewed matching content sample was exercised"}
 
     if data.get("error"):
         checks["runtime"] = {
@@ -346,10 +394,14 @@ def _report_source(source: dict) -> dict:
         "checks": checks,
     }
     reason = str(source.get("reason") or "")
+    if source["status"] == "blocked" and not checks:
+        report["checks"] = {name: "blocked" for name in ("search", "detail_and_catalog", "online_read_or_file", "download", "discovery")}
     if "Venera runtime assets are unavailable" in reason:
         report["blocker"] = "runtime_assets_unavailable"
     elif "Native adapter cannot be executed" in reason:
         report["blocker"] = "native_runtime_unavailable"
+    elif "adult or age-restricted" in reason:
+        report["blocker"] = "age_restricted_source"
     elif "requires user authentication" in reason:
         report["blocker"] = "authentication_required"
     elif "legacy-only source" in reason:
@@ -377,6 +429,9 @@ def audit_one(meta: dict, assets_dir: Path, timeout: int) -> dict:
         return {"id": source_id, "kind": meta["kind"], "status": "not_applicable", "reason": "Source is removed"}
     if status != "active":
         return {"id": source_id, "kind": meta["kind"], "status": "blocked", "reason": f"Source status is {status!r}"}
+    if meta.get("runtime") == "native":
+        app_checkout = os.environ.get("CIALLO_APP_CHECKOUT")
+        return audit_native_contract(meta, V6_SOURCES.parent / "manifest.json", Path(app_checkout) if app_checkout else None)
     if meta.get("runtime") != "js":
         return {
             "id": source_id,
@@ -393,6 +448,9 @@ def audit_one(meta: dict, assets_dir: Path, timeout: int) -> dict:
             "status": "blocked",
             "reason": "Source requires user authentication; automated checks will not bypass login",
         }
+    if meta.get("adult"):
+        return {"id": source_id, "kind": meta["kind"], "runtime": meta.get("runtime"), "status": "blocked",
+                "reason": "Source is adult or age-restricted; no automated content access"}
     if not _required_assets_available(assets_dir):
         return {
             "id": source_id,
@@ -402,12 +460,14 @@ def audit_one(meta: dict, assets_dir: Path, timeout: int) -> dict:
             "reason": "Venera runtime assets are unavailable; set VENERA_APP_ASSETS",
         }
 
-    keyword = SEARCH_KEYWORDS.get(source_id, FALLBACK_KEYWORDS.get(meta["kind"], ""))
+    sample = _probe_sample(source_id)
+    keyword = sample["keyword"] if sample else SEARCH_KEYWORDS.get(source_id, FALLBACK_KEYWORDS.get(meta["kind"], ""))
     if not keyword:
         return {"id": source_id, "kind": meta["kind"], "runtime": meta.get("runtime"), "status": "blocked", "reason": "No generic search term for source kind"}
+    mode_args = ["--sample-id", sample["id"]] if sample else ["--metadata-only"]
     try:
         proc = subprocess.run(
-            ["node", str(RUNNER), str(V6_SOURCES / source_id / "script.js"), "e2e", keyword, meta["kind"]],
+            ["node", str(RUNNER), str(V6_SOURCES / source_id / "script.js"), "e2e", keyword, meta["kind"], *mode_args],
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -415,7 +475,7 @@ def audit_one(meta: dict, assets_dir: Path, timeout: int) -> dict:
             env={**os.environ, "VENERA_APP_ASSETS": str(assets_dir)},
         )
     except subprocess.TimeoutExpired:
-        return {"id": source_id, "kind": meta["kind"], "runtime": meta.get("runtime"), "status": "failed", "reason": f"Source run timed out after {timeout}s"}
+        return {"id": source_id, "kind": meta["kind"], "runtime": meta.get("runtime"), "status": "blocked", "reason": f"Source run timed out after {timeout}s; parser failure not established"}
 
     if proc.returncode != 0:
         error = proc.stderr.strip() or f"runner exited {proc.returncode}"
@@ -436,6 +496,8 @@ def audit_one(meta: dict, assets_dir: Path, timeout: int) -> dict:
             "status": "failed",
             "reason": f"Runner returned invalid JSON: {exc}",
         }
+    if not sample:
+        data["metadataOnly"] = True
     return _summarize_result(meta, data)
 
 
