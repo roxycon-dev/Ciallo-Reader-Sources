@@ -1,0 +1,244 @@
+name: Read-only book source health
+
+on:
+  schedule:
+    - cron: "0 0,12 * * *"
+  pull_request:
+    branches: [main]
+    paths: [".github/workflows/source-health.yml", "tools/**", "tests/**", "package.json", "package-lock.json"]
+  workflow_dispatch:
+    inputs:
+      source_id:
+        description: "Optional single source ID; blank checks the full inventory"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: source-health-readonly-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native-runtime:
+    name: Native App runtime probe
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source catalog
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Check out pinned Ciallo Reader App for JVM tests
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: roxycon-dev/Ciallo-Reader
+          ref: e4f98f19c466584eb886e45e58c826d1d449ced1
+          path: ciallo-native-app
+          persist-credentials: false
+      - name: Set up JDK
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+          cache-dependency-path: |
+            ciallo-native-app/**/*.gradle.kts
+            ciallo-native-app/gradle/libs.versions.toml
+            ciallo-native-app/gradle/wrapper/gradle-wrapper.properties
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: "platforms;android-35 build-tools;36.1.0 ndk;29.0.14206865 cmake;3.22.1"
+      - name: Run native App JVM probe (offline on PRs)
+        shell: bash
+        env:
+          CIALLO_NATIVE_LIVE: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && '1' || '0' }}
+          CIALLO_NATIVE_MANIFEST: ${{ github.workspace }}/v6/manifest.json
+          CIALLO_NATIVE_RUNTIME_V5: ${{ github.workspace }}/runtime-v5/catalog.json
+          CIALLO_NATIVE_SAMPLES: ${{ github.workspace }}/tools/live_probe_samples.json
+          CIALLO_NATIVE_OUTPUT: ${{ runner.temp }}/native-source-results.json
+          CIALLO_NATIVE_SOURCE: ${{ inputs.source_id }}
+          JAVA_TOOL_OPTIONS: -Drobolectric.conscryptMode=OFF
+        run: |
+          set -euo pipefail
+          test "$(git -C ciallo-native-app rev-parse HEAD)" = e4f98f19c466584eb886e45e58c826d1d449ced1
+          cp tools/native-probe/NativeRepositoryRegistrationProbeTest.kt tools/native-probe/NativeRepositoryLiveProbeTest.kt \
+            ciallo-native-app/app/src/test/java/com/example/source/sync/
+          cd ciallo-native-app
+          log="$RUNNER_TEMP/native-gradle.log"
+          for delay in 30 0; do
+            if bash gradlew :app:testDebugUnitTest \
+              --tests com.example.source.sync.NativeRepositoryRegistrationProbeTest \
+              --tests com.example.source.sync.NativeRepositoryLiveProbeTest \
+              --no-daemon --max-workers=2 --stacktrace >"$log" 2>&1; then
+              echo "Native App JVM tests passed"
+              if [ "$CIALLO_NATIVE_LIVE" = 1 ]; then test -f "$CIALLO_NATIVE_OUTPUT"; fi
+              exit 0
+            fi
+            if [ "$delay" -eq 0 ] || ! grep -Eqi 'Received status code (429|5[0-9][0-9])|Read timed out|Connect timed out|Connection reset' "$log"; then
+              # On a live run never print response bodies or source URLs from raw logs.
+              if [ "$CIALLO_NATIVE_LIVE" = 0 ]; then
+                # Print the actual failing tests, not merely Gradle's final stack trace.
+                # This branch is offline; no real site response or user data exists.
+                grep -E '(^e: | > .* FAILED|tests completed|^FAILURE:|^\* What went wrong:)' "$log" | tail -100 || true
+                python3 - <<'PYCODE'
+          import pathlib
+          import xml.etree.ElementTree as ET
+          reports = pathlib.Path("app/build/test-results/testDebugUnitTest")
+          for path in sorted(reports.glob("TEST-*.xml")):
+              for case in ET.parse(path).getroot().iter("testcase"):
+                  for failure in list(case.findall("failure")) + list(case.findall("error")):
+                      print(f"{case.get('classname')}.{case.get('name')}: {failure.get('type', '')}: {str(failure.get('message', ''))[:450]}")
+                      for line in (failure.text or "").splitlines()[:12]:
+                          print(line[:450])
+          PYCODE
+              fi
+              echo "::error::Pinned App JVM probe failed. The source report, if generated, is uploaded separately."
+              exit 1
+            fi
+            sleep "$delay"
+          done
+      - name: Upload native status-only report
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-source-status-${{ github.run_id }}
+          path: ${{ runner.temp }}/native-source-results.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  audit:
+    needs: native-runtime
+    if: always() && !cancelled()
+    name: Read-only live source audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source catalog
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+
+      - name: Check out pinned Ciallo Reader runtime assets
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        continue-on-error: true
+        with:
+          repository: roxycon-dev/Ciallo-Reader
+          ref: e4f98f19c466584eb886e45e58c826d1d449ced1
+          path: ciallo-reader-app
+          sparse-checkout: |
+            app/src/main/assets/venera
+            app/src/main/java/com/example/library/LibraryViewModel.kt
+            app/src/main/java/com/example/source
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Verify and package authorized app runtime assets
+        id: runtime
+        if: always()
+        continue-on-error: true
+        env:
+          RUNNER_TEMP: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          python3 -B tools/package_venera_assets.py \
+            --app-checkout ciallo-reader-app \
+            --archive "$RUNNER_TEMP/ciallo-reader-v1.9.15-venera.zip" \
+            --assets-dir "$RUNNER_TEMP/venera-app-assets" \
+            > /dev/null
+
+      - name: Install locked Node.js dependencies
+        id: dependencies
+        continue-on-error: true
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Validate source catalogs and repository tests
+        id: validation
+        run: |
+          python3 -B tools/build_v6.py --check
+          python3 -B tools/runtime_v5.py --check
+          python3 -B -m unittest discover -s tests -p "test_*.py"
+          node --check tools/venera_node_runner.mjs
+
+      - name: Exercise pinned runtime with offline synthetic fixtures
+        id: fixtures
+        if: steps.runtime.outcome == 'success' && steps.dependencies.outcome == 'success'
+        env:
+          VENERA_APP_ASSETS: ${{ runner.temp }}/venera-app-assets
+        run: node --test tests/test_discovery_runner.mjs
+
+      - name: Retrieve native status-only report
+        id: native-report
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs['native-runtime'].result == 'success'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: native-source-status-${{ github.run_id }}
+          path: ${{ runner.temp }}/native-report
+
+      - name: Run read-only live source checks
+        # PRs run only offline fixtures. Live requests execute only from the reviewed default branch.
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.validation.outcome == 'success' && steps.fixtures.outcome != 'failure'
+        env:
+          VENERA_APP_ASSETS: ${{ steps.runtime.outcome == 'success' && steps.dependencies.outcome == 'success' && format('{0}/venera-app-assets', runner.temp) || format('{0}/runtime-unavailable', runner.temp) }}
+          SOURCE_ID: ${{ inputs.source_id }}
+          CIALLO_APP_CHECKOUT: ${{ github.workspace }}/ciallo-reader-app
+          NATIVE_REPORT: ${{ runner.temp }}/native-report/native-source-results.json
+        run: |
+          args=(--assets-dir "$VENERA_APP_ASSETS" --output source-health-results.json --native-report "$NATIVE_REPORT")
+          if [ -n "$SOURCE_ID" ]; then
+            args+=(--source "$SOURCE_ID")
+          fi
+          python3 -B tools/live_audit_all_sources.py "${args[@]}"
+
+      - name: Report runtime provenance and environment status
+        if: always()
+        env:
+          RUNTIME_OUTCOME: ${{ steps.runtime.outcome }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependencies.outcome }}
+          APP_COMMIT: e4f98f19c466584eb886e45e58c826d1d449ced1
+        run: |
+          {
+            echo "## Read-only runtime provenance"
+            echo "- Ciallo Reader: v1.9.15-based unreleased PR #19 candidate (versionCode 320), commit \`$APP_COMMIT\`"
+            echo "- Venera runtime source: this pinned app's \`app/src/main/assets/venera\`; no third-party archive or secrets"
+            if [ "$RUNTIME_OUTCOME" = "success" ] && [ "$DEPENDENCY_OUTCOME" = "success" ]; then
+              echo "- Runtime assets and locked dependencies: **ready**"
+            else
+              echo "- Runtime/dependency preparation: **environment blocked** (runtime: \`$RUNTIME_OUTCOME\`, dependencies: \`$DEPENDENCY_OUTCOME\`); live JavaScript sources are not reported as broken"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload source audit report
+        id: audit-artifact
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: source-health-readonly-${{ github.run_id }}
+          path: source-health-results.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Link source audit report
+        if: always() && steps.audit-artifact.outputs.artifact-url != ''
+        env:
+          ARTIFACT_URL: ${{ steps.audit-artifact.outputs.artifact-url }}
+        run: |
+          echo "Read-only source results: [$ARTIFACT_URL]($ARTIFACT_URL)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Require actual audit runtime preparation
+        if: always()
+        env:
+          RUNTIME_OUTCOME: ${{ steps.runtime.outcome }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependencies.outcome }}
+          FIXTURE_OUTCOME: ${{ steps.fixtures.outcome }}
+        run: |
+          if [ "$RUNTIME_OUTCOME" != success ] || [ "$DEPENDENCY_OUTCOME" != success ] || [ "$FIXTURE_OUTCOME" != success ]; then
+            echo "::error::Audit runtime or offline fixture validation is unavailable. This is an infrastructure failure, not a source failure."
+            exit 1
+          fi
