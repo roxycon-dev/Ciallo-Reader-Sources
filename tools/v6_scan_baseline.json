@@ -124,8 +124,8 @@
     {
       "id": "js_hitomi",
       "rule": "external-host",
-      "match": "atn",
-      "reason": "Hitomi dynamic image subdomain template (atn.${...})."
+      "match": "tn",
+      "reason": "Hitomi dynamic WebP thumbnail subdomain template (tn.${...})."
     },
     {
       "id": "js_hitomi",

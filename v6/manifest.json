@@ -1,7 +1,7 @@
 {
   "schema": "ciallo-source-repo/v6",
   "minEngine": 6,
-  "revision": 20,
+  "revision": 22,
   "sources": [
     {
       "id": "alicesw",
@@ -212,8 +212,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_copy_manga/script.js",
-      "sha256": "7379e17eecfd96fd502711e46003c044fea2cf5ef6f319f6855db9487678ac11",
-      "size": 41216
+      "sha256": "0bfa3074d2bca4389d383a37a7d2a341efe98f8f1aff44448b3a14b66971c2ff",
+      "size": 41232
     },
     {
       "id": "js_copy_manga_multi_accounts",
@@ -231,8 +231,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_copy_manga_multi_accounts/script.js",
-      "sha256": "4bac8a4ce51b9a0e94b29fb6eec6b337c6d4ac8ec977a3f7e7420c5096820191",
-      "size": 53288
+      "sha256": "eee75271db0cf31846ce44373988aed66e9750224a7e6f95105a0563d56fd4ec",
+      "size": 53304
     },
     {
       "id": "js_ehentai",
@@ -309,8 +309,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_hitomi/script.js",
-      "sha256": "7b0f1c86a26e1b93f7f9b97da052b4f3513a857c0a8f9b898ff3a911f18280df",
-      "size": 43514
+      "sha256": "64769d3e09ed61fd40ee3db1cd97a90c118b7a8ed4f5c59a65d1aa1bb241514f",
+      "size": 43513
     },
     {
       "id": "js_hot_manga",
@@ -328,8 +328,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_hot_manga/script.js",
-      "sha256": "fd5c69dba44b5fa7e702c07a95b8c2627fef752f19fec37c6a8888445c46a8e9",
-      "size": 28398
+      "sha256": "e97eebcbc484f82d6ac2c0966ae66322f0cd29a1456b9a7367d642ce4d64dc68",
+      "size": 28400
     },
     {
       "id": "js_jm",
@@ -347,8 +347,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_jm/script.js",
-      "sha256": "264f8c52f7963cce8365d5558e29506f0ea4993f689b534b5549798a2506e69e",
-      "size": 39639
+      "sha256": "59873726ebd7d6ec2ac8b837e0c2ba5d4c2a8fae6a773d03fe59c973e045748b",
+      "size": 39741
     },
     {
       "id": "js_manhuaren",
@@ -542,8 +542,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_wnacg/script.js",
-      "sha256": "174914d3df1105c661a826d3d7d3d4b3341bb1da420e8d4d230845b038389568",
-      "size": 32335
+      "sha256": "94da8a494d2434f20fcd5dd07db27ccc310a51e869bfde47a0089400ff46302b",
+      "size": 32490
     },
     {
       "id": "js_xipi",
@@ -731,8 +731,8 @@
   ],
   "directRoutes": {
     "path": "direct-routes.json",
-    "revision": 2,
-    "sha256": "571a6fbf02a0f0c9e6dee002805d8fa245ae4bba249f7d3c7c2283851f7a569d",
-    "size": 5765
+    "revision": 3,
+    "sha256": "932a653e2bded26df54bc0304034027b2c31b9bd769f29320e056e2ad50b1e83",
+    "size": 10475
   }
 }

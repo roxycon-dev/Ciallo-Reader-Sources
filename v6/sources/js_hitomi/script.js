@@ -562,10 +562,10 @@ async function get_image_srcs(files) {
  */
 function get_thumbnail_url_from_hash(hash, bigTn) {
   return (
-    "https://atn." +
+    "https://tn." +
     domain2 +
     "/" +
-    `${bigTn ? "avifbigtn" : "avifsmalltn"}/${hash.slice(-1)}/${hash.slice(
+    `${bigTn ? "webpbigtn" : "webpsmalltn"}/${hash.slice(-1)}/${hash.slice(
       -3,
       -1
     )}/${hash}.webp`

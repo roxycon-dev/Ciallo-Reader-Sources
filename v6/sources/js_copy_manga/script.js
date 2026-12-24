@@ -198,7 +198,7 @@ class CopyManga extends ComicSource {
     init() {
         // 用于储存 { 作者名 : 英文参数 }
         this.author_path_word_dict = {}
-        this.refreshSearchApi()
+        this.refreshSearchApi().catch(() => {})
         this.refreshAppApi().catch(() => {})
     }
 

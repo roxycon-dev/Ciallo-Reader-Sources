@@ -47,7 +47,7 @@ REVIEWED_SCRIPT_ORIGINS = {
     "js_goda": "baozimh.org",  # domains setting default
     "js_hcomic": "h-comic.com",
     "js_hitomi": "hitomi.la",  # configured referer
-    "js_hot_manga": "api.2024manga.com",  # static defaultApiUrl
+    "js_hot_manga": "mapi.hotmangasd.com",  # static defaultApiUrl
     "js_jm": "www.cdnbtd.me",  # first configured apiDomains entry
     "js_manhuaren": "www.manhuaren.com",  # baseUrl getter
     "js_manwaba": "www.manwacs.cc",  # configured API
