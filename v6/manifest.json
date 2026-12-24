@@ -1,7 +1,8 @@
 {
   "schema": "ciallo-source-repo/v6",
   "minEngine": 6,
-  "revision": 22,
+  "revision": 23,
+  "displayVersion": "2026.12.24.01",
   "sources": [
     {
       "id": "alicesw",
