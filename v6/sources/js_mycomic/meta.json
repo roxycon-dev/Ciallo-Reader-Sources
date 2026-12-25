@@ -4,7 +4,7 @@
   "kind": "comic",
   "runtime": "js",
   "status": "active",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "adult": true,
   "loginRequired": false,
   "note": "原站对部分客户端触发 Cloudflare 403 验证，可在源站登录页完成验证后使用。"

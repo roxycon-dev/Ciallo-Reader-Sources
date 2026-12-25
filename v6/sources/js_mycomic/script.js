@@ -11,8 +11,6 @@ const headers = {
     "Referer": REFERER,
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
     "Accept-Language": "zh-CN,zh;q=0.9,en-US;q=0.8,en;q=0.7",
-    "Accept-Encoding": "gzip, deflate, br",
-    "Connection": "keep-alive",
     "Upgrade-Insecure-Requests": "1",
     "Sec-Fetch-Dest": "document",
     "Sec-Fetch-Mode": "navigate",
@@ -22,6 +20,35 @@ const headers = {
     "Sec-Ch-Ua-Mobile": "?0",
     "Sec-Ch-Ua-Platform": '"Windows"',
 };
+
+function __cialloChapterJson(doc, html) {
+    // DOM attributes decode &quot; after WebView serializes outerHTML. Balanced JSON
+    // also preserves ']' and escaped quotes inside chapter titles without evaluating code.
+    const texts = doc.querySelectorAll("[x-data]").map((e) => String(e.attributes["x-data"] || ""));
+    texts.push(html);
+    for (const text of texts) {
+        const marker = /chapters\s*:\s*\[/.exec(text);
+        if (!marker) continue;
+        const start = text.indexOf("[", marker.index);
+        let depth = 0, quoted = false, escaped = false;
+        for (let i = start; i < text.length; i++) {
+            const c = text[i];
+            if (quoted) {
+                if (escaped) escaped = false;
+                else if (c === "\\") escaped = true;
+                else if (c === '"') quoted = false;
+            } else if (c === '"') quoted = true;
+            else if (c === "[") depth++;
+            else if (c === "]" && --depth === 0) {
+                const json = text.substring(start, i + 1);
+                try { if (Array.isArray(JSON.parse(json))) return [null, json]; } catch (e) {}
+                break;
+            }
+        }
+    }
+    // Trigger the existing real chapter-link fallback when Alpine data is absent.
+    return [null, "invalid chapter JSON"];
+}
 
 /**
  * Check if the response is a Cloudflare challenge page
@@ -54,7 +81,7 @@ function isCloudflareChallenge(status, body) {
 async function fetchWithCFCheck(url) {
     const resp = await Network.get(url, headers);
     if (isCloudflareChallenge(resp.status, resp.body)) {
-        throw "Cloudflare 验证拦截：请在漫画源设置中点击「登录」，通过内置浏览器完成一次 Cloudflare 验证后即可正常使用。";
+        throw "原站需要浏览器验证，请在书源管理中点击 MYCOMIC 的「验证」，完成后重试。";
     }
     return resp;
 }
@@ -177,7 +204,7 @@ class MyComic extends ComicSource {
 
     key = "mycomic";
 
-    version = "1.1.0";
+    version = "1.1.1";
 
     minAppVersion = "1.4.6";
 
@@ -569,7 +596,7 @@ class MyComic extends ComicSource {
             // Parse chapter list from Alpine.js x-data
             // The x-data attribute contains: chapters: [{"id":96338,"title":"第16回"}, ...]
             const chapters = new Map();
-            const chapterMatch = /chapters:\s*(\[[\s\S]*?\])/.exec(html);
+            const chapterMatch = __cialloChapterJson(doc, html);
             if (chapterMatch) {
                 try {
                     const chapterList = JSON.parse(chapterMatch[1]);
@@ -653,7 +680,7 @@ class MyComic extends ComicSource {
                 url: url,
                 headers: {
                     "Referer": REFERER,
-                    "User-Agent": UA,
+                    "User-Agent": headers["User-Agent"],
                     "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
                     "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
                     "Sec-Fetch-Dest": "image",
@@ -668,7 +695,7 @@ class MyComic extends ComicSource {
                 url: url,
                 headers: {
                     "Referer": REFERER,
-                    "User-Agent": UA,
+                    "User-Agent": headers["User-Agent"],
                     "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
                     "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
                     "Sec-Fetch-Dest": "image",

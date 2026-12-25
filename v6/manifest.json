@@ -1,8 +1,8 @@
 {
   "schema": "ciallo-source-repo/v6",
   "minEngine": 6,
-  "revision": 24,
-  "displayVersion": "2026.12.25.01",
+  "revision": 25,
+  "displayVersion": "2026.12.25.02",
   "sources": [
     {
       "id": "alicesw",
@@ -164,19 +164,19 @@
       "kind": "comic",
       "runtime": "js",
       "status": "active",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "adult": false,
-      "loginRequired": true,
+      "loginRequired": false,
       "insecureTls": false,
       "supportsWholeBookEpub": false,
       "supportsInlineArtwork": false,
       "supportsSearch": true,
       "supportsDownload": true,
       "minEngine": 6,
-      "note": "原站开启 Cloudflare / 网页验证，需在应用内通过浏览器登录或完成验证后使用。",
+      "note": "发现与阅读可直接访问，搜索若触发站内图形验证可在书源管理点击「验证」后使用。",
       "script": "sources/js_bilimanga/script.js",
-      "sha256": "279d0c26b2a711cef26c8587e6b8ce5c513fae82805627c30fed3dd06013b3e5",
-      "size": 16108
+      "sha256": "df50282d0066b44555765b4ef6b9c270846749836938bcd7625b77b0bbdfbecd",
+      "size": 16807
     },
     {
       "id": "js_comick",
@@ -241,7 +241,7 @@
       "kind": "comic",
       "runtime": "js",
       "status": "active",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "adult": true,
       "loginRequired": false,
       "insecureTls": false,
@@ -252,8 +252,8 @@
       "minEngine": 6,
       "note": "原站对高频或共用出口 IP 存在封禁限制，需更换代理节点或配置登录 Cookie。",
       "script": "sources/js_ehentai/script.js",
-      "sha256": "b26332bc047f7a720abca08e52e302391ef8441321d2bfee8daec2715cff0417",
-      "size": 64854
+      "sha256": "3ce0b52013b1fd711e681a9dc708f2e260c4ef8a11cb43c3b9201d63e9537de8",
+      "size": 69532
     },
     {
       "id": "js_goda",
@@ -414,7 +414,7 @@
       "kind": "comic",
       "runtime": "js",
       "status": "active",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "adult": true,
       "loginRequired": false,
       "insecureTls": false,
@@ -425,8 +425,8 @@
       "minEngine": 6,
       "note": "原站对部分客户端触发 Cloudflare 403 验证，可在源站登录页完成验证后使用。",
       "script": "sources/js_mycomic/script.js",
-      "sha256": "85432d15a15e71a03192a27e73ee61b09cd68878561c9f5543ecb5dcb2933c67",
-      "size": 25196
+      "sha256": "b62abcaddf35adf88eb25b01afc4213599b418c805f4c6c201f8d3ee2a80278d",
+      "size": 26414
     },
     {
       "id": "js_nhentai",
@@ -732,8 +732,8 @@
   ],
   "directRoutes": {
     "path": "direct-routes.json",
-    "revision": 4,
-    "sha256": "acfd8fcb016348117dac2a05ce7bbd4b9f371efc2b6f218ba903804eb052899f",
-    "size": 10423
+    "revision": 5,
+    "sha256": "e4976a8228c356fb7aee0ba8c96f9038afb41178fea9e7091d8dc280be66ed88",
+    "size": 10626
   }
 }

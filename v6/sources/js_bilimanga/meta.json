@@ -4,8 +4,8 @@
   "kind": "comic",
   "runtime": "js",
   "status": "active",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "adult": false,
-  "loginRequired": true,
-  "note": "原站开启 Cloudflare / 网页验证，需在应用内通过浏览器登录或完成验证后使用。"
+  "loginRequired": false,
+  "note": "发现与阅读可直接访问，搜索若触发站内图形验证可在书源管理点击「验证」后使用。"
 }

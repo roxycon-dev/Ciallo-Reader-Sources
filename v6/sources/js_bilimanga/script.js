@@ -6,7 +6,7 @@ class BiliManga extends ComicSource {
 
     key = "bilimanga"
 
-    version = "1.2.1"
+    version = "1.2.2"
 
     minAppVersion = "1.6.0"
 
@@ -22,7 +22,16 @@ class BiliManga extends ComicSource {
     }
 
     readerHeaders() {
-        return Object.assign({}, this.headers);
+        return Object.assign({}, this.headers, { "Cookie": "night=1" });
+    }
+
+    mediaHeaders() {
+        return {
+            "User-Agent": this.headers["User-Agent"],
+            "Referer": this.baseUrl + "/",
+            "Accept": "image/avif,image/webp,image/png,image/jpeg,*/*;q=0.8",
+            "Accept-Language": "zh"
+        };
     }
 
     verificationError(status) {
@@ -267,7 +276,12 @@ class BiliManga extends ComicSource {
                 if (doc.querySelector(".aui-ver-form")) throw this.verificationError();
                 const images = doc.querySelectorAll("." + (this.__cialloRules?.readerImageClass || "imagecontent")).map(img =>
                     this.absUrl(img.attributes["data-src"] || img.attributes["data-original"] || img.attributes.src));
-                if (!images.length) throw new Error("未取到章节图片（可能已下架或需要权限）");
+                if (!images.length) {
+                    const note = doc.querySelector("#acontentz")?.text || "";
+                    if (note.includes("不支持桌面") || note.includes("電腦端"))
+                        throw new Error("哔哩漫画拒绝桌面端访问，请更新 App 或重试");
+                    throw new Error("未取到章节图片（可能已下架或需要权限）");
+                }
                 if (new Set(images).size !== images.length || images.some(value => !/^https?:\/\/[^/?#\s]+\/[^?#\s]/i.test(value)))
                     throw new Error("哔哩漫画章节存在缺页或无效图片");
                 return {images};
@@ -276,7 +290,14 @@ class BiliManga extends ComicSource {
 
         onImageLoad: (url, comicId, epId) => {
             return {
-                headers: Object.assign({}, this.readerHeaders(), { Referer: this.baseUrl + "/" })
+                headers: this.mediaHeaders()
+            };
+        },
+
+        onThumbnailLoad: (url) => {
+            return {
+                url,
+                headers: this.mediaHeaders()
             };
         }
     }

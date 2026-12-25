@@ -7,7 +7,7 @@ class Ehentai extends ComicSource {
     // unique id of the source
     key = "ehentai"
 
-    version = "1.2.1"
+    version = "1.2.2"
 
     minAppVersion = "1.5.3"
 
@@ -38,6 +38,16 @@ class Ehentai extends ComicSource {
             id: id,
             token: token
         }
+    }
+
+    cleanGalleryUrl(id) {
+        let raw = String(id || "").trim()
+        let q = raw.indexOf("?")
+        if (q >= 0) raw = raw.substring(0, q)
+        let h = raw.indexOf("#")
+        if (h >= 0) raw = raw.substring(0, h)
+        if (raw && !raw.endsWith("/")) raw += "/"
+        return raw
     }
 
     async checkEHEvent() {
@@ -205,27 +215,35 @@ class Ehentai extends ComicSource {
     }
 
     getThumbUrls(comicId) {
+        let baseGallery = this.cleanGalleryUrl(comicId);
         if (!this.__thumbCache) this.__thumbCache = {};
-        if (!this.__thumbCache[comicId]) {
-            this.__thumbCache[comicId] = (async () => {
-                let first = await this.comic.loadThumbnails(comicId);
+        if (!this.__thumbCache[baseGallery]) {
+            this.__thumbCache[baseGallery] = (async () => {
+                let first = await this.comic.loadThumbnails(baseGallery);
                 return {
                     urls: first.urls || [],
                     pageSize: Math.max(first.thumbnails.length, first.urls.length, 1)
                 };
-            })();
+            })().catch((err) => {
+                delete this.__thumbCache[baseGallery];
+                throw err;
+            });
         }
-        return this.__thumbCache[comicId];
+        return this.__thumbCache[baseGallery];
     }
 
     getThumbPage(comicId, pageIndex) {
+        let baseGallery = this.cleanGalleryUrl(comicId);
         if (!this.__thumbCache) this.__thumbCache = {};
-        let key = comicId + '#p' + pageIndex;
+        let key = baseGallery + '#p' + pageIndex;
         if (!this.__thumbCache[key]) {
             this.__thumbCache[key] = (async () => {
-                let t = await this.comic.loadThumbnails(comicId, String(pageIndex));
+                let t = await this.comic.loadThumbnails(baseGallery, String(pageIndex));
                 return t.urls || [];
-            })();
+            })().catch((err) => {
+                delete this.__thumbCache[key];
+                throw err;
+            });
         }
         return this.__thumbCache[key];
     }
@@ -722,7 +740,8 @@ class Ehentai extends ComicSource {
             try {
                 this.checkEHEvent();
             } catch (_) {}
-            let res = await Network.get(id.includes('?') ? id : id + '?hc=1&nw=session', {'cookie': 'nw=1', 'referer': this.baseUrl + '/'});
+            let baseGallery = this.cleanGalleryUrl(id);
+            let res = await Network.get(baseGallery + '?hc=1', {'cookie': 'nw=1', 'referer': this.baseUrl + '/'});
             if (res.status !== 200) {
                 throw `Invalid status code: ${res.status}`
             }
@@ -730,6 +749,17 @@ class Ehentai extends ComicSource {
                 throw `Exception: empty data\nYou may not have permission to access this page.`
             }
             let document = new HtmlDocument(res.body);
+            if (!document.querySelector("h1#gn") && (res.body.includes("Content Warning") || res.body.includes("nw=session"))) {
+                document.dispose();
+                res = await Network.get(baseGallery + '?nw=session', {'cookie': 'nw=1', 'referer': this.baseUrl + '/'});
+                if (res.status !== 200) {
+                    throw `Invalid status code: ${res.status}`
+                }
+                if (res.body.trim().length === 0) {
+                    throw `Exception: empty data\nYou may not have permission to access this page.`
+                }
+                document = new HtmlDocument(res.body);
+            }
 
             if (this.isLogged && this.loadSetting("hvevent")) {
                 const eventPane = document.getElementById("eventpane");
@@ -758,15 +788,22 @@ class Ehentai extends ComicSource {
 
             let tags = new Map();
             for(let tr of document.querySelectorAll("div#taglist > table > tbody > tr")) {
-                tags.set(
-                    tr.children[0].text.substring(0, tr.children[0].text.length - 1),
-                    tr.children[1].children.map((e) =>
-                        e.children[0]
-                        .attributes["onclick"]
-                        .split(":")[1]
-                        .split("'")[0]
-                    )
-                )
+                try {
+                    if (!tr.children || tr.children.length < 2) continue;
+                    let nsText = tr.children[0].text || "";
+                    let ns = nsText.endsWith(":") ? nsText.substring(0, nsText.length - 1) : nsText;
+                    let vals = tr.children[1].children.map((e) => {
+                        let a = e.children && e.children[0];
+                        let onclick = a && a.attributes ? (a.attributes["onclick"] || "") : "";
+                        let colonPart = onclick.split(":")[1];
+                        if (colonPart) {
+                            let parsedTag = colonPart.split("'")[0];
+                            if (parsedTag) return parsedTag;
+                        }
+                        return (a ? a.text : e.text || "").trim();
+                    }).filter(Boolean);
+                    if (ns && vals.length) tags.set(ns, vals);
+                } catch (_) {}
             }
 
             let maxPage = "1"
@@ -853,6 +890,19 @@ class Ehentai extends ComicSource {
             }
             this.uid = variables.get("apiuid") ?? null
 
+            let firstPageUrls = document.querySelectorAll("div#gdt a")
+                .map((e) => e.attributes ? e.attributes["href"] : "")
+                .filter((u) => typeof u === "string" && u.includes("/s/"));
+            if (!this.__maxPageCache) this.__maxPageCache = {};
+            this.__maxPageCache[baseGallery] = Number(maxPage);
+            if (firstPageUrls.length > 0) {
+                if (!this.__thumbCache) this.__thumbCache = {};
+                this.__thumbCache[baseGallery] = Promise.resolve({
+                    urls: firstPageUrls,
+                    pageSize: firstPageUrls.length,
+                });
+            }
+
             document.dispose()
 
             return comic;
@@ -864,12 +914,12 @@ class Ehentai extends ComicSource {
          * @returns {Promise<{thumbnails: string[], next: string?, urls: string[]}>} - `next` is next page token, null for no more
          */
         loadThumbnails: async (id, next) => {
-            let url = id
-            if(next != null) {
-                url += `?p=${next}`
+            let baseGallery = this.cleanGalleryUrl(id);
+            let url = baseGallery;
+            if (next != null && String(next) !== "0") {
+                url += `?p=${next}`;
             }
-            let __thumbUrl = url.includes('?') ? url + '&nw=session' : url + '?nw=session';
-            let res = await Network.get(__thumbUrl, {
+            let res = await Network.get(url, {
                 'cache-time': 'long',
                 'prevent-parallel': 'true',
                 'cookie': 'nw=1',
@@ -883,41 +933,53 @@ class Ehentai extends ComicSource {
              * @param e {HtmlElement}
              */
             let parseImageUrl = (e) => {
-                let style = e.attributes['style'];
-                let width = Number(style.split('width:')[1].split('px')[0])
-                let height = Number(style.split('height:')[1].split('px')[0])
-                let r = style.split("background:transparent url(")[1]
-                let url = r.split(")")[0]
-                let range = '';
-                if(r.includes('px')) {
-                    let position = Number(r.split(') -')[1].split('px')[0])
-                    range += `x=${position}-${position + width}`
+                try {
+                    let style = e && e.attributes ? (e.attributes['style'] || '') : '';
+                    let urlMatch = /url\(([^)]+)\)/.exec(style);
+                    if (!urlMatch) return null;
+                    let imgUrl = urlMatch[1].replace(/^['"]|['"]$/g, '');
+                    let wMatch = /width:\s*(\d+)px/.exec(style);
+                    let hMatch = /height:\s*(\d+)px/.exec(style);
+                    let width = wMatch ? Number(wMatch[1]) : 0;
+                    let height = hMatch ? Number(hMatch[1]) : 0;
+                    let range = '';
+                    let posMatch = /\)\s*-?(\d+)px/.exec(style);
+                    if (posMatch && width > 0) {
+                        let position = Number(posMatch[1]);
+                        range += `x=${position}-${position + width}`;
+                    }
+                    if (height > 0) range += `${range ? "&" : ""}y=0-${height}`;
+                    if (range) imgUrl += `@${range}`;
+                    return imgUrl;
+                } catch (_) {
+                    return null;
                 }
-                if (height)  range += `${range ? "&" : ""}y=0-${height}`;
-                if (range)  url += `@${range}`;
-                return url;
             };
-            let images = document.querySelectorAll("div.gdtm > div").map((e) => {
-                return parseImageUrl(e)
-            });
-            images.push(...document.querySelectorAll("div.gdtl > a > img").map((e) => e.attributes["src"]))
+            let images = [];
+            for (let e of document.querySelectorAll("div.gdtm > div")) {
+                let parsed = parseImageUrl(e);
+                if (parsed) images.push(parsed);
+            }
+            for (let e of document.querySelectorAll("div.gdtl > a > img")) {
+                let src = e.attributes ? e.attributes["src"] : "";
+                if (src) images.push(src);
+            }
             if(images.length === 0) {
                 for(let e of document.querySelectorAll("div.gt100 > a > div")
                     .map(e => e.children.length === 0 ? e : e.children[0])) {
-                    images.push(parseImageUrl(e))
+                    let parsed = parseImageUrl(e);
+                    if (parsed) images.push(parsed);
                 }
                 for(let e of document.querySelectorAll("div.gt200 > a > div")
                     .map(e => e.children.length === 0 ? e : e.children[0])) {
-                    images.push(parseImageUrl(e))
+                    let parsed = parseImageUrl(e);
+                    if (parsed) images.push(parsed);
                 }
             }
-            let urls = document.querySelectorAll("table.ptb > tbody > tr > td > a").map((e) => e.attributes["href"])
+            let urls = document.querySelectorAll("table.ptb > tbody > tr > td > a").map((e) => e.attributes["href"] || "")
             let pageNumbers = urls.map((e) => {
-                let n = Number(e.split("=")[1])
-                if(isNaN(n)) {
-                    return 0
-                }
-                return n
+                let m = /[?&]p=(\d+)/.exec(e);
+                return m ? Number(m[1]) : 0;
             })
             let maxPage = pageNumbers.length > 0 ? Math.max(...pageNumbers) : 0
             let current = 0
@@ -930,7 +992,9 @@ class Ehentai extends ComicSource {
             } else {
                 current = current.toString()
             }
-            let _urls = document.querySelectorAll("div#gdt a").map((e) => e.attributes["href"])
+            let _urls = document.querySelectorAll("div#gdt a")
+                .map((e) => e.attributes ? e.attributes["href"] : "")
+                .filter((u) => typeof u === "string" && u.includes("/s/"));
             document.dispose()
             return {
                 thumbnails: images,
@@ -995,8 +1059,14 @@ class Ehentai extends ComicSource {
          * @returns {Promise<{images: string[]}>}
          */
         loadEp: async (comicId, epId) => {
-            let comic = await this.comic.loadInfo(comicId)
-            const total = Number(comic.maxPage)
+            let baseGallery = this.cleanGalleryUrl(comicId)
+            let total = this.__maxPageCache && Number.isSafeInteger(this.__maxPageCache[baseGallery])
+                ? this.__maxPageCache[baseGallery]
+                : null
+            if (total === null) {
+                let comic = await this.comic.loadInfo(baseGallery)
+                total = Number(comic.maxPage)
+            }
             if (!Number.isSafeInteger(total) || total < 0 || total > 10000)
                 throw new Error("Invalid gallery page count")
             if (total === 0) return { images: [] }
@@ -1004,7 +1074,7 @@ class Ehentai extends ComicSource {
                 if (typeof value !== "string" || !value.trim()) throw new Error("Missing gallery page")
                 return value
             }
-            let cache = await this.getThumbUrls(comicId)
+            let cache = await this.getThumbUrls(baseGallery)
             let urls = cache.urls || []
             let pageSize = cache.pageSize || Math.max(urls.length, 1)
             let results = new Array(total)
@@ -1016,12 +1086,16 @@ class Ehentai extends ComicSource {
                     pageIndices.add(Math.floor(p / pageSize))
                 }
             }
-            await Promise.all(Array.from(pageIndices).map((pi) => this.getThumbPage(comicId, pi)))
+            let pending = Array.from(pageIndices)
+            const concurrency = 3
+            for (let i = 0; i < pending.length; i += concurrency) {
+                await Promise.all(pending.slice(i, i + concurrency).map((pi) => this.getThumbPage(baseGallery, pi)))
+            }
             for (let p = 0; p < total; p++) {
                 if (p >= urls.length) {
                     let pi = Math.floor(p / pageSize)
                     let idx = p % pageSize
-                    let more = await this.getThumbPage(comicId, pi)
+                    let more = await this.getThumbPage(baseGallery, pi)
                     results[p] = pageAt(Array.isArray(more) ? more[idx] : null)
                 }
             }
@@ -1049,7 +1123,8 @@ class Ehentai extends ComicSource {
             } else {
                 let page = Number(image)
                 if (!(page >= 0)) page = 0
-                let cache = await this.getThumbUrls(comicId)
+                let baseGallery = this.cleanGalleryUrl(comicId)
+                let cache = await this.getThumbUrls(baseGallery)
                 let urls = cache.urls || []
                 let pageSize = cache.pageSize || Math.max(urls.length, 1)
                 if (page < urls.length) {
@@ -1057,31 +1132,41 @@ class Ehentai extends ComicSource {
                 } else {
                     let pageIndex = Math.floor(page / pageSize)
                     let index = page % pageSize
-                    let more = await this.getThumbPage(comicId, pageIndex)
+                    let more = await this.getThumbPage(baseGallery, pageIndex)
                     url = Array.isArray(more) ? more[index] : null
                 }
             }
             if (!url) throw "Failed to get image page url"
-            let res = await Network.get(url, {
+            let requestUrl = url
+            if (typeof nl === 'string' && nl.trim()) {
+                requestUrl += (requestUrl.includes('?') ? '&' : '?') + 'nl=' + encodeURIComponent(nl.trim())
+            }
+            let res = await Network.get(requestUrl, {
                 'cookie': 'nw=1',
                 'referer': this.baseUrl + '/',
             })
             if (res.status !== 200) throw 'Invalid status code: ' + res.status
             const document = new HtmlDocument(res.body)
             let imgUrl
+            let nextNl = null
             try {
                 const matches = document.querySelectorAll("img#img")
                 if (matches.length !== 1) throw new Error("Missing or ambiguous image on the source page")
                 imgUrl = matches[0].attributes["src"]
                 if (typeof imgUrl !== "string" || !imgUrl.trim())
                     throw new Error("Missing image address on the source page")
+                const onerror = matches[0].attributes["onerror"] || ""
+                const nlMatch = /nl\(['"]([^'"]+)['"]\)/.exec(onerror)
+                if (nlMatch) nextNl = nlMatch[1]
             } finally {
                 document.dispose()
             }
-            return {
+            const out = {
                 url: imgUrl,
                 headers: { 'referer': this.baseUrl + '/' },
             }
+            if (nextNl) out.nl = nextNl
+            return out
         },
         /**
          * [Optional] provide configs for a thumbnail loading
@@ -1102,31 +1187,37 @@ class Ehentai extends ComicSource {
         parseComments: (document) => {
             let comments = []
             for(let c of document.querySelectorAll('div.c1')) {
-                let name = c.querySelector('div.c3 > a')?.text ?? ""
-                let time = c.querySelector('div.c3')?.text?.split("Posted on")?.at(1)?.split('by')?.at(0)?.trim() ?? 'unknown'
-                let content = ''
-                if(typeof appVersion) {
-                    // since 1.0.6, [appVersion] field is available and rich comment is supported
-                    content = c.querySelector('div.c6').innerHTML
-                } else {
-                    content = c.querySelector('div.c6').text
-                }
-                let score = Number(c.querySelector('div.c5 > span')?.text)
-                if(isNaN(score)) {
-                    score = null
-                }
-                let id = c.previousElementSibling?.attributes['name']?.match(/\d+/)[0] ?? '0'
-                let isUp = c.querySelector(`a#comment_vote_up_${id}`)?.attributes['style']?.length > 0
-                let isDown = c.querySelector(`a#comment_vote_down_${id}`)?.attributes['style']?.length > 0
+                try {
+                    let name = c.querySelector('div.c3 > a')?.text ?? ""
+                    let time = c.querySelector('div.c3')?.text?.split("Posted on")?.at(1)?.split('by')?.at(0)?.trim() ?? 'unknown'
+                    let c6 = c.querySelector('div.c6')
+                    let content = ''
+                    if (c6) {
+                        if(typeof appVersion) {
+                            // since 1.0.6, [appVersion] field is available and rich comment is supported
+                            content = c6.innerHTML ?? ''
+                        } else {
+                            content = c6.text ?? ''
+                        }
+                    }
+                    let score = Number(c.querySelector('div.c5 > span')?.text)
+                    if(isNaN(score)) {
+                        score = null
+                    }
+                    let idMatch = c.previousElementSibling?.attributes?.['name']?.match(/\d+/)
+                    let id = idMatch ? idMatch[0] : '0'
+                    let isUp = (c.querySelector(`a#comment_vote_up_${id}`)?.attributes?.['style']?.length ?? 0) > 0
+                    let isDown = (c.querySelector(`a#comment_vote_down_${id}`)?.attributes?.['style']?.length ?? 0) > 0
 
-                comments.push(new Comment({
-                    id: id,
-                    content: content,
-                    time: time,
-                    userName: name,
-                    score: score,
-                    voteStatus: isUp ? 1 : isDown ? -1 : 0,
-                }))
+                    comments.push(new Comment({
+                        id: id,
+                        content: content,
+                        time: time,
+                        userName: name,
+                        score: score,
+                        voteStatus: isUp ? 1 : isDown ? -1 : 0,
+                    }))
+                } catch (_) {}
             }
 
             return {

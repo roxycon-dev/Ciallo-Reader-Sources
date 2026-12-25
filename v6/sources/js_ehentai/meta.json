@@ -4,7 +4,7 @@
   "kind": "comic",
   "runtime": "js",
   "status": "active",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "adult": true,
   "loginRequired": false,
   "note": "原站对高频或共用出口 IP 存在封禁限制，需更换代理节点或配置登录 Cookie。"

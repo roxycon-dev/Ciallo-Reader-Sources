@@ -1,6 +1,6 @@
 {
   "schema": "ciallo-direct-routes/v1",
-  "revision": 4,
+  "revision": 5,
   "routes": [
     {
       "id": "pixiv",
@@ -305,7 +305,10 @@
     {
       "id": "bilimanga",
       "hosts": [
-        "www.bilimanga.net"
+        "www.bilimanga.net",
+        "i.motiezw.com",
+        "w.motiezw.com",
+        "*.motiezw.com"
       ],
       "edgeIps": [
         "104.18.10.118",
@@ -314,7 +317,9 @@
         "172.64.145.1"
       ],
       "quicHints": [
-        "www.bilimanga.net"
+        "www.bilimanga.net",
+        "i.motiezw.com",
+        "w.motiezw.com"
       ],
       "mode": "replace",
       "quicEnabled": true,
@@ -438,7 +443,9 @@
       "id": "mycomic",
       "hosts": [
         "mycomic.com",
-        "biccam.com"
+        "www.mycomic.com",
+        "biccam.com",
+        "*.biccam.com"
       ],
       "edgeIps": [
         "104.18.10.118",
@@ -448,6 +455,7 @@
       ],
       "quicHints": [
         "mycomic.com",
+        "www.mycomic.com",
         "biccam.com"
       ],
       "mode": "replace",
