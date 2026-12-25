@@ -1,8 +1,8 @@
 {
   "schema": "ciallo-source-repo/v6",
   "minEngine": 6,
-  "revision": 23,
-  "displayVersion": "2026.12.24.01",
+  "revision": 24,
+  "displayVersion": "2026.12.25.01",
   "sources": [
     {
       "id": "alicesw",
@@ -241,7 +241,7 @@
       "kind": "comic",
       "runtime": "js",
       "status": "active",
-      "version": "1.1.8",
+      "version": "1.2.1",
       "adult": true,
       "loginRequired": false,
       "insecureTls": false,
@@ -252,8 +252,8 @@
       "minEngine": 6,
       "note": "原站对高频或共用出口 IP 存在封禁限制，需更换代理节点或配置登录 Cookie。",
       "script": "sources/js_ehentai/script.js",
-      "sha256": "50340937c32237511caa7cb9b71c985a9bfe7b49a608df3c851d7c8ab4eae6aa",
-      "size": 61787
+      "sha256": "b26332bc047f7a720abca08e52e302391ef8441321d2bfee8daec2715cff0417",
+      "size": 64854
     },
     {
       "id": "js_goda",
@@ -732,8 +732,8 @@
   ],
   "directRoutes": {
     "path": "direct-routes.json",
-    "revision": 3,
-    "sha256": "932a653e2bded26df54bc0304034027b2c31b9bd769f29320e056e2ad50b1e83",
-    "size": 10475
+    "revision": 4,
+    "sha256": "acfd8fcb016348117dac2a05ce7bbd4b9f371efc2b6f218ba903804eb052899f",
+    "size": 10423
   }
 }

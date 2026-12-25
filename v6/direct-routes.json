@@ -1,6 +1,6 @@
 {
   "schema": "ciallo-direct-routes/v1",
-  "revision": 3,
+  "revision": 4,
   "routes": [
     {
       "id": "pixiv",
@@ -63,8 +63,7 @@
       "hosts": [
         "e-hentai.org",
         "exhentai.org",
-        "forums.e-hentai.org",
-        "s.exhentai.org"
+        "forums.e-hentai.org"
       ],
       "edgeIps": [
         "104.18.10.118",
@@ -75,8 +74,7 @@
       "quicHints": [
         "e-hentai.org",
         "exhentai.org",
-        "forums.e-hentai.org",
-        "s.exhentai.org"
+        "forums.e-hentai.org"
       ],
       "mode": "replace",
       "quicEnabled": true,
