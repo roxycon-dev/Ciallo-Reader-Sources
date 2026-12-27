@@ -47,7 +47,12 @@ class NativeRepositoryRegistrationProbeTest {
         })
         assertTrue(manifestFile.isFile)
         val manifest = UnifiedSourceRepoCodec.decode(manifestFile.readBytes())
-        val nativeEntries = manifest.sources.filter { it.runtime == UnifiedSourceRuntime.NATIVE }
+        // Pixiv novels arrived in the released 1.10.5 adapter. This older
+        // v5-compatible probe must not claim to instantiate it; the separate
+        // release-pinned PixivNovelRegistrationProbeTest verifies that ID.
+        val nativeEntries = manifest.sources.filter {
+            it.runtime == UnifiedSourceRuntime.NATIVE && it.id != "pixiv_novel"
+        }
         assertTrue("No native entries in the catalog", nativeEntries.isNotEmpty())
 
         // Same native factories as the pinned LibraryViewModel. Factories construct

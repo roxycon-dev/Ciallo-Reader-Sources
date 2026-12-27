@@ -111,3 +111,24 @@ bounded reader while retaining downstream validation. The native probe is
 pinned to that exact **unreleased candidate**; the offline catalog test must
 pass against the current repository before claiming native runtime readiness.
 This does not certify the older released APK.
+
+
+## Pixiv novel registration in released App 1.10.5
+
+The new native ID `pixiv_novel` is not present in the previous v5-compatible
+candidate. The scheduled workflow also runs an offline JVM job on released
+App commit `60cd423d6791ee1e2931a8ab83c8954076490b2a` (1.10.5 / 326).
+It verifies the exact published v6 manifest, all script/direct-route bytes,
+fresh disk storage, native materialization and source manager registration.
+Both `pixiv` and `pixiv_novel` must exist with distinct adapters and the novel
+must report login-required capabilities. The released App's own
+`PixivNovelSourceTest.seriesAndImages` uses synthetic responses only.
+No credentials or live Pixiv calls are used by that job.
+
+The older candidate still runs the existing v5-dependent native metadata
+probe for the other sources; it cannot certify the new adapter. The combined
+report receives the new registration result only if the separate release job
+actually executes both tests successfully. This is distinct from the live
+search, reading, discovery, artwork and download statuses, which stay blocked
+for the login-required Pixiv novel. The repository does not change the old
+engine floor or v5 catalog.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit the v6 native-source ownership boundary without making site requests.
 
-The v1.9.15-based App candidate fetches/materializes JS entries only; a companion script next
+The released v1.10.5 App materializes native and JS entries separately; a companion script next
 to a native meta.json is therefore not the installed adapter. Exact, reviewed
 Git blob identities for that App's native registration code are checked before
 reporting a static contract pass. This cannot prove Android execution, search,
@@ -15,19 +15,23 @@ import hashlib
 import json
 from pathlib import Path
 
+# Existing live runner still needs the v5-compatible candidate; static
+# registration and the Pixiv novel fixture use the actual released App.
 PINNED_APP_COMMIT = "e4f98f19c466584eb886e45e58c826d1d449ced1"
+CONTRACT_APP_COMMIT = "60cd423d6791ee1e2931a8ab83c8954076490b2a"
 JAVA = "app/src/main/java/com/example/"
 APP_BLOBS = {
-    "library/LibraryViewModel.kt": "039eea598324590cdf74adf18cd59bf7deab6a29",
+    "library/LibraryViewModel.kt": "6ad2f30e88b42eb6ea5dc3fcee997beace59bda3",
     "source/SourceManager.kt": "f51eb9205dad31aac706050593a0d1d02ae4ce8a",
-    "source/sync/UnifiedSourceRepoFetcher.kt": "9ae4170803a1f97e063999b647d6602edabf986a",
-    "source/sync/UnifiedSourceRepoRegistry.kt": "09e4664c56edbf989c336a99c1604a5e56a5a27f",
-    "source/sync/ManagedSourceCatalog.kt": "906a26ed2c3ace562dd726bb75e5d9711fedcf76",
-    "source/impl/AliceSwSource.kt": "f7a1f4fa6629b8a7fc9ece7426eccd09e4f8eb3a",
+    "source/sync/UnifiedSourceRepoFetcher.kt": "efdba011980b46c78eef9528ef0ddee7ee5d4d53",
+    "source/sync/UnifiedSourceRepoRegistry.kt": "428ceee39bf1ce51bdd62fb709d7c311307fa41c",
+    "source/sync/ManagedSourceCatalog.kt": "7669a47f8c13ac9cef3ae02de023802708e06c92",
+    "source/impl/AliceSwSource.kt": "fee1c66e2fb7298375759d7a2c3cb6bea26ed980",
     "source/impl/AutoNovelSource.kt": "2334033bdc68227654aedc252bf6b1106128efa0",
     "source/impl/IxdzsSource.kt": "942797994e714b1345b1a5a51430aa866fdef73c",
-    "source/impl/MangaDexSource.kt": "a3bf820be2268fa9e226119a13e27421524ba720",
-    "source/impl/PixivSource.kt": "e002c84937dd499e14884b7e1cd4f48e9ece7f9a",
+    "source/impl/MangaDexSource.kt": "6d0c44d93c9830f933c0ce9dda8d5c8fdafa65cd",
+    "source/impl/PixivNovelSource.kt": "69916b2fcc84896693c590460bae49ae3a9da7cc",
+    "source/impl/PixivSource.kt": "05bbb0f1ff314886c3c2364b0abf1a16ce20269a",
     "source/impl/PublicNovelSource.kt": "cd2c72e52e660fb3e21747761d7f3e484e923537",
     "source/impl/WebNovelSource.kt": "584226d13e935b6fadc5802700c6b9d45335cffe",
     "source/impl/Wenku8LibrarySource.kt": "9120207b1a02aa486adc42855e695a3fc3b1f86a",
@@ -41,9 +45,9 @@ COMMON = (
     "source/sync/UnifiedSourceRepoRegistry.kt",
     "source/sync/ManagedSourceCatalog.kt",
 )
-# Reviewed against the exact blobs above: LibraryViewModel registers direct
-# native classes plus PublicNovelSources.all and additionalNovelSources;
-# the latter calls WebNovelSources.all. These are NOT JS adapters.
+# Reviewed against the exact blobs above: UnifiedSourceMaterializer creates
+# native classes via createNativeSource, PublicNovelSources and WebNovelSources.
+# These are NOT JS adapters.
 NATIVE_REGISTRATION = {
     "alicesw": ("novel", "source/impl/AliceSwSource.kt"),
     "auto_novel": ("novel", "source/impl/AutoNovelSource.kt"),
@@ -53,6 +57,7 @@ NATIVE_REGISTRATION = {
     "ixdzs8": ("novel", "source/impl/IxdzsSource.kt"),
     "mangadex": ("comic", "source/impl/MangaDexSource.kt"),
     "pixiv": ("comic", "source/impl/PixivSource.kt"),
+    "pixiv_novel": ("novel", "source/impl/PixivNovelSource.kt"),
     "quanben": ("novel", "source/impl/PublicNovelSource.kt"),
     "sfacg": ("novel", "source/impl/PublicNovelSource.kt"),
     "sudugu": ("novel", "source/impl/WebNovelSource.kt"),
@@ -130,7 +135,7 @@ def audit_native_contract(meta: dict, manifest_path: Path, app_checkout: Path | 
         except OSError:
             matched = False
         checks["native_app_registration_contract"] = (
-            _check("passed", "Pinned native registration and JS-only materializer contract verified (static)")
+            _check("passed", "Pinned native registration and manifest-driven materializer contract verified (static)")
             if matched else _check("blocked", "Native registration files missing or differ from reviewed App snapshot")
         )
     for name in ("search", "detail_and_catalog", "online_read_or_file", "download", "discovery"):
@@ -156,7 +161,7 @@ def main() -> int:
         for entry in manifest["sources"] if entry.get("runtime") == "native"
     ]
     # Keep only reviewed IDs, statuses, and static reason strings in output.
-    print(json.dumps({"pinnedAppCommit": PINNED_APP_COMMIT, "sources": results}, indent=2, ensure_ascii=False))
+    print(json.dumps({"pinnedAppCommit": CONTRACT_APP_COMMIT, "sources": results}, indent=2, ensure_ascii=False))
     return int(any(result["status"] == "failed" for result in results))
 
 

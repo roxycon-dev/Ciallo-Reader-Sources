@@ -1,8 +1,8 @@
 {
   "schema": "ciallo-source-repo/v6",
   "minEngine": 6,
-  "revision": 25,
-  "displayVersion": "2026.12.25.02",
+  "revision": 26,
+  "displayVersion": "2026.12.28.01",
   "sources": [
     {
       "id": "alicesw",
@@ -593,6 +593,22 @@
       "insecureTls": false,
       "supportsWholeBookEpub": false,
       "supportsInlineArtwork": false,
+      "supportsSearch": true,
+      "supportsDownload": true,
+      "minEngine": 6
+    },
+    {
+      "id": "pixiv_novel",
+      "name": "Pixiv 小说",
+      "kind": "novel",
+      "runtime": "native",
+      "status": "active",
+      "version": "1.0.0",
+      "adult": true,
+      "loginRequired": true,
+      "insecureTls": false,
+      "supportsWholeBookEpub": true,
+      "supportsInlineArtwork": true,
       "supportsSearch": true,
       "supportsDownload": true,
       "minEngine": 6

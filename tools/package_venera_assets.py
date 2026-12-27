@@ -12,7 +12,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-APP_COMMIT = "e4f98f19c466584eb886e45e58c826d1d449ced1"
+APP_COMMIT = "60cd423d6791ee1e2931a8ab83c8954076490b2a"
 ASSET_DIRECTORY = Path("app/src/main/assets/venera")
 ASSET_BLOBS = {
     "_venera_.js": "004fcd1d947e91bdc75bb5ade318040c33944018",
@@ -61,9 +61,9 @@ def create_archive(app_checkout: Path, archive_path: Path, assets_dir: Path) -> 
         (assets_dir / name).write_bytes(content)
 
     return {
-        "appVersion": "1.9.15",
-        "appVersionCode": 320,
-        "appRevisionKind": "unreleased_pr19_candidate",
+        "appVersion": "1.10.5",
+        "appVersionCode": 326,
+        "appRevisionKind": "published_release",
         "appCommit": APP_COMMIT,
         "assets": {
             name: hashlib.sha256(content).hexdigest()

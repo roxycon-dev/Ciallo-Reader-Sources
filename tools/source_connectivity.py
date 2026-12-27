@@ -75,6 +75,7 @@ REVIEWED_SCRIPT_ORIGINS = {
 # Do not refresh endpoint lists, use account credentials, or discover mirrors.
 PINNED_NATIVE_ORIGINS = {
     "pixiv": "app-api.pixiv.net",
+    "pixiv_novel": "app-api.pixiv.net",
     "zlibrary": "z-lib.sk",
 }
 

@@ -30,9 +30,10 @@ source check failures remain visible as failures.
 The App bundles the runtime under `app/src/main/assets/venera/`. Its
 `README.txt` identifies `_venera_.js` as the unmodified Venera JS library from
 `venera-app/venera-configs` and retains its GPL-3.0 notice. This audit uses the
-authorized Ciallo Reader **v1.9.15-based, unreleased PR #19 parser-fix candidate (versionCode 320)** snapshot at commit
-`e4f98f19c466584eb886e45e58c826d1d449ced1`; it does not fetch a third-party
-archive or use secrets. The published v1.9.15 parser rejects the current AliceSw route list; this exact candidate fixes that decoder without changing source scripts. Keep this candidate status visible until App PR #19 is merged/released. The Venera assets are byte-identical to released v1.9.15. This is an exact App snapshot, not a separately
+authorized Ciallo Reader **v1.10.5 release (versionCode 326)** snapshot at commit
+`60cd423d6791ee1e2931a8ab83c8954076490b2a`; it does not fetch a third-party
+archive or use secrets. The six required Venera assets have unchanged Git blob
+IDs relative to the previous pin. This is an exact App snapshot, not a separately
 published Venera upstream version (the bundled README names an upstream
 `@main` URL rather than an immutable upstream tag).
 
@@ -56,10 +57,10 @@ from this source repository:
 
 ```sh
 git clone --filter=blob:none https://github.com/roxycon-dev/Ciallo-Reader.git /tmp/ciallo-reader-app
-git -C /tmp/ciallo-reader-app checkout --detach e4f98f19c466584eb886e45e58c826d1d449ced1
+git -C /tmp/ciallo-reader-app checkout --detach 60cd423d6791ee1e2931a8ab83c8954076490b2a
 python3 -B tools/package_venera_assets.py \
   --app-checkout /tmp/ciallo-reader-app \
-  --archive /tmp/ciallo-reader-v1.9.15-venera.zip \
+  --archive /tmp/ciallo-reader-v1.10.5-venera.zip \
   --assets-dir /tmp/venera-app-assets
 ```
 
@@ -74,7 +75,7 @@ failures.
 The audit enumerates all v6 IDs and legacy-only IDs. Every currently active
 source ID receives a separate anonymous HTTPS entry connectivity result (even
 when its content operations require login or age verification). The current
-inventory has 40 IDs: 39 active mapped origins and one removed. Shared service
+inventory has 41 IDs: 40 active mapped origins and one removed. Shared service
 origins reuse a single bounded HEAD request; removed sources are explicitly
 not applicable. The probe verifies public DNS/TLS, sends HEAD to the configured
 origin, and reads only the HTTP status line. It does not follow redirects,
@@ -88,11 +89,19 @@ Registry entries with
 `runtime: native` are checked against the v6 manifest and pinned App's
 registration/materializer files. Matching the App's native routing is a static
 contract check, not a live pass. Native companion scripts are not installed
-as JavaScript by App v1.9.15. The separate GitHub JVM job uses the actual App
+as JavaScript by App v1.10.5. The existing GitHub JVM live job uses the actual candidate App
 constructors, SourceManager, v6 manifest and verified runtime-v5 catalog. On PRs
 it runs offline registration/classification tests only; on main it executes
 permitted public native metadata probes, emits a status-only report, and the
-main audit combines these observations with JavaScript checks. See
+main audit combines these observations with JavaScript checks. The existing
+native live metadata job remains pinned to candidate `e4f98f19`: the v1.10.5
+v5 decoder still limits raw native fields to 120 characters, while the current
+AliceSw hosts field is 213 characters. The separate release-pinned Pixiv novel
+job proves clean v6 storage/materialization and local series/search/text/image
+fixtures using v1.10.5, without changing or claiming to validate v5. A passed
+job records `native_app_registration` for `pixiv_novel` in the combined report.
+Both Pixiv IDs share their anonymous entry HEAD; login-required reading and
+download remain blocked without live authorized samples. See
 [native-probe/README.md](native-probe/README.md). If the native JVM fails to
 start, static routing is still reported and live native stages remain blocked.
 Native content still needs reviewed exact sample coverage; registration or

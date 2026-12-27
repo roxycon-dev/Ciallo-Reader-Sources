@@ -657,6 +657,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path, default=Path("source-health-results.json"))
     parser.add_argument("--assets-dir", type=Path, default=DEFAULT_ASSETS)
     parser.add_argument("--native-report", type=Path, default=None, help="Optional status-only report from the pinned native App runner")
+    parser.add_argument("--pixiv-registration-passed", action="store_true", help="Released App v1.10.5 offline registration and fixture job succeeded")
     parser.add_argument("--workers", type=int, default=MAX_WORKERS)
     parser.add_argument("--timeout", type=int, default=SOURCE_TIMEOUT_SECONDS)
     args = parser.parse_args(argv)
@@ -675,6 +676,10 @@ def main(argv: list[str] | None = None) -> int:
             parser.error(f"unknown source ID(s): {', '.join(sorted(unknown))}")
         inventory = [item for item in inventory if item["id"] in wanted]
 
+    if args.pixiv_registration_passed and any(meta["id"] == "pixiv_novel" and meta.get("status") == "active" for meta in inventory):
+        # The older native runtime cannot instantiate this ID; the verified
+        # released-App job proves registration only, never live content.
+        native_rows.setdefault("pixiv_novel", {})["native_app_registration"] = "passed"
     sources: list[dict] = []
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         futures = {

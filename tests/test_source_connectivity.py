@@ -34,6 +34,7 @@ class TestOriginInventory(unittest.TestCase):
         self.assertEqual("comick.art", mapped["js_comick"])
         self.assertEqual(mapped["js_copy_manga"], mapped["js_copy_manga_multi_accounts"])
         self.assertEqual("app-api.pixiv.net", mapped["pixiv"])
+        self.assertEqual(mapped["pixiv"], mapped["pixiv_novel"])
         self.assertEqual("z-lib.sk", mapped["zlibrary"])
 
     def make_source(self, root: Path, body: str, **fields):
@@ -178,7 +179,7 @@ class TestBoundedConnectivity(unittest.TestCase):
                     head.assert_not_called()
 
     def test_sensitive_existing_source_uses_anonymous_head_only(self):
-        for source in ("js_picacg", "pixiv", "zlibrary", "alicesw"):
+        for source in ("js_picacg", "pixiv", "pixiv_novel", "zlibrary", "alicesw"):
             with self.subTest(source=source):
                 head = mock.Mock(return_value=401)
                 result = self.audit(mock.Mock(return_value=[PUBLIC_IP]), head, source_id=source)
