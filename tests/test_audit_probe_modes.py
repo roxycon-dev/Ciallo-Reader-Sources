@@ -126,11 +126,28 @@ class AuditProbeModeTests(unittest.TestCase):
         self.assertTrue(all("connectivity" in row["checks"] for row in report["sources"]))
         self.assertEqual(0, report["summary"]["passed"])
 
+    def test_pixiv_release_evidence_only_marks_registration(self):
+        output = self.root / "pixiv.json"
+        verdict = {"status": "passed", "reason": "anonymous_head_succeeded",
+                   "evidence": {"endpointMapped": True}}
+        with mock.patch.object(audit, "audit_source_connectivity", return_value=verdict):
+            self.assertEqual(0, audit.main(["--source", "pixiv_novel",
+                "--assets-dir", str(self.assets), "--output", str(output),
+                "--pixiv-registration-passed"]))
+        row = json.loads(output.read_text())["sources"][0]
+        self.assertEqual("pixiv_novel", row["id"])
+        self.assertEqual("passed", row["checks"]["native_app_registration"])
+        self.assertEqual("blocked", row["status"])
+        for check in ("search", "detail_and_catalog", "online_read_or_file", "download", "discovery"):
+            self.assertEqual("blocked", row["checks"][check])
+
     def test_native_workflow_requires_main_for_live_and_keeps_read_only_permissions(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/source-health.yml").read_text()
         self.assertIn("NativeRepositoryLiveProbeTest", workflow)
         self.assertIn("github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && '1' || '0'", workflow)
-        self.assertIn("needs: native-runtime", workflow)
+        self.assertIn("needs: [native-runtime, pixiv-registration]", workflow)
+        self.assertIn("PixivNovelRegistrationProbeTest", workflow)
+        self.assertIn("--pixiv-registration-passed", workflow)
         self.assertIn("--native-report", workflow)
         self.assertNotIn("contents: write", workflow)
         self.assertNotIn("pull-requests: write", workflow)

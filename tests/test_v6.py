@@ -13,8 +13,15 @@ class TestUnifiedV6Manifest(unittest.TestCase):
         payload = build_v6.build_sources_payload(normalize=False)
         self.assertGreaterEqual(len(payload), 39)
         ids = {entry["id"] for entry in payload}
-        for required in ("alicesw", "auto_novel", "fanqie", "wenku8_library", "mangadex", "js_copy_manga", "zlibrary"):
+        for required in ("alicesw", "auto_novel", "fanqie", "wenku8_library", "mangadex", "js_copy_manga", "zlibrary", "pixiv_novel"):
             self.assertIn(required, ids)
+
+        novel = next(entry for entry in payload if entry["id"] == "pixiv_novel")
+        self.assertEqual(("novel", "native", "active"), (novel["kind"], novel["runtime"], novel["status"]))
+        for field in ("loginRequired", "supportsWholeBookEpub", "supportsInlineArtwork", "supportsSearch", "supportsDownload"):
+            self.assertTrue(novel[field], field)
+        self.assertNotIn("script", novel)
+        self.assertEqual("comic", next(entry for entry in payload if entry["id"] == "pixiv")["kind"])
 
         for entry in payload:
             if entry["runtime"] == "js" and entry["status"] != "removed":

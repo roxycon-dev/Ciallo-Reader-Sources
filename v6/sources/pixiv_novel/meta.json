@@ -1,0 +1,12 @@
+{
+  "id": "pixiv_novel",
+  "name": "Pixiv 小说",
+  "kind": "novel",
+  "runtime": "native",
+  "status": "active",
+  "version": "1.0.0",
+  "adult": true,
+  "loginRequired": true,
+  "supportsWholeBookEpub": true,
+  "supportsInlineArtwork": true
+}
