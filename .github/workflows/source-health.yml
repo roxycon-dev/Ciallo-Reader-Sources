@@ -70,13 +70,25 @@ jobs:
             ciallo-native-app/app/src/test/java/com/example/source/sync/
           cd ciallo-native-app
           log="$RUNNER_TEMP/native-gradle.log"
+          probe_task=(:app:testDebugUnitTest)
+          # The live status report is time-sensitive and outside Gradle's declared outputs.
+          # Keep dependency caching, but execute the filtered test task afresh.
+          if [ "$CIALLO_NATIVE_LIVE" = 1 ]; then
+            probe_task+=(--rerun)
+          fi
           for delay in 30 0; do
-            if bash gradlew :app:testDebugUnitTest \
+            if [ "$CIALLO_NATIVE_LIVE" = 1 ]; then rm -f -- "$CIALLO_NATIVE_OUTPUT"; fi
+            if bash gradlew "${probe_task[@]}" \
               --tests com.example.source.sync.NativeRepositoryRegistrationProbeTest \
               --tests com.example.source.sync.NativeRepositoryLiveProbeTest \
               --no-daemon --max-workers=2 --stacktrace >"$log" 2>&1; then
+              # Print only the exact task disposition, never source URLs or response bodies.
+              grep -E '^> Task :app:testDebugUnitTest( (UP-TO-DATE|FROM-CACHE|SKIPPED|NO-SOURCE))?[[:space:]]*$' "$log" || true
+              if [ "$CIALLO_NATIVE_LIVE" = 1 ] && [ ! -s "$CIALLO_NATIVE_OUTPUT" ]; then
+                echo "::error::Native App JVM probe produced no fresh status report."
+                exit 1
+              fi
               echo "Native App JVM tests passed"
-              if [ "$CIALLO_NATIVE_LIVE" = 1 ]; then test -f "$CIALLO_NATIVE_OUTPUT"; fi
               exit 0
             fi
             if [ "$delay" -eq 0 ] || ! grep -Eqi 'Received status code (429|5[0-9][0-9])|Read timed out|Connect timed out|Connection reset' "$log"; then
