@@ -2,6 +2,12 @@
   "version": 1,
   "approved": [
     {
+      "id": "fanqie",
+      "rule": "external-host",
+      "match": "api5-normal-sinfonlinec.fqnovel.com",
+      "reason": "Reading-only Fanqie comment statistics and list requests. No credentials or challenge recovery."
+    },
+    {
       "id": "copymanga_novel",
       "rule": "external-host",
       "match": "www.mangacopy.com",

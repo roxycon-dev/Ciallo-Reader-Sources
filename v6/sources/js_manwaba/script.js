@@ -180,7 +180,37 @@ class ManWaBa extends ComicSource {
   };
 
   /// single comic related
+  async fetchComments(comicId, chapterId, page) {
+    const pageSize = 20;
+    const params = {comic_id: encodeURIComponent(comicId), page, page_size: pageSize, sort: "hot"};
+    if (chapterId != null) {
+      params.chapter_id = encodeURIComponent(chapterId);
+      params.sort = "time";
+    }
+    const response = await this.fetchJson(`${this.api}/comments`, {
+      params, headers: {Accept: "application/json"}
+    });
+    if (response.code !== 200 || !Array.isArray(response.data?.list)) {
+      throw new Error("Invalid Manwaba comments response");
+    }
+    const mapComment = row => {
+      const replies = Array.isArray(row.replies) ? row.replies.map(mapComment) : [];
+      return {
+        id: String(row.id), content: row.content, userName: row.user?.nickname,
+        avatar: row.user?.avatar, likes: row.likes, time: row.created_at,
+        replies, replyCount: replies.length
+      };
+    };
+    const total = Number(response.data.total || 0);
+    return {
+      comments: response.data.list.map(mapComment),
+      maxPage: Math.max(page, Math.ceil(total / pageSize)), totalCount: total
+    };
+  }
+
   comic = {
+    loadComments: async (comicId, subId, page, replyTo) => this.fetchComments(comicId, null, page),
+    loadChapterComments: async (comicId, epId, page, replyTo) => this.fetchComments(comicId, epId, page),
     /**
      * load comic info
      * @param id {string}

@@ -560,6 +560,43 @@ class Wnacg extends ComicSource {
 
     /// single comic related
     comic = {
+        loadComments: async (comicId, subId, page, replyTo) => {
+            if (replyTo) return { comments: [], maxPage: 1 }
+            const aid = String(comicId || "").match(/\d+/)?.[0]
+            if (!aid) return { comments: [], maxPage: 1 }
+            const p = Math.max(1, Math.floor(Number(page) || 1))
+            const base = this.baseUrl.replace(/\/+$/, "")
+            const res = await Network.get(`${base}/?ctl=comment&act=frag&aid=${aid}&sort=hot&page=${p}`, {
+                Referer: `${base}/comment-index-aid-${aid}.html`
+            })
+            if (res.status !== 200) throw `HTTP ${res.status}`
+            const document = new HtmlDocument("<div>" + res.body + "</div>")
+            try {
+                const comments = []
+                for (const row of document.querySelectorAll(".plItem")) {
+                    const content = row.querySelector(".plText")?.text.trim()
+                    if (!content) continue
+                    const raw = row.querySelector(".plAv")?.attributes["src"]?.trim()
+                    let avatar = null
+                    if (raw) {
+                        if (/^https?:\/\//i.test(raw)) avatar = raw
+                        else if (raw.startsWith("//")) avatar = "https:" + raw
+                        else if (!/^[a-z][a-z\d+.-]*:/i.test(raw)) avatar = base + "/" + raw.replace(/^\/+/, "")
+                    }
+                    comments.push({
+                        id: row.attributes["data-id"],
+                        userName: row.querySelector(".plName")?.text,
+                        avatar,
+                        time: row.querySelector(".plTime")?.text,
+                        content,
+                        likes: Number.parseInt(row.querySelector(".plUp i")?.text, 10) || 0,
+                    })
+                }
+                return { comments, maxPage: comments.length >= 10 ? p + 1 : p }
+            } finally {
+                document.dispose()
+            }
+        },
         /**
          * load comic info
          * @param id {string}

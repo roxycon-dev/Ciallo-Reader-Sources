@@ -25,6 +25,10 @@ function harness(routes) {
                 const route = routes(url, headers || {});
                 if (route instanceof Error) throw route;
                 return route;
+            },
+            async post(url, headers, body) {
+                calls.push({ url, headers, body });
+                return routes(url, headers, body);
             }
         }
     };
@@ -206,5 +210,45 @@ for (const badHtml of [
     await assert.rejects(src.novel.loadChapter.call(src, "bad", chapterA), /标识无效/);
     await assert.rejects(src.comic.loadInfo.call(src, "bad"), /标识无效/);
     assert.equal(calls.length, 0);
+}
+// Comment anchors use zero-based body paragraphs; header text and empty paragraphs are omitted.
+{
+    const { src, calls } = harness((url, headers, body) => {
+        const params = new URL(url).searchParams;
+        assert.equal(params.get("book_id"), bookId);
+        assert.equal(params.get("item_id"), chapterA);
+        assert.equal(headers.Authorization, undefined);
+        if (url.includes("/idea/list/")) return {
+            status: 200,
+            body: JSON.stringify({ code: 0, data: { chapter_comment_count: 6, data: {
+                0: { count: 2, para_src_content: "第一段" }, 1: { count: 4 }, 2: { count: 0 }
+            } } })
+        };
+        assert.ok(url.includes("/comment/list/"));
+        assert.equal(params.get("group_id"), chapterB);
+        const parsed = JSON.parse(body);
+        assert.equal(parsed.business_param.para_index, 0);
+        assert.equal(parsed.cursor, "offset");
+        return { status: 200, body: JSON.stringify({ data: { data_list: [{
+            comment: { comment_id: "9007199254740993", stat: { digg_count: 3 },
+                common: { content: { text: "评论" }, user_info: { base_info: { user_name: "读者" } } } }
+        }], common_list_info: { has_more: 1, cursor: "next", total_count: 2 } } }) };
+    });
+    const content = src._parseContent("<article><header><h1>第一章</h1></header><p>第一段</p><p> </p><p>第二段</p></article>");
+    assert.equal(content.text, "第一段\n\n第二段");
+    const summary = await src.novel.loadCommentSummary(bookId, chapterA);
+    assert.equal(summary.chapterCommentCount, 6);
+    assert.equal(summary.paragraphSummaries.length, 2);
+    assert.equal(summary.paragraphSummaries[0].quoteText, content.blocks[0].text);
+    const page = await src.novel.loadParagraphComments(bookId, chapterA, 0, chapterB, "offset");
+    assert.equal(page.items[0].id, "9007199254740993");
+    assert.equal(page.items[0].likes, 3);
+    assert.equal(page.nextCursor, "next");
+    assert.equal(calls.length, 2);
+}
+for (const response of [{ status: 200, body: "" }, { status: 429, body: "" }]) {
+    const { src, calls } = harness(() => response);
+    await assert.rejects(src.novel.loadCommentSummary(bookId, chapterA), /空响应|429/);
+    assert.equal(calls.length, 1);
 }
 console.log("fanqie fixture ok");

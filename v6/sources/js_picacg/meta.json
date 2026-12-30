@@ -4,7 +4,7 @@
   "kind": "comic",
   "runtime": "js",
   "status": "active",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "adult": true,
   "loginRequired": true,
   "note": "搜索、浏览与下载均需先在源管理登录 PicACG 账号。"

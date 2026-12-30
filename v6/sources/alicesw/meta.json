@@ -4,9 +4,9 @@
   "kind": "novel",
   "runtime": "native",
   "status": "active",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "adult": true,
   "loginRequired": false,
   "supportsWholeBookEpub": true,
-  "supportsInlineArtwork": false
+  "supportsInlineArtwork": true
 }

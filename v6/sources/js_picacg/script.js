@@ -3,7 +3,7 @@ class Picacg extends ComicSource {
 
     key = "picacg"
 
-    version = "1.0.6"
+    version = "1.0.7"
 
     minAppVersion = "1.0.0"
 
@@ -88,6 +88,14 @@ class Picacg extends ComicSource {
         registerWebsite: "https://manhuabika.com/pregister/?"
     }
 
+    buildThumbUrl(thumb) {
+        if (!thumb?.fileServer || !thumb.path) return ""
+        const base = thumb.fileServer.replace(/\/+$/, "").replace(/\/static$/, "")
+        const path = thumb.path.replace(/^\/+/, "").replace(/^(?:static\/+)+/, "")
+        if (!base || !path) return ""
+        return `${base}/static/${path}`
+    }
+
     parseComic(comic) {
         let tags = []
         tags.push(...(comic.tags ?? []))
@@ -96,7 +104,7 @@ class Picacg extends ComicSource {
             id: comic._id,
             title: comic.title,
             subTitle: comic.author, author: comic.author,
-            cover: comic.thumb.fileServer + '/static/' + comic.thumb.path,
+            cover: this.buildThumbUrl(comic.thumb),
             tags: tags,
             description: `${comic.totalLikes ?? comic.likesCount} likes`,
             maxPage: comic.pagesCount,
@@ -562,7 +570,7 @@ class Picacg extends ComicSource {
             let formattedDate = updateTime.getFullYear() + '-' + (updateTime.getMonth() + 1) + '-' + updateTime.getDate()
             return new ComicDetails({
                 title: info.title,
-                cover: info.thumb.fileServer + '/static/' + info.thumb.path,
+                cover: this.buildThumbUrl(info.thumb),
                 description: info.description,
                 tags: {
                     ...tags,
@@ -634,10 +642,10 @@ class Picacg extends ComicSource {
         },
         // 加载评论
         loadComments: async (comicId, subId, page, replyTo) => {
-            function parseComment(c) {
+            const parseComment = (c) => {
                 return new Comment({
                     userName: c._user.name,
-                    avatar: c._user.avatar ? c._user.avatar.fileServer + '/static/' + c._user.avatar.path : undefined,
+                    avatar: this.buildThumbUrl(c._user.avatar) || undefined,
                     id: c._id,
                     content: c.content,
                     isLiked: c.isLiked,

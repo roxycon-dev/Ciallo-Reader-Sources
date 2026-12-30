@@ -13,6 +13,13 @@ class TestUnifiedV6Manifest(unittest.TestCase):
         payload = build_v6.build_sources_payload(normalize=False)
         self.assertGreaterEqual(len(payload), 39)
         ids = {entry["id"] for entry in payload}
+        by_id = {entry["id"]: entry for entry in payload}
+        self.assertEqual("comic", by_id["pixiv"]["kind"])
+        self.assertEqual("novel", by_id["pixiv_novel"]["kind"])
+        self.assertTrue(by_id["pixiv_novel"]["loginRequired"])
+        for key in ("pixiv_novel", "alicesw"):
+            self.assertTrue(by_id[key]["supportsInlineArtwork"])
+            self.assertTrue(by_id[key]["supportsWholeBookEpub"])
         for required in ("alicesw", "auto_novel", "fanqie", "wenku8_library", "mangadex", "js_copy_manga", "zlibrary", "pixiv_novel"):
             self.assertIn(required, ids)
 

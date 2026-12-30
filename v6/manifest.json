@@ -1,8 +1,8 @@
 {
   "schema": "ciallo-source-repo/v6",
   "minEngine": 6,
-  "revision": 26,
-  "displayVersion": "2026.12.28.01",
+  "revision": 30,
+  "displayVersion": "2026.12.31.01",
   "sources": [
     {
       "id": "alicesw",
@@ -10,12 +10,12 @@
       "kind": "novel",
       "runtime": "native",
       "status": "active",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "adult": true,
       "loginRequired": false,
       "insecureTls": false,
       "supportsWholeBookEpub": true,
-      "supportsInlineArtwork": false,
+      "supportsInlineArtwork": true,
       "supportsSearch": true,
       "supportsDownload": true,
       "minEngine": 6
@@ -93,7 +93,7 @@
       "kind": "novel",
       "runtime": "js",
       "status": "active",
-      "version": "3.0.0",
+      "version": "3.0.1",
       "adult": false,
       "loginRequired": false,
       "insecureTls": false,
@@ -104,8 +104,8 @@
       "minEngine": 6,
       "note": "番茄公开书源（JS 运行时）：搜索、官方详情、目录、在线正文与整本 EPUB 下载；正文走番茄签名阅读通道并在本地解密。",
       "script": "sources/fanqie/script.js",
-      "sha256": "8f546dfd199547f1378a5701527349d9d6bee62e10525795ac1012c946f124cc",
-      "size": 49617
+      "sha256": "8cb7bf082006aad8397babe04f3b81239e7de1e7570dd03b3484306bda946797",
+      "size": 54917
     },
     {
       "id": "ihuaben",
@@ -241,7 +241,7 @@
       "kind": "comic",
       "runtime": "js",
       "status": "active",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "adult": true,
       "loginRequired": false,
       "insecureTls": false,
@@ -252,8 +252,8 @@
       "minEngine": 6,
       "note": "原站对高频或共用出口 IP 存在封禁限制，需更换代理节点或配置登录 Cookie。",
       "script": "sources/js_ehentai/script.js",
-      "sha256": "3ce0b52013b1fd711e681a9dc708f2e260c4ef8a11cb43c3b9201d63e9537de8",
-      "size": 69532
+      "sha256": "daf0ebac6df4cd785ca73d0d515a354a03699728849689b9820383bef1bcf5d2",
+      "size": 69722
     },
     {
       "id": "js_goda",
@@ -338,7 +338,7 @@
       "kind": "comic",
       "runtime": "js",
       "status": "active",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "adult": true,
       "loginRequired": false,
       "insecureTls": false,
@@ -348,8 +348,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_jm/script.js",
-      "sha256": "59873726ebd7d6ec2ac8b837e0c2ba5d4c2a8fae6a773d03fe59c973e045748b",
-      "size": 39741
+      "sha256": "0f099ea6f6f0dbe26b0687fddef65a34f2dbf330028b8039c0f35de201d3f492",
+      "size": 39643
     },
     {
       "id": "js_manhuaren",
@@ -386,8 +386,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_manwaba/script.js",
-      "sha256": "6788ffbff8e79cf89bcf62193363388a9c540a77a662dfaa687741b033b1b32c",
-      "size": 8332
+      "sha256": "09cbb2cb8752337f0b5533d58a768a41bd25614b49aeca4172457b553d9c31ce",
+      "size": 9652
     },
     {
       "id": "js_mxs",
@@ -473,7 +473,7 @@
       "kind": "comic",
       "runtime": "js",
       "status": "active",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "adult": true,
       "loginRequired": true,
       "insecureTls": false,
@@ -484,8 +484,8 @@
       "minEngine": 6,
       "note": "搜索、浏览与下载均需先在源管理登录 PicACG 账号。",
       "script": "sources/js_picacg/script.js",
-      "sha256": "0efcf82797b528969ffc7b2efbdae0a84d90219c87d414921833211596cacf7e",
-      "size": 30873
+      "sha256": "2ccbf4da4338f7777a86e3ca55a61b3b85d19f74487bad184c19d904c09bdcea",
+      "size": 31124
     },
     {
       "id": "js_pufei",
@@ -543,8 +543,8 @@
       "supportsDownload": true,
       "minEngine": 6,
       "script": "sources/js_wnacg/script.js",
-      "sha256": "94da8a494d2434f20fcd5dd07db27ccc310a51e869bfde47a0089400ff46302b",
-      "size": 32490
+      "sha256": "266b05a57eebdeec0467204bde90874e5b036afa72b940792540f45fe36ac5ef",
+      "size": 34464
     },
     {
       "id": "js_xipi",
@@ -651,7 +651,7 @@
       "kind": "novel",
       "runtime": "native",
       "status": "active",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "adult": false,
       "loginRequired": false,
       "insecureTls": false,
@@ -748,8 +748,8 @@
   ],
   "directRoutes": {
     "path": "direct-routes.json",
-    "revision": 5,
-    "sha256": "e4976a8228c356fb7aee0ba8c96f9038afb41178fea9e7091d8dc280be66ed88",
-    "size": 10626
+    "revision": 6,
+    "sha256": "d5df3e52a9a2cf66659ec825dcf4ce947385f73772b87af3c9c45f75d8a36234",
+    "size": 11638
   }
 }

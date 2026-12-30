@@ -1,6 +1,6 @@
 {
   "schema": "ciallo-direct-routes/v1",
-  "revision": 5,
+  "revision": 6,
   "routes": [
     {
       "id": "pixiv",
@@ -39,7 +39,9 @@
         "manhuabika.com",
         "storage1.picacomic.com",
         "storage-b.picacomic.com",
-        "s3.picacomic.com"
+        "s3.picacomic.com",
+        "img.picacomic.com",
+        "*.picacomic.com"
       ],
       "edgeIps": [
         "104.18.10.118",
@@ -52,7 +54,8 @@
         "manhuabika.com",
         "storage1.picacomic.com",
         "storage-b.picacomic.com",
-        "s3.picacomic.com"
+        "s3.picacomic.com",
+        "img.picacomic.com"
       ],
       "mode": "replace",
       "quicEnabled": true,
@@ -89,6 +92,22 @@
         "212.7.200.104",
         "212.7.202.51",
         "37.48.81.204"
+      ],
+      "quicHints": [],
+      "mode": "fallback",
+      "quicEnabled": false,
+      "verifyCertificates": true
+    },
+    {
+      "id": "ehgt",
+      "hosts": [
+        "ehgt.org",
+        "www.ehgt.org"
+      ],
+      "edgeIps": [
+        "185.132.132.76",
+        "185.132.132.79",
+        "62.112.8.152"
       ],
       "quicHints": [],
       "mode": "fallback",
@@ -328,7 +347,21 @@
     {
       "id": "jm",
       "hosts": [
-        "cdn-msp.jmapinodeudzn.net"
+        "cdn-msp.jmapinodeudzn.net",
+        "*.jmapinodeudzn.net",
+        "cdn-msp2.jmapiproxy1.cc",
+        "*.jmapiproxy1.cc",
+        "cdn-msp.jmapiproxy2.cc",
+        "*.jmapiproxy2.cc",
+        "cdn-msp.jmapiproxy3.cc",
+        "cdn-msp3.jmapiproxy3.cc",
+        "*.jmapiproxy3.cc",
+        "*.jmapiproxy4.cc",
+        "*.jmapiproxy.cc",
+        "cdn-msp12.jmdanjonproxy.xyz",
+        "*.jmdanjonproxy.xyz",
+        "*.jm18c-twie.club",
+        "*.jm18c-tsh.club"
       ],
       "edgeIps": [
         "104.18.10.118",
@@ -337,7 +370,12 @@
         "172.64.145.1"
       ],
       "quicHints": [
-        "cdn-msp.jmapinodeudzn.net"
+        "cdn-msp.jmapinodeudzn.net",
+        "cdn-msp2.jmapiproxy1.cc",
+        "cdn-msp.jmapiproxy2.cc",
+        "cdn-msp.jmapiproxy3.cc",
+        "cdn-msp3.jmapiproxy3.cc",
+        "cdn-msp12.jmdanjonproxy.xyz"
       ],
       "mode": "replace",
       "quicEnabled": true,

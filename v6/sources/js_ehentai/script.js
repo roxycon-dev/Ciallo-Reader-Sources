@@ -7,7 +7,7 @@ class Ehentai extends ComicSource {
     // unique id of the source
     key = "ehentai"
 
-    version = "1.2.2"
+    version = "1.2.3"
 
     minAppVersion = "1.5.3"
 
@@ -182,14 +182,7 @@ class Ehentai extends ComicSource {
     }
 
     getStarsFromPosition(position) {
-        let i = 0;
-        while (position[i] !== ";") {
-            i++;
-            if (i === position.length) {
-                break;
-            }
-        }
-        switch (position.substring(0, i)) {
+        switch ((position ?? "").split(";", 1)[0]) {
             case "background-position:0px -1px":
                 return 5;
             case "background-position:0px -21px":
@@ -274,6 +267,10 @@ class Ehentai extends ComicSource {
         throw `You may not have permission to access this page. Please check your network or try to login again.`
     }
 
+    normalizeCoverUrl(url) {
+        return url.replace(/^((?:https?:)?\/\/)s\.exhentai\.org(?=[:/?#]|$)/i, "$1ehgt.org");
+    }
+
     /**
      *
      * @param url {string}
@@ -348,7 +345,7 @@ class Ehentai extends ComicSource {
                     id: link,
                     title: title,
                     subTitle: this.getAuthorFromTags(tags, uploader),
-                    cover: cover,
+                    cover: this.normalizeCoverUrl(cover),
                     tags: tags,
                     description: time,
                     stars: stars,
@@ -376,7 +373,7 @@ class Ehentai extends ComicSource {
                 galleries.push(new Comic({
                     id: link,
                     title: title,
-                    cover: coverPath,
+                    cover: this.normalizeCoverUrl(coverPath),
                     description: time,
                     stars: stars,
                     maxPage: pages,
@@ -393,7 +390,11 @@ class Ehentai extends ComicSource {
                 let type = item.querySelector("td.gl2e > div > div.gl3e > div.cn")?.text ?? "Unknown";
                 let time = item.querySelectorAll("td.gl2e > div > div.gl3e > div").find((element) => !isNaN(Date.parse(element.text)))?.text ?? "Unknown";
                 let uploader = item.querySelector("td.gl2e > div > div.gl3e > div > a")?.text ?? "Unknown";
-                let coverPath = item.querySelector("td.gl1e > div > a > img")?.attributes["src"] ?? "";
+                let coverImg = item.querySelector("td.gl1e > div > a > img");
+                let coverPath = coverImg?.attributes["src"] ?? "";
+                if (!coverPath || coverPath[0] === 'd') {
+                    coverPath = coverImg?.attributes["data-src"] ?? coverPath;
+                }
                 let stars = this.getStarsFromPosition(item.querySelector("td.gl2e > div > div.gl3e > div.ir")?.attributes["style"] ?? "");
                 let link = item.querySelector("td.gl1e > div > a")?.attributes["href"] ?? "";
                 let tags = item.querySelectorAll('div.gt, div.gtl').map((e) => e.attributes["title"] ?? "");
@@ -403,7 +404,7 @@ class Ehentai extends ComicSource {
                     id: link,
                     title: title,
                     subTitle: this.getAuthorFromTags(tags, uploader),
-                    cover: coverPath,
+                    cover: this.normalizeCoverUrl(coverPath),
                     tags: tags,
                     description: time,
                     stars: stars,
@@ -432,7 +433,7 @@ class Ehentai extends ComicSource {
                     id: link,
                     title: title,
                     subTitle: uploader,
-                    cover: coverPath,
+                    cover: this.normalizeCoverUrl(coverPath),
                     description: time,
                     stars: stars,
                 }))
@@ -833,7 +834,7 @@ class Ehentai extends ComicSource {
 
             let coverStyle = document.querySelector("div#gleft > div#gd1 > div")?.attributes?.["style"] ?? "";
             let coverMatch = RegExp("https?://([-a-zA-Z0-9.]+(/\\S*)?\\.(?:jpg|jpeg|gif|png|webp|avif))").exec(coverStyle);
-            let coverPath = coverMatch ? coverMatch[0] : "";
+            let coverPath = coverMatch ? this.normalizeCoverUrl(coverMatch[0]) : "";
 
             let uploader = document.getElementById("gdn")?.children[0]?.text
 
@@ -1174,11 +1175,8 @@ class Ehentai extends ComicSource {
          * @returns {{}}
          */
         onThumbnailLoad: (url) => {
-            if(url.includes('s.exhentai.org')) {
-                url = url.replace("s.exhentai.org", "ehgt.org")
-            }
             return {
-                url: url,
+                url: this.normalizeCoverUrl(url),
                 headers: {
                     'referer': this.baseUrl,
                 }
