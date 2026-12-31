@@ -1,6 +1,6 @@
 /*
  * key = "fanqie"
- * version = "3.0.3"
+ * version = "3.0.4"
  *
  * Fanqie public novel source (v6 JS runtime).
  * Search / detail / table of contents come from Fanqie's public pages and APIs;
@@ -880,7 +880,7 @@ const _FQ = (function () {
 class FanqieSource extends NovelSource {
     name = "番茄小说（公开聚合）"
     key = "fanqie"
-    version = "3.0.3"
+    version = "3.0.4"
     url = "https://fanqienovel.com"
     apiUrl = "https://novel.snssdk.com"
 
@@ -902,6 +902,7 @@ class FanqieSource extends NovelSource {
         "User-Agent": "com.dragon.read/72432 (Linux; U; Android 13; zh_CN; Pixel 6; Build/TQ3A.230901.001; Cronet/TTNetVersion:b4d74d15 2023-04-20 QuicVersion:0144d358 2023-03-24)"
     }
     _commentBaseUrl = "https://api5-normal-sinfonlineb.fqnovel.com/reading/ugc/idea/"
+    _reviewBaseUrl = "https://reading.snssdk.com/reading/ugc/novel_comment/"
     _chapterCommentParaIndex = 10000
     _contentUrl = "https://novel.snssdk.com/api/novel/book/reader/content/v1"
     _notice = "搜索、目录与正文来自番茄公开接口。接口可能调整或限制部分内容，更新与覆盖以实际返回为准。"
@@ -1200,11 +1201,10 @@ class FanqieSource extends NovelSource {
     }
 
     _ugcCommentUrl(endpoint, bookId, itemId, extra) {
-        let url = this._commentBaseUrl + endpoint +
+        let url = (itemId == null ? this._reviewBaseUrl : this._commentBaseUrl) + endpoint +
             "?aid=1967&app_name=novelapp&device_platform=android&version_code=72432&version_name=7.2.4.32" +
-            "&book_id=" + encodeURIComponent(bookId) +
-            "&item_id=" + encodeURIComponent(itemId) +
-            "&item_version=0";
+            "&book_id=" + encodeURIComponent(bookId);
+        if (itemId != null) url += "&item_id=" + encodeURIComponent(itemId) + "&item_version=0";
         if (extra && typeof extra === "object") {
             const keys = Object.keys(extra);
             for (let i = 0; i < keys.length; i++) {
@@ -1246,28 +1246,25 @@ class FanqieSource extends NovelSource {
             " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
     }
 
-    async _loadIdeaCommentList(bookId, chapterId, paraIndex, cursor) {
+    async _loadCommentList(bookId, chapterId, paraIndex, cursor) {
         const book = this._bookId(bookId);
-        const item = this._commentChapterId(chapterId);
+        const item = chapterId === null ? null : this._commentChapterId(chapterId);
         let offset = 0;
         if (cursor !== null && cursor !== undefined && String(cursor).trim() !== "") {
-            const parsed = parseInt(String(cursor).trim(), 10);
-            if (!Number.isInteger(parsed) || parsed < 0) throw new Error("番茄评论分页游标无效");
+            const parsed = Number(cursor);
+            if (!Number.isSafeInteger(parsed) || parsed < 0) throw new Error("番茄评论分页游标无效");
             offset = parsed;
         }
-        const url = this._ugcCommentUrl("comment_list/v/", book, item, {
-            para_index: paraIndex,
+        const url = this._ugcCommentUrl(item == null ? "book/v/" : "comment_list/v/", book, item, {
+            ...(paraIndex == null ? {} : { para_index: paraIndex }),
             count: 20,
             offset: offset,
             sort: 0
         });
         const data = this._commentData(await Network.get(url, this._commentHeaders));
-        const hasCommentsKey = Boolean(data && (
-            Object.prototype.hasOwnProperty.call(data, "comments") ||
-            Object.prototype.hasOwnProperty.call(data, "data_list")
-        ));
-        const rawRows = data?.comments !== undefined ? data.comments : data?.data_list;
-        const rows = rawRows === null && hasCommentsKey ? [] : rawRows;
+        const rawRows = data?.comment !== undefined ? data.comment
+            : data?.comments !== undefined ? data.comments : data?.data_list;
+        const rows = rawRows === null ? [] : rawRows;
         if (!Array.isArray(rows)) throw new Error("源站未返回番茄评论列表");
         const defaultQuote = this._text(data?.para_src_content) || undefined;
         const items = rows.flatMap(row => {
@@ -1294,6 +1291,8 @@ class FanqieSource extends NovelSource {
                 replyCount,
                 hasReplies,
                 createdAtText,
+                ratingOutOfTen: Number.isInteger(Number(comment.score)) && comment.score >= 1 && comment.score <= 10
+                    ? Number(comment.score) : undefined,
                 isHot: comment.is_hot === true || Number(comment.is_hot) === 1,
                 isAuthor
             }];
@@ -1309,8 +1308,9 @@ class FanqieSource extends NovelSource {
             : (hasMoreFlag && page?.cursor != null && String(page.cursor) !== "" && String(page.cursor) !== String(cursor ?? "")
                 ? String(page.cursor)
                 : null);
-        const totalRaw = data?.count ?? page?.total_count ?? page?.total;
+        const totalRaw = data?.comment_cnt ?? data?.count ?? page?.total_count ?? page?.total;
         const totalCount = totalRaw === null || totalRaw === undefined ? undefined : Number(totalRaw);
+        if (item == null && Number.isFinite(totalCount)) this._lastReviewCount = { book, totalCount };
         return {
             items,
             hasMore: nextCursor !== null,
@@ -1387,16 +1387,20 @@ class FanqieSource extends NovelSource {
             );
             return {
                 chapterCommentCount,
+                bookReviewCount: data?.comment_cnt ?? (this._lastReviewCount?.book === book ? this._lastReviewCount.totalCount : 0),
                 paragraphSummaries,
                 notice: !ideaData && explicitTotal == null ? "番茄小说暂未返回章评统计" : null
             };
         },
         loadParagraphComments: async (bookId, chapterId, paraIndex, anchorId, cursor) => {
             if (!Number.isInteger(paraIndex) || paraIndex < 0) throw new Error("番茄段落索引无效");
-            return await this._loadIdeaCommentList(bookId, chapterId, paraIndex, cursor);
+            return await this._loadCommentList(bookId, chapterId, paraIndex, cursor);
+        },
+        loadBookReviews: async (bookId, cursor) => {
+            return await this._loadCommentList(bookId, null, null, cursor);
         },
         loadChapterComments: async (bookId, chapterId, cursor) => {
-            return await this._loadIdeaCommentList(bookId, chapterId, this._chapterCommentParaIndex, cursor);
+            return await this._loadCommentList(bookId, chapterId, this._chapterCommentParaIndex, cursor);
         },
         loadChapter: async (bookId, chapterId) => {
             this._bookId(bookId);

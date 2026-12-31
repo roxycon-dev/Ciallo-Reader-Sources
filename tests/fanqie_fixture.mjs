@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import https from "node:https";
 import vm from "node:vm";
 import zlib from "node:zlib";
 
@@ -224,15 +225,14 @@ for (const badHtml of [
                 0: { count: 2, para_src_content: "第一段" }, 1: { count: 4 }, 2: { count: 0 }
             } } })
         };
-        assert.ok(url.includes("/comment/list/"));
-        assert.equal(params.get("group_id"), chapterB);
-        const parsed = JSON.parse(body);
-        assert.equal(parsed.business_param.para_index, 0);
-        assert.equal(parsed.cursor, "offset");
+        assert.ok(url.includes("/idea/comment_list/v/"));
+        assert.equal(params.get("para_index"), "0");
+        assert.equal(params.get("offset"), "20");
+        assert.equal(body, undefined);
         return { status: 200, body: JSON.stringify({ data: { data_list: [{
             comment: { comment_id: "9007199254740993", stat: { digg_count: 3 },
                 common: { content: { text: "评论" }, user_info: { base_info: { user_name: "读者" } } } }
-        }], common_list_info: { has_more: 1, cursor: "next", total_count: 2 } } }) };
+        }], common_list_info: { has_more: 1, cursor: "40", total_count: 45 } } }) };
     });
     const content = src._parseContent("<article><header><h1>第一章</h1></header><p>第一段</p><p> </p><p>第二段</p></article>");
     assert.equal(content.text, "第一段\n\n第二段");
@@ -240,15 +240,86 @@ for (const badHtml of [
     assert.equal(summary.chapterCommentCount, 6);
     assert.equal(summary.paragraphSummaries.length, 2);
     assert.equal(summary.paragraphSummaries[0].quoteText, content.blocks[0].text);
-    const page = await src.novel.loadParagraphComments(bookId, chapterA, 0, chapterB, "offset");
+    const page = await src.novel.loadParagraphComments(bookId, chapterA, 0, chapterB, "20");
     assert.equal(page.items[0].id, "9007199254740993");
     assert.equal(page.items[0].likes, 3);
-    assert.equal(page.nextCursor, "next");
+    assert.equal(page.nextCursor, "40");
     assert.equal(calls.length, 2);
 }
 for (const response of [{ status: 200, body: "" }, { status: 429, body: "" }]) {
     const { src, calls } = harness(() => response);
     await assert.rejects(src.novel.loadCommentSummary(bookId, chapterA), /空响应|429/);
     assert.equal(calls.length, 1);
+}
+{
+    const { src, calls } = harness((url, headers) => {
+        const { origin, pathname, searchParams } = new URL(url);
+        if (pathname === "/reading/ugc/idea/list/v/") {
+            return { status: 200, body: JSON.stringify({ data: { idea_data: {} } }) };
+        }
+        assert.equal(origin, "https://reading.snssdk.com");
+        assert.equal(pathname, "/reading/ugc/novel_comment/book/v/");
+        assert.equal(searchParams.get("book_id"), bookId);
+        assert.equal(searchParams.get("count"), "20");
+        assert.equal(searchParams.has("item_id"), false);
+        assert.equal(headers.Authorization, undefined);
+        const first = searchParams.get("offset") === "0";
+        const comment = first ? [{
+            comment_id: "7410004521599910718", text: "好看", score: "8", digg_count: 123,
+            reply_count: 2, create_timestamp: 1725279974, is_hot: true,
+            user_info: { user_name: "读者", user_avatar: "https://example.org/a.jpg", is_author: true }
+        }] : null;
+        return { status: 200, body: JSON.stringify({ data: {
+            comment, comment_cnt: 27144, score_cnt: 119745, has_more: first, next_offset: 20
+        } }) };
+    });
+    const page = await src.novel.loadBookReviews(bookId, null);
+    assert.equal(page.totalCount, 27144);
+    assert.equal(page.nextCursor, "20");
+    const [review] = page.items;
+    assert.equal(review.id, "7410004521599910718");
+    assert.equal(review.ratingOutOfTen, 8);
+    assert.equal(review.likes, 123);
+    assert.equal(review.replyCount, 2);
+    assert.ok(review.isHot && review.isAuthor && review.hasReplies && review.createdAtText);
+    const end = await src.novel.loadBookReviews(bookId, page.nextCursor);
+    assert.equal(end.items.length, 0);
+    assert.equal(end.hasMore, false);
+    assert.equal((await src.novel.loadCommentSummary(bookId, chapterA)).bookReviewCount, 27144);
+    assert.equal(calls.length, 3);
+}
+for (const data of [{ comments: null }, { comment: [] }]) {
+    const { src } = harness(() => ({ status: 200, body: JSON.stringify({ data }) }));
+    const page = await src.novel.loadBookReviews(bookId, null);
+    assert.equal(page.items.length, 0);
+    assert.equal(page.hasMore, false);
+}
+if (process.argv.includes("--live-reviews")) {
+    const { src } = harness((url, headers) => new Promise((resolve, reject) => {
+        const request = https.get(url, { headers, agent: new https.Agent() }, response => {
+            let body = "";
+            response.setEncoding("utf8");
+            response.on("data", chunk => { body += chunk; });
+            response.on("end", () => resolve({ status: response.statusCode, body }));
+            response.on("error", reject);
+        });
+        request.on("error", reject);
+        request.setTimeout(15000, () => request.destroy(new Error("review request timed out")));
+    }));
+    for (const id of ["7380211153592388632", bookId]) {
+        const first = await src.novel.loadBookReviews(id, null);
+        assert.equal(first.nextCursor, "20");
+        const second = await src.novel.loadBookReviews(id, first.nextCursor);
+        assert.equal(second.nextCursor, "40");
+        for (const page of [first, second]) {
+            assert.ok(page.totalCount > 0 && page.items.length > 0 && page.hasMore);
+            assert.ok(page.items.every(row => /^\d{18,20}$/.test(row.id) && row.content && row.createdAtText));
+            assert.ok(page.items.some(row => row.author && row.avatarUrl && row.ratingOutOfTen));
+        }
+        const ids = new Set(first.items.map(row => row.id));
+        const fresh = second.items.filter(row => !ids.has(row.id)).length;
+        assert.ok(fresh > 0);
+        console.log(id, "total", first.totalCount, "pages", first.items.length, second.items.length, "new", fresh);
+    }
 }
 console.log("fanqie fixture ok");
