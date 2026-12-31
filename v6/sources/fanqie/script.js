@@ -1,6 +1,6 @@
 /*
  * key = "fanqie"
- * version = "3.0.2"
+ * version = "3.0.3"
  *
  * Fanqie public novel source (v6 JS runtime).
  * Search / detail / table of contents come from Fanqie's public pages and APIs;
@@ -880,7 +880,7 @@ const _FQ = (function () {
 class FanqieSource extends NovelSource {
     name = "番茄小说（公开聚合）"
     key = "fanqie"
-    version = "3.0.2"
+    version = "3.0.3"
     url = "https://fanqienovel.com"
     apiUrl = "https://novel.snssdk.com"
 
@@ -1262,7 +1262,12 @@ class FanqieSource extends NovelSource {
             sort: 0
         });
         const data = this._commentData(await Network.get(url, this._commentHeaders));
-        const rows = data?.comments ?? data?.data_list;
+        const hasCommentsKey = Boolean(data && (
+            Object.prototype.hasOwnProperty.call(data, "comments") ||
+            Object.prototype.hasOwnProperty.call(data, "data_list")
+        ));
+        const rawRows = data?.comments !== undefined ? data.comments : data?.data_list;
+        const rows = rawRows === null && hasCommentsKey ? [] : rawRows;
         if (!Array.isArray(rows)) throw new Error("源站未返回番茄评论列表");
         const defaultQuote = this._text(data?.para_src_content) || undefined;
         const items = rows.flatMap(row => {
