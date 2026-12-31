@@ -1,8 +1,8 @@
 {
   "schema": "ciallo-source-repo/v6",
   "minEngine": 6,
-  "revision": 30,
-  "displayVersion": "2026.12.31.01",
+  "revision": 31,
+  "displayVersion": "2026.12.31.02",
   "sources": [
     {
       "id": "alicesw",
@@ -93,7 +93,7 @@
       "kind": "novel",
       "runtime": "js",
       "status": "active",
-      "version": "3.0.1",
+      "version": "3.0.2",
       "adult": false,
       "loginRequired": false,
       "insecureTls": false,
@@ -104,8 +104,8 @@
       "minEngine": 6,
       "note": "番茄公开书源（JS 运行时）：搜索、官方详情、目录、在线正文与整本 EPUB 下载；正文走番茄签名阅读通道并在本地解密。",
       "script": "sources/fanqie/script.js",
-      "sha256": "8cb7bf082006aad8397babe04f3b81239e7de1e7570dd03b3484306bda946797",
-      "size": 54917
+      "sha256": "1164bb9188b6cc41ae7e6aa5b23f3b09547ff2e2af2c1b470d4877d1085feeae",
+      "size": 60378
     },
     {
       "id": "ihuaben",

@@ -1,6 +1,6 @@
 /*
  * key = "fanqie"
- * version = "3.0.1"
+ * version = "3.0.2"
  *
  * Fanqie public novel source (v6 JS runtime).
  * Search / detail / table of contents come from Fanqie's public pages and APIs;
@@ -880,7 +880,7 @@ const _FQ = (function () {
 class FanqieSource extends NovelSource {
     name = "番茄小说（公开聚合）"
     key = "fanqie"
-    version = "3.0.1"
+    version = "3.0.2"
     url = "https://fanqienovel.com"
     apiUrl = "https://novel.snssdk.com"
 
@@ -897,6 +897,12 @@ class FanqieSource extends NovelSource {
         "Accept": "application/json",
         "User-Agent": "com.ss.android.article.news/13400 (Linux; U; Android 10; zh_CN; tb8788p1_64_bsp; Build/QQ3A.200805.001; Cronet/TTNetVersion:fc4cebd3 2024-12-10 QuicVersion:d9628e3d 2024-10-11)"
     }
+    _commentHeaders = {
+        "Accept": "application/json",
+        "User-Agent": "com.dragon.read/72432 (Linux; U; Android 13; zh_CN; Pixel 6; Build/TQ3A.230901.001; Cronet/TTNetVersion:b4d74d15 2023-04-20 QuicVersion:0144d358 2023-03-24)"
+    }
+    _commentBaseUrl = "https://api5-normal-sinfonlineb.fqnovel.com/reading/ugc/idea/"
+    _chapterCommentParaIndex = 10000
     _contentUrl = "https://novel.snssdk.com/api/novel/book/reader/content/v1"
     _notice = "搜索、目录与正文来自番茄公开接口。接口可能调整或限制部分内容，更新与覆盖以实际返回为准。"
 
@@ -1193,9 +1199,20 @@ class FanqieSource extends NovelSource {
         return this._parseContent(html);
     }
 
-    _commentUrl(path, bookId, chapterId, groupId) {
-        return "https://api5-normal-sinfonlinec.fqnovel.com/novel/commentapi/" + path + "/" + groupId + "/v1/?" +
-            "book_id=" + bookId + "&item_id=" + chapterId + "&group_id=" + groupId;
+    _ugcCommentUrl(endpoint, bookId, itemId, extra) {
+        let url = this._commentBaseUrl + endpoint +
+            "?aid=1967&app_name=novelapp&device_platform=android&version_code=72432&version_name=7.2.4.32" +
+            "&book_id=" + encodeURIComponent(bookId) +
+            "&item_id=" + encodeURIComponent(itemId) +
+            "&item_version=0";
+        if (extra && typeof extra === "object") {
+            const keys = Object.keys(extra);
+            for (let i = 0; i < keys.length; i++) {
+                const k = keys[i];
+                url += "&" + encodeURIComponent(k) + "=" + encodeURIComponent(String(extra[k]));
+            }
+        }
+        return url;
     }
 
     _commentData(res) {
@@ -1211,63 +1228,170 @@ class FanqieSource extends NovelSource {
     }
 
     _commentChapterId(chapterId) {
-        const id = this._text(chapterId);
+        const text = this._text(chapterId);
+        const match = /^(?:https?:\/\/(?:www\.)?fanqienovel\.com\/reader\/)?([0-9]{18,20})\/?(?:\?.*)?$/.exec(text);
+        const id = match ? match[1] : text;
         if (!/^[0-9]{18,20}$/.test(id)) throw new Error("番茄章节标识无效");
         return id;
+    }
+
+    _formatTimestamp(raw) {
+        const n = Number(raw);
+        if (!Number.isFinite(n) || n <= 0) return null;
+        const ms = n < 10000000000 ? n * 1000 : n;
+        const d = new Date(ms);
+        if (Number.isNaN(d.getTime())) return null;
+        const pad = v => (v < 10 ? "0" : "") + v;
+        return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+            " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    }
+
+    async _loadIdeaCommentList(bookId, chapterId, paraIndex, cursor) {
+        const book = this._bookId(bookId);
+        const item = this._commentChapterId(chapterId);
+        let offset = 0;
+        if (cursor !== null && cursor !== undefined && String(cursor).trim() !== "") {
+            const parsed = parseInt(String(cursor).trim(), 10);
+            if (!Number.isInteger(parsed) || parsed < 0) throw new Error("番茄评论分页游标无效");
+            offset = parsed;
+        }
+        const url = this._ugcCommentUrl("comment_list/v/", book, item, {
+            para_index: paraIndex,
+            count: 20,
+            offset: offset,
+            sort: 0
+        });
+        const data = this._commentData(await Network.get(url, this._commentHeaders));
+        const rows = data?.comments ?? data?.data_list;
+        if (!Array.isArray(rows)) throw new Error("源站未返回番茄评论列表");
+        const defaultQuote = this._text(data?.para_src_content) || undefined;
+        const items = rows.flatMap(row => {
+            const comment = row?.comment || row;
+            const common = comment?.common || comment;
+            const user = common?.user_info;
+            const author = user?.base_info || user;
+            const stats = comment?.stat || comment;
+            const id = comment?.comment_id ?? comment?.id;
+            const content = common?.content?.text || common?.text || (typeof common?.content === "string" ? common.content : "");
+            if (!(typeof id === "string" || Number.isSafeInteger(id)) || !content) return [];
+            const replyCount = Number(stats?.reply_count ?? 0) || 0;
+            const hasReplies = comment?.has_reply === true || Number(comment?.has_reply) === 1 || replyCount > 0;
+            const createdAtText = this._formatTimestamp(common?.create_timestamp) || common?.create_time || undefined;
+            const quoteText = comment?.expand?.para_src_content || defaultQuote;
+            const isAuthor = user?.is_author === true || user?.user_tag?.is_author === true;
+            return [{
+                id: String(id),
+                author: author?.user_name || common.user_name || "",
+                avatarUrl: author?.user_avatar,
+                content,
+                quoteText,
+                likes: Number(stats?.digg_count ?? 0) || 0,
+                replyCount,
+                hasReplies,
+                createdAtText,
+                isHot: comment.is_hot === true || Number(comment.is_hot) === 1,
+                isAuthor
+            }];
+        });
+        if (rows.length && !items.length) throw new Error("源站返回的番茄评论条目格式异常");
+        const page = data?.common_list_info || data;
+        const hasMoreFlag = data?.has_more === true || Number(data?.has_more) === 1 ||
+            page?.has_more === true || Number(page?.has_more) === 1;
+        const rawNextOffset = data?.next_offset;
+        const nextOffsetNum = rawNextOffset === null || rawNextOffset === undefined ? NaN : Number(rawNextOffset);
+        const nextCursor = hasMoreFlag && Number.isInteger(nextOffsetNum) && nextOffsetNum > offset
+            ? String(nextOffsetNum)
+            : (hasMoreFlag && page?.cursor != null && String(page.cursor) !== "" && String(page.cursor) !== String(cursor ?? "")
+                ? String(page.cursor)
+                : null);
+        const totalRaw = data?.count ?? page?.total_count ?? page?.total;
+        const totalCount = totalRaw === null || totalRaw === undefined ? undefined : Number(totalRaw);
+        return {
+            items,
+            hasMore: nextCursor !== null,
+            nextCursor,
+            totalCount: Number.isFinite(totalCount) ? totalCount : undefined
+        };
     }
 
     novel = {
         loadCommentSummary: async (bookId, chapterId) => {
             const book = this._bookId(bookId);
             const item = this._commentChapterId(chapterId);
-            const data = this._commentData(await Network.get(this._commentUrl("idea/list", book, item, item),
-                { Accept: "application/json" }));
+            const data = this._commentData(await Network.get(
+                this._ugcCommentUrl("list/v/", book, item),
+                this._commentHeaders
+            ));
+            const ideaData = data?.idea_data && typeof data.idea_data === "object" && !Array.isArray(data.idea_data)
+                ? data.idea_data : null;
             const rows = data?.paragraph_summaries ?? data?.para_list;
             const counts = data?.data ?? data?.paragraph_counts;
-            const total = data?.chapter_comment_count;
-            if (!Array.isArray(rows) && (!counts || typeof counts !== "object") && total == null) {
+            const explicitTotal = data?.chapter_comment_count;
+            if (!ideaData && !Array.isArray(rows) && (!counts || typeof counts !== "object") && explicitTotal == null) {
                 throw new Error("源站返回的番茄评论统计格式异常");
             }
-            const list = Array.isArray(rows) ? rows.map(row => [row?.para_index, row]) : Object.entries(counts || {});
-            const paragraphSummaries = list.flatMap(([index, row]) => {
-                const paragraphIndex = Number(index);
-                const count = Number(row?.comment_count ?? row?.count ?? 0);
-                if (index == null || !Number.isInteger(paragraphIndex) || paragraphIndex < 0 || !Number.isInteger(count) || count <= 0) return [];
-                const anchorId = typeof row.group_id === "string" || Number.isSafeInteger(row.group_id) ? String(row.group_id) : null;
-                return [{ paragraphIndex, count, anchorId, quoteText: row.para_src_content || row.quote_text, hotPreview: row.hot_preview }];
-            });
-            return { chapterCommentCount: Number(total) || 0, paragraphSummaries,
-                notice: total == null ? "番茄小说暂未返回章评统计" : null };
+            let chapterBucket = null;
+            const paragraphSummaries = [];
+            if (ideaData) {
+                const keys = Object.keys(ideaData);
+                for (let i = 0; i < keys.length; i++) {
+                    const key = keys[i];
+                    const idx = Number(key);
+                    const row = ideaData[key];
+                    if (!Number.isInteger(idx) || !row || typeof row !== "object") continue;
+                    const count = Math.max(0, Number(row.idea_count ?? row.comment_count ?? row.count ?? 0) || 0);
+                    if (idx === this._chapterCommentParaIndex) {
+                        chapterBucket = count;
+                        continue;
+                    }
+                    if (idx < 0 || idx > this._chapterCommentParaIndex || count <= 0) continue;
+                    const anchorId = typeof row.group_id === "string" || Number.isSafeInteger(row.group_id)
+                        ? String(row.group_id) : item;
+                    paragraphSummaries.push({
+                        paragraphIndex: idx,
+                        count,
+                        anchorId,
+                        quoteText: row.para_src_content || row.quote_text,
+                        hotPreview: row.hot_preview
+                    });
+                }
+                paragraphSummaries.sort((a, b) => a.paragraphIndex - b.paragraphIndex);
+            } else {
+                const list = Array.isArray(rows) ? rows.map(row => [row?.para_index, row]) : Object.entries(counts || {});
+                for (let i = 0; i < list.length; i++) {
+                    const [index, row] = list[i];
+                    const paragraphIndex = Number(index);
+                    const count = Number(row?.comment_count ?? row?.count ?? 0);
+                    if (index == null || !Number.isInteger(paragraphIndex) || paragraphIndex < 0 || !Number.isInteger(count) || count <= 0) continue;
+                    const anchorId = typeof row.group_id === "string" || Number.isSafeInteger(row.group_id)
+                        ? String(row.group_id) : item;
+                    paragraphSummaries.push({
+                        paragraphIndex,
+                        count,
+                        anchorId,
+                        quoteText: row.para_src_content || row.quote_text,
+                        hotPreview: row.hot_preview
+                    });
+                }
+            }
+            const fallbackNeg = ideaData && ideaData["-1"] && typeof ideaData["-1"] === "object"
+                ? Number(ideaData["-1"].idea_count ?? 0) || 0 : 0;
+            const chapterCommentCount = Math.max(0,
+                explicitTotal != null ? Number(explicitTotal) || 0
+                    : chapterBucket != null ? chapterBucket : fallbackNeg
+            );
+            return {
+                chapterCommentCount,
+                paragraphSummaries,
+                notice: !ideaData && explicitTotal == null ? "番茄小说暂未返回章评统计" : null
+            };
         },
         loadParagraphComments: async (bookId, chapterId, paraIndex, anchorId, cursor) => {
-            const book = this._bookId(bookId);
-            const item = this._commentChapterId(chapterId);
             if (!Number.isInteger(paraIndex) || paraIndex < 0) throw new Error("番茄段落索引无效");
-            const group = /^[0-9]{1,20}$/.test(anchorId || "") ? anchorId : item;
-            const body = { chapter_id: item, group_id: group, comment_source: 2, comment_type: 1, group_type: 15,
-                count: 20, sort: 1, cursor: cursor || "", business_param: { book_id: book, item_version: "0", para_index: paraIndex } };
-            const data = this._commentData(await Network.post(this._commentUrl("comment/list", book, item, group),
-                { Accept: "application/json", "Content-Type": "application/json" }, JSON.stringify(body)));
-            const rows = data?.data_list ?? data?.comments;
-            if (!Array.isArray(rows)) throw new Error("源站未返回番茄段评列表");
-            const items = rows.flatMap(row => {
-                const comment = row?.comment || row;
-                const common = comment?.common || comment;
-                const user = common?.user_info;
-                const author = user?.base_info || user;
-                const stats = comment?.stat || comment;
-                const id = comment?.comment_id ?? comment?.id;
-                const content = common?.content?.text || common?.text || (typeof common?.content === "string" ? common.content : "");
-                if (!(typeof id === "string" || Number.isSafeInteger(id)) || !content) return [];
-                return [{ id: String(id), author: author?.user_name || common.user_name || "", avatarUrl: author?.user_avatar,
-                    content, quoteText: comment.expand?.para_src_content, likes: stats?.digg_count, replyCount: stats?.reply_count,
-                    createdAtText: common.create_time, isHot: comment.is_hot, isAuthor: user?.user_tag?.is_author }];
-            });
-            if (rows.length && !items.length) throw new Error("源站返回的番茄段评条目格式异常");
-            const page = data.common_list_info || data;
-            const nextCursor = page.cursor == null ? null : String(page.cursor);
-            return { items, hasMore: (page.has_more === true || Number(page.has_more) === 1) && nextCursor !== cursor,
-                nextCursor, totalCount: page.total_count ?? page.total };
+            return await this._loadIdeaCommentList(bookId, chapterId, paraIndex, cursor);
+        },
+        loadChapterComments: async (bookId, chapterId, cursor) => {
+            return await this._loadIdeaCommentList(bookId, chapterId, this._chapterCommentParaIndex, cursor);
         },
         loadChapter: async (bookId, chapterId) => {
             this._bookId(bookId);

@@ -4,8 +4,8 @@
     {
       "id": "fanqie",
       "rule": "external-host",
-      "match": "api5-normal-sinfonlinec.fqnovel.com",
-      "reason": "Reading-only Fanqie comment statistics and list requests. No credentials or challenge recovery."
+      "match": "api5-normal-sinfonlineb.fqnovel.com",
+      "reason": "Reading-only unsigned Fanqie UGC comment statistics and list requests (idea/list & idea/comment_list). No credentials or challenge recovery."
     },
     {
       "id": "copymanga_novel",
